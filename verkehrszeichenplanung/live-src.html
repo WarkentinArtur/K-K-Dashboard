@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>K&amp;K Verkehrszeichenplanung – Live-Karte NRW</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+:root{--accent:#e2571c;--ink:#24302c;--line:#d8dcd5;--bg:#f3f4f2;--muted:#5d6762;--ok:#e3f1e6;--warn:#f8eed6;--bad:#f7e1dd}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.45 Inter,system-ui,Segoe UI,sans-serif;background:var(--bg);color:#1d2321;height:100vh;display:grid;grid-template-rows:auto 1fr}
+header{display:flex;gap:12px;align-items:center;padding:8px 14px;background:var(--ink);color:#fff;flex-wrap:wrap}
+.logo{font:700 20px "Barlow Semi Condensed",Arial;background:var(--accent);padding:4px 9px;border-radius:6px}
+header h1{font:600 20px "Barlow Semi Condensed",Arial;margin:0}
+header .sp{flex:1}
+.srch{display:flex;gap:6px;flex:1 1 380px;max-width:560px}
+.srch input{flex:1;font:15px Inter;padding:8px 10px;border-radius:6px;border:0;min-height:38px}
+button,.lb{font:500 13px Inter;border:1px solid var(--line);background:#eceeea;color:#1d2321;border-radius:6px;padding:7px 11px;cursor:pointer;min-height:36px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+button:hover,.lb:hover{border-color:var(--accent)}
+button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.big{background:var(--accent);color:#fff;border-color:var(--accent);font:600 17px "Barlow Semi Condensed",Arial;width:100%;min-height:44px;margin-top:10px}
+.main{display:grid;grid-template-columns:310px minmax(0,1fr) 330px;min-height:0}
+@media(max-width:1100px){.main{grid-template-columns:280px minmax(0,1fr)}.right{display:none}}
+.side{overflow:auto;padding:10px;background:#fff;border-right:1px solid var(--line)}
+.right{border-left:1px solid var(--line);border-right:0}
+h2{font:600 17px "Barlow Semi Condensed",Arial;margin:12px 0 6px}
+h2:first-child{margin-top:0}
+label{display:block;font-size:12px;color:var(--muted);margin:7px 0 2px}
+select,input[type=number]{width:100%;font:14px Inter;padding:6px 8px;border:1px solid var(--line);border-radius:6px;min-height:36px;background:#fff}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.seg{display:flex;flex-wrap:wrap;gap:4px}.seg>*{flex:1 1 auto}
+#map{height:100%;width:100%}
+.hint{font-size:12px;color:var(--muted);margin-top:6px}
+.chk{list-style:none;padding:0;margin:0}.chk li{padding:5px 7px;border-radius:5px;margin-bottom:3px;font-size:13px}
+.chk .ok{background:var(--ok)}.chk .warn{background:var(--warn)}.chk .bad{background:var(--bad)}
+table{width:100%;border-collapse:collapse;font-size:12.5px}td{padding:3px 4px;border-bottom:1px solid var(--line)}td.n{text-align:right}
+.vz{background:none;border:0}
+.vz img{width:100%;height:100%;display:block;filter:drop-shadow(0 1px 1px rgba(0,0,0,.5))}
+.vz.sel img{filter:drop-shadow(0 0 3px #e2571c) drop-shadow(0 0 2px #e2571c)}
+.vz.best img{filter:grayscale(1) opacity(.75)}
+.best-lbl{background:#7d8380;color:#fff;font-size:10px;padding:0 4px;border-radius:3px;white-space:nowrap}
+.mlabel{background:#fff;border:1px solid #0b3d91;color:#0b3d91;font-weight:700;padding:1px 5px;border-radius:3px;white-space:nowrap;font-size:12px}
+.tlabel{background:#fff;border:1px solid #0b3d91;color:#0b3d91;padding:2px 6px;border-radius:3px;white-space:nowrap;font-size:13px}
+.leaflet-tooltip.mlabel:before,.leaflet-tooltip.tlabel:before{display:none}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:9px 14px;border-radius:8px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9999}
+.toast.show{opacity:1}
+.selbar{position:absolute;left:50%;bottom:34px;transform:translateX(-50%);z-index:800;background:#fff;border:1px solid var(--line);border-radius:8px;padding:6px;display:none;gap:6px;align-items:center;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+.selbar.show{display:flex}.selbar,.selbar button{white-space:nowrap}
+.mbox{position:absolute;left:60px;top:10px;z-index:800;background:#fff;border:1px solid var(--line);border-radius:8px;padding:6px 8px;box-shadow:0 2px 8px rgba(0,0,0,.2);display:none;width:250px}
+.mbox.show{display:block}.mbox input{width:100%;font:15px Inter;padding:5px 7px;border:1px solid var(--accent);border-radius:5px}
+.dsel{outline:2px dashed var(--accent);outline-offset:1px}
+.rotH{width:24px;height:24px;border-radius:50%;background:#0b3d91;color:#fff;font:700 15px Arial;display:flex;align-items:center;justify-content:center;border:2px solid #fff;box-shadow:0 0 3px #000;cursor:grab}
+.mapbox{position:relative;min-height:0}
+.kgrp{font:600 14px "Barlow Semi Condensed",Arial;color:var(--muted);margin:10px 0 3px;border-bottom:1px solid var(--line)}
+.kit{display:flex;gap:8px;align-items:center;padding:4px 5px;border-radius:6px;cursor:grab;border:1px solid transparent}
+.kit:hover{background:#f3f4f2;border-color:var(--line)}.kit.on{border-color:var(--accent);background:#fdf0ea}
+.kit img{width:34px;height:34px;object-fit:contain;flex:none}.kit b{display:inline-block;min-width:54px;font-weight:600}
+.kit small{color:var(--muted)}
+/* PDF-Dialog */
+.dlg{position:fixed;inset:0;background:rgba(20,26,24,.45);z-index:5000;display:none;align-items:center;justify-content:center}.dlg.show{display:flex}
+.dlg>div{background:#fff;border-radius:10px;padding:16px 18px;width:min(560px,94vw);box-shadow:0 10px 30px rgba(0,0,0,.3)}
+.dlg h2{margin:0 0 8px}.dlg input[type=text],.dlg select{width:100%;font:14px Inter;padding:6px 8px;border:1px solid var(--line);border-radius:6px;min-height:36px}
+/* Druckblatt */
+#sheet{display:none}
+body.printing{display:block;height:auto;background:#fff}
+body.printing>header,body.printing>.main,body.printing .toast,body.printing .dlg{display:none!important}
+body.printing #sheet{display:grid;box-sizing:border-box;background:#fff;color:#111;font:9pt Inter,Arial,sans-serif}
+#sheet .smap{position:relative;border:0.4mm solid #111;overflow:hidden}
+#sheet .smap #map{position:absolute;inset:0;height:100%;width:100%}
+#sheet .scol{display:flex;flex-direction:column;gap:2.5mm;min-height:0;overflow:hidden}
+#sheet .sbox{border:0.3mm solid #111;padding:2mm 2.5mm}
+#sheet .sbox h4{font:700 9.5pt "Barlow Semi Condensed",Arial;margin:0 0 1.2mm;text-transform:uppercase;letter-spacing:.03em}
+#sheet table{font-size:8pt}#sheet td{padding:.6mm 1mm;border-bottom:0.2mm solid #ccc}
+#sheet .leg{display:grid;grid-template-columns:9mm 1fr;gap:1mm 2mm;align-items:center;font-size:8pt}#sheet .leg img,#sheet .leg svg{width:8mm;height:6mm;object-fit:contain}
+#sheet .kopf{margin-top:auto;border:0.5mm solid #111;padding:0}#sheet .kopf td{border:0.2mm solid #111;vertical-align:top;font-size:8pt}#sheet .kopf small{display:block;font-size:6.5pt;color:#555}
+#sheet .klogo{background:#e2571c;color:#fff;font:700 15pt "Barlow Semi Condensed",Arial;padding:1mm 3mm;display:inline-block;border-radius:1mm}
+#sheet .nord{position:absolute;right:4mm;top:4mm;z-index:900;background:rgba(255,255,255,.85);border-radius:1mm;padding:1mm}
+#sheet .sbar{position:absolute;left:4mm;bottom:4mm;z-index:900;background:rgba(255,255,255,.9);padding:1.2mm 2mm;border-radius:1mm;font-size:7.5pt}
+body.printing .leaflet-control-container,body.printing .leaflet-marker-icon[title],body.printing .selbar,body.printing .mbox{display:none!important}
+@media print{body.printing #sheet{margin:0}}
+.step{display:flex;gap:9px;margin-bottom:10px}.sn{flex:none;width:24px;height:24px;border-radius:50%;background:var(--accent);color:#fff;font:700 14px "Barlow Semi Condensed",Arial;display:flex;align-items:center;justify-content:center;margin-top:1px}
+.sb{flex:1;min-width:0}.sb h3{font:600 16px "Barlow Semi Condensed",Arial;margin:2px 0 5px}.sb h3 small{font:400 12px Inter;color:var(--muted)}.sb .big{margin-top:0}
+.tip{background:#fdf0ea;border-radius:6px;padding:6px 8px;margin:0 0 10px}
+.tools.sm button{font-size:12px;min-height:32px;padding:5px 8px}
+details.box{border:1px solid var(--line);border-radius:8px;padding:0 9px;margin-top:10px;background:#fff}details.box[open]{padding-bottom:9px}
+details.box summary{font:600 15px "Barlow Semi Condensed",Arial;cursor:pointer;padding:8px 0;list-style:none}details.box summary::-webkit-details-marker{display:none}
+details.box summary:before{content:'▸ ';color:var(--accent)}details.box[open] summary:before{content:'▾ '}
+.tabs{margin-bottom:10px}.tabs button{font-weight:600}
+.dd{position:relative}.dd summary{list-style:none;color:#fff;background:transparent;border-color:#5d6762}.dd summary::-webkit-details-marker{display:none}
+.ddm{position:absolute;right:0;top:40px;background:#fff;border:1px solid var(--line);border-radius:8px;box-shadow:0 4px 12px rgba(0,0,0,.2);z-index:2000;min-width:190px;padding:4px}
+.ddm a{display:block;padding:8px 10px;color:var(--ink);text-decoration:none;border-radius:5px}.ddm a:hover{background:#f3f4f2}
+#pal button{padding:3px 5px;min-height:34px}
+.sb .seg.tools{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.leaflet-control-layers-toggle{background-image:none!important;width:auto!important;height:auto!important;padding:9px 12px;font:600 13px Inter,Arial;color:#24302c;text-decoration:none}
+.leaflet-control-layers-toggle:after{content:"☰ Ebenen"}
+</style>
+</head>
+<body>
+<header>
+ <span class="logo">K&amp;K</span><h1>Verkehrszeichenplanung · Live-Karte NRW</h1>
+ <form class="srch" id="srch"><input id="q" placeholder="Adresse suchen, z. B. Kaiserstraße 1, Gummersbach"><button>Suchen</button></form>
+ <details class="dd"><summary class="lb">Standort öffnen in ▾</summary><div class="ddm"><a id="lnkG" target="_blank" rel="noopener">Google Maps</a><a id="lnkSV" target="_blank" rel="noopener">Google Street View</a><a id="lnkE" target="_blank" rel="noopener">Google Earth</a><a id="lnkA" target="_blank" rel="noopener">Apple Karten</a></div></details>
+</header>
+<div class="main">
+<div class="side">
+ <div class="step"><div class="sn">1</div><div class="sb"><h3>Straße einmessen <small>(empfohlen)</small></h3>
+  <div class="seg tools"><button data-t="fk" title="Bordstein im Luftbild nachklicken, Doppelklick = fertig">Fahrbahnkante</button><button data-t="gk" title="Hintere Gehwegkante nachklicken, Doppelklick = fertig">Gehwegkante</button></div></div></div>
+ <div class="step"><div class="sn">2</div><div class="sb"><h3>Baufeld zeichnen</h3>
+  <div class="seg tools"><button data-t="bf" title="Mittellinie klicken, Doppelklick = fertig">⟋ Linie</button><button data-t="pt" title="Ein Klick = Kopfloch 2 × 2 m">◼ Kopfloch</button></div></div></div>
+ <div class="step"><div class="sn">3</div><div class="sb"><h3>Vorschlag</h3>
+  <button class="big" id="gen">Umfeld abfragen + Vorschlag</button></div></div>
+ <div class="hint tip" id="thint">Tipp: Erst Bordsteine nachklicken, dann Baufeld zeichnen. Das Tool rechnet Breiten und Restbreiten selbst.</div>
+ <div class="seg tools sm"><button data-t="sel" class="on" title="Auswählen und verschieben (Esc)">↖ Auswahl</button><button data-t="mess" title="Messen: Punkte klicken, Doppelklick = fertig">📏 Messen</button><button data-t="txt" title="Text in den Plan setzen">T Text</button><button id="delAllDim" title="Alle Messungen löschen">Maße löschen</button></div>
+ <details class="box" open><summary>Straße</summary>
+  <div class="hint" id="det" style="background:#f3f4f2;padding:6px;border-radius:6px">Wird nach dem Zeichnen des Baufelds automatisch erkannt.</div>
+  <div class="row">
+   <div><label>Fahrbahnbreite (m)</label><input id="W" type="number" step="0.1" value="6.5"></div>
+   <div><label>Gehwegbreite (m)</label><input id="GW" type="number" step="0.1" value="2.0"></div>
+   <div><label>Tempo (km/h)</label><input id="V" type="number" step="10" value="50"></div>
+   <div><label>Verkehr</label><select id="OW"><option value="0">beide Richtungen</option><option value="1">Einbahnstraße</option></select></div>
+  </div></details>
+ <details class="box" open><summary>Arbeitsstelle</summary>
+  <div class="seg" id="typ"><button data-v="gehweg" class="on">Gehweg (voll gesperrt)</button><button data-v="fahrbahn">Fahrbahn</button></div>
+  <label>Fahrbahn liegt vom Baufeld aus</label>
+  <div class="seg" id="fbs"><button data-v="1" class="on">links</button><button data-v="-1">rechts</button></div>
+  <div class="row">
+   <div><label>Breite Baufeld (m)</label><input id="BW" type="number" step="0.05" value="2.00"></div>
+   <div><label>Dauer</label><select id="D"><option value="l">längere Dauer</option><option value="k">kürzere Dauer</option></select></div>
+  </div></details>
+ <details class="box"><summary>Einstellungen (RSA 21)</summary>
+  <label>Umfeld abfragen im Radius: <b id="rv">200 m</b></label>
+  <input id="R" type="range" min="50" max="500" step="25" value="200" style="width:100%;accent-color:var(--accent)">
+  <div class="row">
+   <div><label>Rest-Fahrbahn min.</label><input id="g_rf" type="number" step="0.05" value="3.00"></div>
+   <div><label>Begegnung ab</label><input id="g_bg" type="number" step="0.05" value="6.00"></div>
+   <div><label>Ersatzgehweg</label><input id="g_eg" type="number" step="0.05" value="1.30"></div>
+   <div><label>Gehweg min.</label><input id="g_gw" type="number" step="0.05" value="1.30"></div>
+   <div><label>Z 208/308 bis (m)</label><input id="g_lsa" type="number" step="5" value="50"></div>
+   <div><label>Sicherheitsraum</label><input id="g_sr" type="number" step="0.05" value="0.30"></div>
+  </div></details>
+</div>
+<div class="mapbox"><div id="map"></div>
+ <div class="mbox" id="mbox"><label style="margin:0">Länge nächste Strecke (m)</label><input id="mlen" type="text" inputmode="decimal" placeholder="z. B. 12,5"><div class="hint" style="margin:2px 0 0">Enter = Punkt in Mausrichtung setzen · Doppelklick oder Enter (leer) = fertig · Esc = abbrechen</div></div>
+ <div class="selbar" id="selbar"><b id="selname"></b><button id="rl">↺ 15°</button><button id="rr">↻ 15°</button><span id="bfdim" style="display:none;gap:4px;align-items:center">Länge <input id="bfL" type="text" inputmode="decimal" style="width:70px;font:14px Inter;padding:5px;border:1px solid var(--line);border-radius:5px"> m &nbsp;Breite <input id="bfWi" type="text" inputmode="decimal" style="width:60px;font:14px Inter;padding:5px;border:1px solid var(--line);border-radius:5px"> m</span><button id="mval" style="display:none">Länge eingeben</button><button id="rdel">Entfernen</button></div>
+</div>
+<div class="side right">
+ <div class="seg tabs" id="rtabs"><button data-r="plan" class="on">Plan</button><button data-r="kat">Schilder</button><button data-r="lsa">Ampel</button></div>
+ <div id="r_kat" style="display:none">
+  <div class="hint" style="margin:0 0 4px">Häufig gebraucht</div><div class="seg" id="pal"></div>
+  <input id="kq" style="margin-top:8px" placeholder="Nummer oder Name, z. B. 123" style="width:100%;font:14px Inter;padding:7px 9px;border:1px solid var(--line);border-radius:6px;min-height:36px">
+  <label style="display:flex;gap:6px;align-items:center;color:var(--ink);font-size:13px;margin:6px 0"><input type="checkbox" id="krel" checked> nur baustellenrelevante Zeichen</label>
+  <div class="hint" id="kcnt"></div>
+  <div id="klist"></div>
+  <div class="hint">Zeichen anklicken und dann in die Karte klicken, oder direkt in die Karte ziehen. Zeichen ohne Grafik erscheinen als Nummernschild. Quelle: StVO Anlagen 1–4.</div>
+ </div>
+ <div id="r_lsa" style="display:none">
+  <h2>Baustellenampel (2 Phasen)</h2>
+  <div class="hint" style="margin:0 0 6px">Signalzeitenvorschlag nach den Grundsätzen der RiLSA: Zwischenzeit aus Räumweg, Umlauf nach Webster, Grünzeiten nach Verkehrsstärke.</div>
+  <div class="row">
+   <div><label>Abstand Haltlinien (m)</label><input id="l_L" type="number" step="1" value="60"></div>
+   <div><label>Tempo (km/h)</label><input id="l_V" type="number" step="10" value="50"></div>
+   <div><label>Kfz/h Richtung A</label><input id="l_qa" type="number" step="10" value="300"></div>
+   <div><label>Kfz/h Richtung B</label><input id="l_qb" type="number" step="10" value="300"></div>
+   <div><label>Räumgeschw. Kfz (m/s)</label><input id="l_vr" type="number" step="0.5" value="7"></div>
+   <div><label>Sättigung (Kfz/h Grün)</label><input id="l_qs" type="number" step="50" value="1800"></div>
+   <div><label>Umlauf max. (s)</label><input id="l_cm" type="number" step="5" value="120"></div>
+   <div><label>Mindestgrün (s)</label><input id="l_gm" type="number" step="1" value="5"></div>
+  </div>
+  <label style="display:flex;gap:6px;align-items:center;color:var(--ink);font-size:13px;margin:8px 0"><input type="checkbox" id="l_rad" checked> Radverkehr berücksichtigen (räumt mit 4 m/s)</label>
+  <div class="hint" style="margin:0 0 6px">Verkehrsstärke: Spitzenstunde je Richtung. Faustwert: ca. 8–10 % des DTV (NWSIB-Ebene „Verkehrsstärke DTV“), auf zwei Richtungen verteilt.</div>
+  <div id="l_out"></div>
+ </div>
+ <div id="r_plan">
+ <h2>Umfeld (OpenStreetMap live)</h2><div id="ana" class="hint">Noch nicht abgefragt.</div>
+ <h2>Vorschlag</h2><div id="res" class="hint">Baufeld zeichnen, dann Vorschlag erstellen.</div>
+ <h2>Prüfung</h2><ul class="chk" id="chk"></ul>
+ <h2>Material</h2><div id="mat"></div>
+ <h2>Ausgabe</h2>
+ <div class="seg"><button id="pdf" style="background:var(--accent);color:#fff;border-color:var(--accent);font-weight:600">PDF-Plan erstellen</button><button id="geo">GeoJSON für QGIS</button></div>
+ </div>
+</div>
+</div>
+<div class="toast" id="toast"></div>
+<div class="dlg" id="pdfdlg"><div>
+ <h2>PDF-Plan erstellen</h2>
+ <div class="row">
+  <div><label>Format</label><select id="p_fmt"><option value="A3">A3 quer</option><option value="A4">A4 quer</option></select></div>
+  <div><label>Maßstab</label><select id="p_sc"><option value="0">automatisch</option><option>100</option><option>200</option><option>250</option><option>500</option><option>1000</option><option>2000</option></select></div>
+  <div><label>Projekt / Maßnahme</label><input type="text" id="p_prj" placeholder="z. B. GF-Ausbau Hausanschluss"></div>
+  <div><label>Auftraggeber</label><input type="text" id="p_ag" placeholder="z. B. Telekom / Westnetz"></div>
+  <div><label>Bearbeiter</label><input type="text" id="p_bea" placeholder="Name"></div>
+  <div><label>Plan-Nr.</label><input type="text" id="p_nr" placeholder="z. B. VZP-2026-001"></div>
+  <div><label>Ausführungszeitraum</label><input type="text" id="p_zeit" placeholder="z. B. 12.01.–16.01.2027"></div>
+  <div><label>Arbeitszeit</label><input type="text" id="p_az" placeholder="z. B. Mo–Fr 7–17 Uhr"></div>
+ </div>
+ <label>Bemerkung</label><input type="text" id="p_bem" placeholder="optional">
+ <div class="hint" style="margin-top:8px">Im Druckfenster „Als PDF speichern“ wählen, Papierformat wie oben, Ränder „Keine“, Hintergrundgrafiken an.</div>
+ <div class="seg" style="margin-top:10px"><button id="p_cancel">Abbrechen</button><button id="p_go" style="background:var(--accent);color:#fff;border-color:var(--accent);font-weight:600">Vorschau und Drucken</button></div>
+</div></div>
+<div id="sheet"><div class="smap" id="smap"><div class="nord"><svg width="34" height="42" viewBox="0 0 34 42"><polygon points="17,2 27,30 17,24 7,30" fill="#111"/><polygon points="17,2 17,24 7,30" fill="#fff" stroke="#111" stroke-width="1"/><text x="17" y="41" text-anchor="middle" font-family="Arial" font-weight="bold" font-size="11">N</text></svg></div><div class="sbar" id="sbar"></div></div><div class="scol" id="scol"></div></div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const fmt=(n,d=2)=>Number(n).toLocaleString('de-DE',{minimumFractionDigits:d,maximumFractionDigits:d});
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('show'),3000)}
+/*IMG*/
+const T={z123:['Z 123 Arbeitsstelle','123'],z121:['Z 121 einseitig verengte Fahrbahn','121'],z208:['Z 208 Vorrang des Gegenverkehrs','208'],z308:['Z 308 Vorrang vor dem Gegenverkehr','308'],z274:['Z 274 Tempo 30','274-53'],z131:['Z 131 Lichtzeichenanlage','131'],z250:['Z 250 Verbot für Fahrzeuge aller Art','250'],z283:['Z 283 Haltverbot (mobil)','283'],z600:['Z 600 Absperrschranke','600'],z605:['Z 605 Leitbake','605'],z610:['Z 610 Leitkegel','610'],lsa:['Baustellenampel','LSA'],wl:['Warnleuchte','WL']};
+const SZ={z600:[34,10],z605:[9,22],z610:[12,14],wl:[9,9],lsa:[12,24]};
+const EXTRA={lsa:'data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 20"><rect width="10" height="20" rx="2" fill="#222"/><circle cx="5" cy="4" r="2.6" fill="#e30613"/><circle cx="5" cy="10" r="2.6" fill="#fc0"/><circle cx="5" cy="16" r="2.6" fill="#2a2"/></svg>'),wl:'data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><circle cx="5" cy="5" r="4" fill="#ffc400" stroke="#7a5a00"/></svg>')};
+/*KAT*/
+const badge=n=>'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><rect x="1" y="1" width="38" height="38" rx="4" fill="#fff" stroke="#24302c" stroke-width="2"/><text x="20" y="17" text-anchor="middle" font-family="Arial" font-size="9" fill="#5d6762">Z</text><text x="20" y="30" text-anchor="middle" font-family="Arial" font-weight="bold" font-size="${n.length>5?8:n.length>3?10:13}" fill="#24302c">${n}</text></svg>`);
+KAT.forEach(z=>{T[z.k]=['Z '+z.n+' '+z.name,z.n];if(!IMG[z.k])EXTRA[z.k]=badge(z.n)});
+const src=k=>IMG[k]||EXTRA[k]||IMG.z123;
+
+/* Karte */
+const map=L.map('map',{zoomControl:true,maxZoom:22}).setView([51.0266,7.5646],18);
+const W=(url,layers,o={})=>L.tileLayer.wms(url,Object.assign({layers,format:'image/png',transparent:true,maxZoom:22,version:'1.3.0'},o));
+const dop=W('https://www.wms.nrw.de/geobasis/wms_nw_dop','nw_dop_rgb',{format:'image/jpeg',transparent:false,attribution:'Luftbild © Geobasis NRW (dl-de/zero-2-0)'});
+const alkis=W('https://www.wms.nrw.de/geobasis/wms_nw_alkis','adv_alkis_flurstuecke,adv_alkis_gebaeude',{attribution:'ALKIS © Geobasis NRW'});
+const names=W('https://www.wms.nrw.de/geobasis/wms_nw_dop_overlay','nw_dop_overlay_ortsstrassen_beschriftung,nw_dop_overlay_kreisstrassen_beschriftung,nw_dop_overlay_landstrassen_beschriftung,nw_dop_overlay_bundesstrassen_beschriftung_1,nw_dop_overlay_bundesstrassen_beschriftung_2,nw_dop_overlay_autobahn_beschriftung_1,nw_dop_overlay_autobahn_beschriftung_2,nw_dop_overlay_hausnummern',{tileSize:512,zoomOffset:-1,attribution:'Beschriftung © Geobasis NRW'});
+const NW='https://www.nwsib-online.nrw.de/GCGisService';
+const nwKl=W(NW,'Strasse:Strassenklassen',{opacity:.75,attribution:'NWSIB © Straßen.NRW'});
+const nwBez=W(NW,'Strasse:Strassenbezeichnung');
+const nwOD=W(NW,'Strasse:Ortsdurchfahrt',{opacity:.7});
+const nwFS=W(NW,'Strasse:Fahrstreifen');
+const nwDTV=W(NW,'Strasse:DTV Kfz 2021 Beschriftung');
+dop.addTo(map);names.addTo(map);nwKl.addTo(map);nwBez.addTo(map);
+const ctl=L.control.layers(null,{'Luftbild NRW (10 cm)':dop,'ALKIS Flurstücke + Gebäude':alkis,'Straßennamen + Hausnummern':names,'NWSIB Straßenklassen (A/B/L/K)':nwKl,'NWSIB Straßennummern':nwBez,'NWSIB Ortsdurchfahrten':nwOD,'NWSIB Fahrstreifen':nwFS,'Verkehrsstärke DTV 2021':nwDTV},{collapsed:true}).addTo(map);
+map.getContainer().style.background='#fff';
+L.control.scale({imperial:false,maxWidth:160}).addTo(map);
+/* Ebenennamen live aus GetCapabilities ermitteln (falls der Dienst es zulässt) */
+function fix(layer,url,re,max){fetch(url+'?SERVICE=WMS&REQUEST=GetCapabilities').then(r=>r.text()).then(t=>{const n=[...t.matchAll(/<Name>([^<]+)<\/Name>/g)].map(m=>m[1]).filter(x=>re.test(x));if(n.length)layer.setParams({layers:n.slice(0,max).join(',')})}).catch(()=>{})}
+fix(dop,'https://www.wms.nrw.de/geobasis/wms_nw_dop',/rgb/i,1);
+fix(alkis,'https://www.wms.nrw.de/geobasis/wms_nw_alkis',/flurst|geb|lage|beschrift/i,5);
+
+function links(){const c=(S&&S.bf)?L.latLngBounds(S.bf).getCenter():map.getCenter();const ll=c.lat.toFixed(6)+','+c.lng.toFixed(6);$('#lnkSV').href='https://www.google.com/maps/@?api=1&map_action=pano&viewpoint='+ll;$('#lnkE').href=`https://earth.google.com/web/@${ll},250a,300d,35y,0h,45t,0r`;$('#lnkG').href=`https://www.google.com/maps/@${c.lat.toFixed(6)},${c.lng.toFixed(6)},19z`;$('#lnkA').href=`https://maps.apple.com/?ll=${c.lat.toFixed(6)},${c.lng.toFixed(6)}&z=19&t=k`;}
+map.on('moveend',()=>links());
+$('#srch').addEventListener('submit',async e=>{e.preventDefault();const q=$('#q').value.trim();if(!q)return;
+ try{const r=await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=de&q='+encodeURIComponent(q));const j=await r.json();
+  if(!j.length){toast('Adresse nicht gefunden');return}map.setView([+j[0].lat,+j[0].lon],19);toast(j[0].display_name.split(',').slice(0,3).join(','));}
+ catch(err){toast('Adresssuche nicht erreichbar')}});
+
+/* OpenStreetMap-Abfrage mit Ausweichservern */
+const OPS=['https://overpass-api.de/api/interpreter','https://overpass.private.coffee/api/interpreter','https://overpass.kumi.systems/api/interpreter'];
+async function opFetch(q){let err;for(const u of OPS){try{const r=await fetch(u,{method:'POST',body:'data='+encodeURIComponent(q),headers:{'Content-Type':'application/x-www-form-urlencoded'}});if(!r.ok)throw new Error(r.status);return await r.json()}catch(e){err=e}}throw err}
+/* Zustand */
+const S={tool:'sel',typ:'gehweg',fbs:1,bf:null,bfTmp:null,els:[],ann:[],sel:null,best:[],way:null,place:null};
+links();
+const lyBFo=L.layerGroup().addTo(map),lyEdge=L.layerGroup().addTo(map), lyBF=L.layerGroup().addTo(map), lyEl=L.layerGroup().addTo(map), lyAnn=L.layerGroup().addTo(map), lyBest=L.layerGroup().addTo(map);
+ctl.addOverlay(lyBest,'Bestandsbeschilderung (grau, OSM)');ctl.addOverlay(lyEdge,'Eingemessene Kanten');
+function setTool(t){if(S.tool==='mess'&&t!=='mess'&&typeof messEnd==='function')messEnd(false);S.tool=t;if(t==='bf'||t==='mess'||t==='fk'||t==='gk'){map.doubleClickZoom.disable();S.draw=t!=='mess'?[]:null;}else{map.doubleClickZoom.enable();S.draw=null;if(typeof drawTmp==='function')drawTmp();}S.bfTmp=null;$$('.tools button[data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===t));map.getContainer().style.cursor=t==='sel'?'':'crosshair';
+ $('#thint').textContent={sel:'Elemente verschieben oder anklicken.',bf:'Mittellinie des Baufelds klicken (Kurven möglich, Richtung egal), mit Doppelklick abschließen. Breite und Länge danach mit den Griffen ↔ ⇕ oder unten in der Leiste.',fk:'Bordsteinkante (Fahrbahnrand) im Luftbild nachklicken, Doppelklick schließt ab. Beide Straßenseiten einzeln erfassen.',gk:'Hintere Gehwegkante (zur Bebauung/Grundstück) nachklicken, Doppelklick schließt ab.',mess:'Punkte klicken (beliebig viele), Doppelklick schließt ab. Länge kann oben links auch eingetippt werden.',txt:'Auf die Karte klicken und Text eingeben.',pt:'Kopfloch: Punkt klicken. Es entsteht automatisch ein Baufeld 2 × 2 m, ausgerichtet an der Straße.'}[t];}
+$$('.tools button[data-t]').forEach(b=>b.onclick=()=>setTool(b.dataset.t));
+function seg(id,key){$$('#'+id+' button').forEach(b=>b.onclick=()=>{S[key]=key==='fbs'?+b.dataset.v:b.dataset.v;$$('#'+id+' button').forEach(x=>x.classList.toggle('on',x===b));drawBF();if(S.els.length)generate()})}
+seg('typ','typ');seg('fbs','fbs');
+$('#R').oninput=e=>{$('#rv').textContent=e.target.value+' m';drawRadius()};
+
+/* lokale Meter-Koordinaten entlang der Baufeldlinie */
+/* Mehrere Baufelder: S.bf ist immer das aktive, die anderen liegen in S.bfs */
+S.bfs=[];S.cur=null;let bfNo=0;
+const INP=['BW','GW','W','V','OW','D'];
+function saveCur(){const o=S.cur;if(!o)return;o.pts=S.bf;o.typ=S.typ;o.fbs=S.fbs;o.plan=S.plan;o.inp={};INP.forEach(k=>o.inp[k]=$('#'+k).value)}
+function loadBF(o){S.cur=o;S.bf=o?o.pts:null;S.plan=o?o.plan:null;if(!o)return;S.typ=o.typ;S.fbs=o.fbs;if(o.inp)INP.forEach(k=>$('#'+k).value=o.inp[k]);
+ $$('#typ button').forEach(x=>x.classList.toggle('on',x.dataset.v===S.typ));$$('#fbs button').forEach(x=>x.classList.toggle('on',+x.dataset.v===S.fbs))}
+function newBF(pts,bw){saveCur();const o={id:++bfNo,pts,typ:S.typ,fbs:S.fbs};S.bfs.push(o);$('#BW').value=(bw||2).toFixed(2);loadBF(o);saveCur();$('#res').textContent='Baufeld '+o.id+': noch kein Vorschlag.';$('#chk').innerHTML='';$('#mat').innerHTML='';return o}
+function withBF(o,fn){const keep={bf:S.bf,typ:S.typ,fbs:S.fbs,bw:$('#BW').value,cur:S.cur};S.cur=o;S.bf=o.pts;S.typ=o.typ;S.fbs=o.fbs;$('#BW').value=o.inp?o.inp.BW:keep.bw;try{return fn()}finally{S.cur=keep.cur;S.bf=keep.bf;S.typ=keep.typ;S.fbs=keep.fbs;$('#BW').value=keep.bw}}
+function activateBF(o){if(o===S.cur){selBF();return}saveCur();loadBF(o);S.bfSel=false;drawBF();links();if(S.plan)summary();else{$('#res').textContent='Baufeld '+o.id+': noch kein Vorschlag.';$('#chk').innerHTML='';$('#mat').innerHTML=''}selBF();toast('Baufeld '+o.id+' ausgewählt')}
+function drawOthers(){lyBFo.clearLayers();S.bfs.filter(o=>o!==S.cur).forEach(o=>{const poly=withBF(o,bfPoly),dims=withBF(o,()=>fmt(frame().L,2)+' × '+fmt(bfW(),2)+' m');
+ L.polygon(poly,{color:'#9a4a22',weight:1.5,fillColor:'#e2571c',fillOpacity:.18,dashArray:'4 3'}).addTo(lyBFo).bindTooltip('Baufeld '+o.id+' · '+dims+' (anklicken zum Bearbeiten)',{className:'mlabel',direction:'top'}).on('click',ev=>{L.DomEvent.stop(ev);activateBF(o)})})}
+function bfW(){return Math.max(.3,+$('#BW').value||2)}
+function cOff(){const m=S.cur&&S.cur.c0;if(m!=null&&(m>0)===(S.typ!=='gehweg'))return m;return S.typ==='gehweg'?-bfW()/2:bfW()/2}
+function frame(){
+ const c0=cOff(),a=S.bf[0],k=111320*Math.cos(a.lat*Math.PI/180);
+ const P=S.bf.map(q=>[(q.lng-a.lng)*k,(q.lat-a.lat)*111250]);const seg=[];let cum=0;
+ for(let i=0;i<P.length-1;i++){const dx=P[i+1][0]-P[i][0],dy=P[i+1][1]-P[i][1],l=Math.hypot(dx,dy)||.001;seg.push({x:P[i][0],y:P[i][1],ux:dx/l,uy:dy/l,l,c:cum});cum+=l}
+ const find=u=>{if(u<=0)return seg[0];for(const s of seg)if(u<=s.c+s.l)return s;return seg[seg.length-1]};
+ const toLL=(u,v)=>{const s=find(u),t=u-s.c,nx=-s.uy*S.fbs,ny=s.ux*S.fbs;const x=s.x+t*s.ux+(v-c0)*nx,y=s.y+t*s.uy+(v-c0)*ny;return L.latLng(a.lat+y/111250,a.lng+x/k)};
+ const bearAt=u=>{const s=find(u);return Math.atan2(s.ux,s.uy)*180/Math.PI};
+ return {L:cum,toLL,bearAt,bear:bearAt(0),c0,seg};}
+function bfPoly(){if(!S.bf)return null;const f=frame(),vi=f.c0-bfW()/2,vo=f.c0+bfW()/2;
+ const us=[];for(let u=0;u<f.L;u+=0.5)us.push(u);us.push(f.L);
+ return [...us.map(u=>f.toLL(u,vi)),...us.reverse().map(u=>f.toLL(u,vo))];}
+function drawBF(){lyBF.clearLayers();drawOthers();if(S.bfTmp)L.circleMarker(S.bfTmp,{radius:5,color:'#e2571c'}).addTo(lyBF);if(!S.bf)return;
+ const p=bfPoly();const pg=L.polygon(p,{color:S.bfSel?'#0b3d91':'#e2571c',weight:S.bfSel?3:2,fillColor:'#e2571c',fillOpacity:.3,dashArray:'4 3'}).addTo(lyBF).bindTooltip(`Baufeld ${S.cur?S.cur.id:''} · ${fmt(frame().L,2)} × ${fmt(bfW(),2)} m`,{permanent:true,className:'mlabel',direction:'top'});pg.on('click',ev=>{L.DomEvent.stop(ev);selBF()});
+ const hIco=(c)=>L.divIcon({className:'',html:`<div style="width:16px;height:16px;border-radius:50%;background:${c};border:2px solid #fff;box-shadow:0 0 3px #000;cursor:move"></div>`,iconSize:[16,16],iconAnchor:[8,8]});
+ S.bf.forEach((pt,i)=>{const m=L.marker(pt,{draggable:true,icon:hIco('#e2571c'),zIndexOffset:1000,title:'Punkt ziehen'}).addTo(lyBF);m.on('drag',ev=>{S.bf[i]=ev.target.getLatLng();redrawPoly()});m.on('dragend',bfMoved)});
+ const c=L.latLngBounds(S.bf).getCenter();const mc=L.marker(c,{draggable:true,icon:L.divIcon({className:'',html:'<div style="width:26px;height:26px;border-radius:50%;background:#24302c;color:#fff;font:700 15px Arial;display:flex;align-items:center;justify-content:center;border:2px solid #fff;box-shadow:0 0 3px #000;cursor:move">✥</div>',iconSize:[26,26],iconAnchor:[13,13]}),zIndexOffset:1004,title:'Klicken = Baufeld markieren, ziehen = verschieben'}).addTo(lyBF);
+ let last=c;mc.on('drag',ev=>{const n=ev.target.getLatLng(),dl=n.lat-last.lat,dg=n.lng-last.lng;last=n;S.bf=S.bf.map(q=>L.latLng(q.lat+dl,q.lng+dg));redrawPoly()});mc.on('dragend',bfMoved);mc.on('click',ev=>{L.DomEvent.stop(ev);selBF()});
+ const sq=(t,cur)=>L.divIcon({className:'',html:`<div style="width:20px;height:20px;background:#fff;border:2px solid #e2571c;border-radius:4px;box-shadow:0 0 3px #000;font:700 13px Arial;color:#e2571c;display:flex;align-items:center;justify-content:center;cursor:${cur}">${t}</div>`,iconSize:[20,20],iconAnchor:[10,10]});
+ const fr=frame(),n=S.bf.length;
+ /* Länge: Griffe an beiden Enden, verschieben nur in Linienrichtung */
+ [[false,S.bf[n-2],S.bf[n-1]],[true,S.bf[1],S.bf[0]]].forEach(([st,pa,pb])=>{const br=brgOf(pa,pb),hp=dest(pb,br,1.5);
+  const lh=L.marker(hp,{draggable:true,icon:sq('↔','ew-resize'),zIndexOffset:1003,title:'Ziehen = Länge ändern'}).addTo(lyBF);
+  lh.on('drag',ev=>{const q=ev.target.getLatLng(),k=kx(pa.lat),dx=(q.lng-pa.lng)*k,dy=(q.lat-pa.lat)*111250,r=br*Math.PI/180,t=dx*Math.sin(r)+dy*Math.cos(r)-1.5;
+   const np=dest(pa,br,Math.max(.3,t));if(st)S.bf[0]=np;else S.bf[S.bf.length-1]=np;redrawPoly();lh.unbindTooltip().bindTooltip(fmt(frame().L,2)+' m',{permanent:true,className:'mlabel',direction:'right'}).openTooltip()});
+  lh.on('dragend',()=>bfMoved().then(()=>{if(S.bfSel)selBF()}));lh.on('click',ev=>L.DomEvent.stop(ev))});
+ /* Breite: Griff an der Außenkante in der Mitte, Breite bleibt mittig zur Linie */
+ const um=fr.L/2,edge=fr.c0+(S.typ==='gehweg'?-1:1)*bfW()/2,mid=fr.toLL(um,fr.c0),wb=fr.bearAt(um);
+ const wh=L.marker(fr.toLL(um,edge),{draggable:true,icon:sq('⇕','ns-resize'),zIndexOffset:1003,title:'Ziehen = Breite ändern'}).addTo(lyBF);
+ wh.on('drag',ev=>{const q=ev.target.getLatLng(),k=kx(mid.lat),dx=(q.lng-mid.lng)*k,dy=(q.lat-mid.lat)*111250,r=wb*Math.PI/180,w=Math.round(2*Math.abs(dx*Math.cos(r)-dy*Math.sin(r))*20)/20;
+  const id='#BW';$(id).value=Math.max(.3,w).toFixed(2);redrawPoly();wh.unbindTooltip().bindTooltip('Breite '+fmt(bfW(),2)+' m',{permanent:true,className:'mlabel',direction:'right'}).openTooltip()});
+ wh.on('dragend',()=>{drawBF();if(S.plan)generate();if(S.bfSel)selBF()});wh.on('click',ev=>L.DomEvent.stop(ev));
+ /* Drehen: Griff seitlich neben der Mitte */
+ const hp=fr.toLL(um,fr.c0+(S.typ==='gehweg'?1:-1)*(bfW()/2+3));
+ const rh=L.marker(hp,{draggable:true,icon:L.divIcon({className:'',html:'<div class="rotH">⟳</div>',iconSize:[24,24],iconAnchor:[12,12]}),zIndexOffset:1002,title:'Ziehen = Baufeld drehen (Umschalt = 15°-Schritte)'}).addTo(lyBF);
+ let base=null,a0=0;const cc=mid;
+ rh.on('dragstart',()=>{base=S.bf.map(q=>mk(q.lat,q.lng));a0=brgOf(cc,rh.getLatLng())});
+ rh.on('drag',ev=>{let d=brgOf(cc,ev.target.getLatLng())-a0;if(ev.originalEvent&&ev.originalEvent.shiftKey)d=Math.round(d/15)*15;const r=d*Math.PI/180,k=kx(cc.lat);
+  S.bf=base.map(q=>{const x=(q.lng-cc.lng)*k,y=(q.lat-cc.lat)*111250;return mk(cc.lat+(-x*Math.sin(r)+y*Math.cos(r))/111250,cc.lng+(x*Math.cos(r)+y*Math.sin(r))/k)});redrawPoly();
+  rh.unbindTooltip().bindTooltip((d>0?'+':'')+Math.round(d)+'°',{permanent:true,className:'mlabel',direction:'right'}).openTooltip()});
+ rh.on('dragend',()=>{rh.unbindTooltip();bfMoved().then(()=>{if(S.bfSel)selBF()})});rh.on('click',ev=>L.DomEvent.stop(ev));
+ /* Mittellinie sichtbar */
+ L.polyline(S.bf,{color:'#e2571c',weight:1.5,dashArray:'2 4',interactive:false}).addTo(lyBF);
+ drawMeasures(lyBF);
+ drawRadius();}
+let bfPolyLayer=null;
+function redrawPoly(){if(bfPolyLayer)lyBF.removeLayer(bfPolyLayer);bfPolyLayer=null;lyBF.eachLayer(l=>{if(l instanceof L.Polygon&&!(l instanceof L.Rectangle))lyBF.removeLayer(l)});bfPolyLayer=L.polygon(bfPoly(),{color:'#e2571c',weight:2,fillColor:'#e2571c',fillOpacity:.3,dashArray:'4 3'}).addTo(lyBF);if(S.bfSel){$('#bfL').value=fmt(frame().L,2);$('#bfWi').value=fmt(bfW(),2)}}
+async function bfMoved(){drawBF();links();try{await detect()}catch(e){console.warn(e)}if(edgeAnalyse())drawBF();if(S.plan)generate();}
+/* Automatische Erkennung aus OpenStreetMap: Straße, Fahrbahnseite, Breiten, Gehweg */
+const DEFW={motorway:7.5,trunk:7.5,primary:7.0,secondary:6.5,tertiary:6.0,unclassified:5.5,residential:5.5,living_street:4.5,service:4.0};
+async function detect(){
+ if(!S.bf)return;const a=S.bf[0],b=S.bf[1],c=L.latLngBounds(S.bf).getCenter();
+ const q=`[out:json][timeout:15];(way(around:45,${c.lat},${c.lng})[highway];);out tags geom;`;
+ let j;try{j=await opFetch(q)}catch(e){toast('Automatische Erkennung nicht erreichbar, bitte Werte prüfen');return}
+ const k=111320*Math.cos(c.lat*Math.PI/180),xy=p=>[(p.lng-c.lng)*k,(p.lat-c.lat)*111250];
+ const roads=j.elements.filter(w=>DEFW[w.tags.highway]!=null), foot=j.elements.filter(w=>/footway|path|pedestrian/.test(w.tags.highway));
+ let best=null;
+ roads.forEach(w=>{const g=w.geometry;for(let i=0;i<g.length-1;i++){const P=xy(L.latLng(g[i].lat,g[i].lon)),Q=xy(L.latLng(g[i+1].lat,g[i+1].lon));const dx=Q[0]-P[0],dy=Q[1]-P[1],l2=dx*dx+dy*dy||1;let t=-(P[0]*dx+P[1]*dy)/l2;t=Math.max(0,Math.min(1,t));const X=P[0]+t*dx,Y=P[1]+t*dy,d=Math.hypot(X,Y);if(!best||d<best.d)best={d,X,Y,w,seg:[dx,dy]}}});
+ if(!best){$('#det').innerHTML='Keine Straße in OSM gefunden. Werte bitte von Hand eintragen.';return}
+ const t=best.w.tags, lanes=+t.lanes||0;
+ const W=+t.width||(lanes?lanes*3.25:DEFW[t.highway]);
+ const [ax,ay]=xy(a),[bx,by]=xy(b),ux=bx-ax,uy=by-ay;const cross=ux*best.Y-uy*best.X; /* >0: Straßenachse links */
+ S.owDir=t.oneway==='yes'?Math.atan2(best.seg[0],best.seg[1])*180/Math.PI:t.oneway==='-1'?Math.atan2(-best.seg[0],-best.seg[1])*180/Math.PI:null;if(S.cur)S.cur.owDir=S.owDir;
+ S.fbs=cross>0?1:-1;$$('#fbs button').forEach(x=>x.classList.toggle('on',+x.dataset.v===S.fbs));
+ const onRoad=best.d<W/2-0.3;
+ let gw=+(t['sidewalk:width']||t['sidewalk:both:width']||0), hasSW=/both|left|right|yes|separate/.test(t.sidewalk||'')||foot.some(f=>f.tags.footway==='sidewalk');
+ if(!gw)gw=hasSW?2.0:Math.max(1.5,best.d-W/2);
+ S.typ=onRoad?'fahrbahn':'gehweg';$$('#typ button').forEach(x=>x.classList.toggle('on',x.dataset.v===S.typ));
+ 
+ $('#W').value=W.toFixed(1);$('#GW').value=gw.toFixed(1);if(+t.maxspeed)$('#V').value=+t.maxspeed;$('#OW').value=(t.oneway==='yes'||t.oneway==='-1')?'1':'0';
+ drawBF();
+ $('#det').innerHTML=`<b>${esc(t.name||t.ref||'Straße')}</b> (${esc(t.highway)}${t.ref?', '+esc(t.ref):''})<br>Fahrbahn ca. ${fmt(W,1)} m${t.width?' (OSM-Breite)':lanes?` (${lanes} Fahrstreifen × 3,25 m)`:' (Standardwert für Straßenart, bitte messen)'} · Tempo ${t.maxspeed?esc(t.maxspeed):'unbekannt'} · ${t.oneway==='yes'?'Einbahnstraße':'beide Richtungen'}<br>Gehweg: ${hasSW?'vorhanden':'nicht erfasst'}, ca. ${fmt(gw,1)} m · Baufeld liegt ${onRoad?'auf der Fahrbahn':'im Seitenraum'}, Fahrbahn ${S.fbs>0?'links':'rechts'} davon<br><span style="color:#c98a0b">Automatisch erkannt, bitte im Luftbild prüfen (Messen).</span>`;
+}
+let radC=null;function drawRadius(){if(radC){map.removeLayer(radC);radC=null}if(!S.bf||!S.best.length&&!S.anaDone)return;const c=L.latLngBounds(S.bf).getCenter();radC=L.circle(c,{radius:+$('#R').value,color:'#7d8380',weight:1.5,dashArray:'6 5',fill:false}).addTo(map)}
+
+/* Klicks auf die Karte */
+let placeType=null;
+map.on('click',e=>{
+ if(placeType){addEl(placeType,e.latlng,frameBear()+0,true);placeType=null;$$('#pal button,#klist .kit').forEach(b=>b.classList.remove('on'));summary();return}
+ if(S.tool==='bf'||S.tool==='fk'||S.tool==='gk'){S.draw=S.draw||[];const last=S.draw[S.draw.length-1];if(!last||last.distanceTo(e.latlng)>0.3)S.draw.push(e.latlng);drawTmp();return}
+ if(S.tool==='pt'){ptBF(e.latlng);setTool('sel');return}
+ if(S.tool==='mess'){messAdd(e.latlng);return}
+ if(S.tool==='txt'){const t=prompt('Text für den Plan:','');if(t){addTxt(e.latlng,t)}setTool('sel');return}
+ select(null);$('#selbar').classList.remove('show');if(S.bfSel){S.bfSel=false;drawBF()}
+});
+function drawTmp(hover){if(S.drawLine)map.removeLayer(S.drawLine);S.drawLine=null;if(!S.draw||!S.draw.length)return;S.drawLine=L.polyline(hover?[...S.draw,hover]:S.draw,{color:S.tool==='fk'?'#1f3c88':S.tool==='gk'?'#1e7b4a':'#e2571c',weight:3,dashArray:'6 4',interactive:false}).addTo(map);}
+map.on('dblclick',e=>{if(S.tool==='mess'){L.DomEvent.stop(e);messEnd(true);return}if(S.tool==='fk'||S.tool==='gk'){L.DomEvent.stop(e);const d=(S.draw||[]).filter((q,i,a)=>i===0||q.distanceTo(a[i-1])>0.2);const kind=S.tool;S.draw=null;drawTmp();setTool('sel');if(d.length<2){toast('Mindestens zwei Punkte setzen');return}addEdge(kind,d);return}if(S.tool!=='bf')return;L.DomEvent.stop(e);const d=(S.draw||[]).filter((q,i,a)=>i===0||q.distanceTo(a[i-1])>0.3);if(d.length<2){toast('Mindestens zwei Punkte setzen');return}
+ S.draw=null;drawTmp();setTool('sel');newBF(d,2);S.bfSel=false;drawBF();links();detect().catch(e=>console.warn(e)).then(()=>{if(edgeAnalyse())drawBF()});toast('Baufeld '+S.cur.id+' gesetzt. Weitere Baufelder: einfach wieder „Baufeld: Linie“ wählen.')});
+map.on('mousemove',e=>{if((S.tool==='bf'||S.tool==='fk'||S.tool==='gk')&&S.draw&&S.draw.length)drawTmp(e.latlng);if(S.tool==='mess'){S.mMouse=e.latlng;messGhost()}});
+/* Messen: Polylinie mit beliebig vielen Punkten, Längen auch per Eingabe */
+const mk=L.latLng, kx=lat=>111320*Math.cos(lat*Math.PI/180);
+function dest(p,brg,d){const r=brg*Math.PI/180;return mk(p.lat+d*Math.cos(r)/111250,p.lng+d*Math.sin(r)/kx(p.lat))}
+function md(a,b){return Math.hypot((b.lng-a.lng)*kx(a.lat),(b.lat-a.lat)*111250)}
+function brgOf(a,b){return Math.atan2((b.lng-a.lng)*kx(a.lat),(b.lat-a.lat)*111250)*180/Math.PI}
+const pnum=s=>parseFloat(String(s).replace(',','.'));
+function messAdd(ll){if(!S.mPts){S.mPts=[];S.mGhost=L.polyline([],{color:'#e2571c',weight:2,dashArray:'4 3',interactive:false}).addTo(lyAnn);S.mDots=L.layerGroup().addTo(lyAnn)}
+ const l=S.mPts[S.mPts.length-1];if(l&&l.distanceTo(ll)<0.05)return;S.mPts.push(ll);L.circleMarker(ll,{radius:3,color:'#e2571c',fillOpacity:1,interactive:false}).addTo(S.mDots);
+ $('#mbox').classList.add('show');$('#mlen').value='';setTimeout(()=>$('#mlen').focus(),0);messGhost()}
+function messGhost(){if(!S.mPts||!S.mPts.length)return;const pts=S.mMouse?[...S.mPts,S.mMouse]:S.mPts;S.mGhost.setLatLngs(pts);let t=0;for(let i=1;i<pts.length;i++)t+=pts[i-1].distanceTo(pts[i]);
+ const seg=S.mMouse?S.mPts[S.mPts.length-1].distanceTo(S.mMouse):0;S.mGhost.unbindTooltip();if(S.mMouse)S.mGhost.bindTooltip(fmt(seg)+' m'+(S.mPts.length>1?' · gesamt '+fmt(t)+' m':''),{permanent:true,className:'mlabel'}).openTooltip(S.mMouse)}
+function messEnd(keep){const p=S.mPts;if(S.mGhost)lyAnn.removeLayer(S.mGhost);if(S.mDots)lyAnn.removeLayer(S.mDots);S.mPts=null;S.mGhost=null;S.mDots=null;$('#mbox').classList.remove('show');
+ if(keep&&p){const q=p.filter((x,i)=>i===0||x.distanceTo(p[i-1])>0.05);if(q.length>=2){const o=addDim(q);selAnn(o)}else toast('Mindestens zwei Punkte setzen')}}
+$('#mlen').addEventListener('keydown',ev=>{ev.stopPropagation();if(ev.key==='Escape'){messEnd(false);setTool('sel');return}if(ev.key!=='Enter')return;ev.preventDefault();const v=pnum($('#mlen').value);
+ if(!$('#mlen').value.trim()){messEnd(true);setTool('sel');return}if(!(v>0)){toast('Bitte eine Zahl in Metern eingeben');return}
+ const l=S.mPts[S.mPts.length-1];let br;if(S.mMouse&&S.mMouse.distanceTo(l)>0.05)br=brgOf(l,S.mMouse);else if(S.mPts.length>1)br=brgOf(S.mPts[S.mPts.length-2],l);else br=frameBear();
+ messAdd(dest(l,br,v));toast('Punkt in '+fmt(v)+' m gesetzt')});
+S.edges=[];
+function drawEdge(o){if(o.ly)lyEdge.removeLayer(o.ly);o.ly=L.layerGroup().addTo(lyEdge);const sel=S.selA===o,col=o.kind==='fk'?'#1f3c88':'#1e7b4a';
+ L.polyline(o.pts,{color:sel?'#e2571c':col,weight:sel?5:4,dashArray:o.kind==='gk'?'8 5':null}).addTo(o.ly).bindTooltip(o.kind==='fk'?'Fahrbahnkante (Bordstein)':'Gehwegkante',{className:'mlabel',sticky:true}).on('click',ev=>{L.DomEvent.stop(ev);selAnn(o)});
+ o.pts.forEach((p,i)=>{const m=L.marker(p,{draggable:true,icon:L.divIcon({className:'',html:`<div style="width:10px;height:10px;border-radius:50%;background:${col};border:2px solid #fff;box-shadow:0 0 2px #000;cursor:move"></div>`,iconSize:[10,10],iconAnchor:[5,5]}),zIndexOffset:400,title:'Kantenpunkt'}).addTo(o.ly);
+  m.on('dragend',ev=>{o.pts[i]=ev.target.getLatLng();drawEdge(o);reEdge()});m.on('click',ev=>{L.DomEvent.stop(ev);selAnn(o)})})}
+function addEdge(kind,pts){const o={k:'edge',kind,pts};S.edges.push(o);drawEdge(o);toast((kind==='fk'?'Fahrbahnkante':'Gehwegkante')+' erfasst');reEdge();return o}
+function reEdge(){if(S.cur&&edgeAnalyse()){drawBF();if(S.plan)generate()}}
+/* Schnitt der Querlinie durch die Baufeldmitte mit den erfassten Kanten */
+function edgeAnalyse(){if(!S.bf||!S.edges.length)return false;const f0=frame(),um=f0.L/2,c=f0.toLL(um,f0.c0),b=f0.bearAt(um)*Math.PI/180,k=kx(c.lat),xy=p=>[(p.lng-c.lng)*k,(p.lat-c.lat)*111250];
+ const n=[-Math.cos(b)*S.fbs,Math.sin(b)*S.fbs],cr=(a,q)=>a[0]*q[1]-a[1]*q[0],hits={fk:[],gk:[]};
+ S.edges.forEach(o=>{for(let i=1;i<o.pts.length;i++){const A=xy(o.pts[i-1]),B=xy(o.pts[i]),D=[B[0]-A[0],B[1]-A[1]],den=cr(n,D);if(Math.abs(den)<1e-9)continue;const t=cr(A,D)/den,s=cr(A,n)/den;if(s>=0&&s<=1&&Math.abs(t)<40)hits[o.kind].push(t)}});
+ const F=hits.fk.sort((x,y)=>Math.abs(x)-Math.abs(y));if(!F.length){$('#det').innerHTML='<b>Kanten erfasst, aber nicht auf Höhe der Baufeldmitte.</b><br>Die Fahrbahnkante muss neben der Mitte des Baufelds vorbeilaufen (bis 40 m Abstand). Kante verlängern oder Punkte verschieben.';return false}const near=F[0];let sg;
+ const opp=F.find(t=>Math.sign(t)!==Math.sign(near)),same=F.filter(t=>Math.sign(t)===Math.sign(near)&&t!==near);
+ if(opp!=null)sg=-Math.sign(near);else if(same.length)sg=Math.sign(near);else sg=hits.gk.some(g=>Math.sign(g)!==Math.sign(near))?Math.sign(near):-Math.sign(near);
+ const v=-near*sg, fbs=S.fbs*sg; /* v: Lage der Baufeldmitte ab Bordstein, + = Richtung Fahrbahn */
+ const far=opp!=null&&v>0?opp:(same.length&&v<0?same.sort((x,y)=>Math.abs(x)-Math.abs(y))[0]:null);
+ const gks=hits.gk.filter(g=>(g-near)*sg<0).sort((x,y)=>Math.abs(x-near)-Math.abs(y-near));
+ S.fbs=fbs;S.typ=v>0?'fahrbahn':'gehweg';if(far!=null)$('#W').value=Math.abs(far-near).toFixed(2);if(gks.length)$('#GW').value=Math.abs(gks[0]-near).toFixed(2);
+ S.cur.c0=v;S.cur.meas={W:far!=null,GW:gks.length>0};
+ $$('#typ button').forEach(x=>x.classList.toggle('on',x.dataset.v===S.typ));$$('#fbs button').forEach(x=>x.classList.toggle('on',+x.dataset.v===S.fbs));
+ $('#det').innerHTML=`<b>Aus eingemessenen Kanten</b><br>Fahrbahn ${far!=null?fmt(+$('#W').value)+' m':'(zweite Bordsteinkante fehlt)'} · Gehweg ${gks.length?fmt(+$('#GW').value)+' m':'(Gehwegkante fehlt)'}<br>Baufeld liegt ${v>0?'auf der Fahrbahn, Mitte '+fmt(v)+' m vom Bordstein':'im Gehweg, Mitte '+fmt(-v)+' m hinter dem Bordstein'}`;
+ saveCur();return true}
+/* Maßketten am Baufeld: Bestand (Gehweg | Fahrbahn) und Baufeld | Restbreite */
+function drawMeasures(ly){if(!S.bf)return;const f=frame(),W=+$('#W').value,GW=+$('#GW').value,bw=bfW(),c0=f.c0,G={eg:+$('#g_eg').value,sr:+$('#g_sr').value},ms=S.cur&&S.cur.meas||{};
+ const chain=(u,parts,col)=>parts.forEach(([v0,v1,t,est])=>{if(Math.abs(v1-v0)<.05)return;const a=f.toLL(u,v0),b=f.toLL(u,v1),br=brgOf(a,b);L.polyline([a,b],{color:col,weight:1.5,interactive:false}).addTo(ly);
+  [a,b].forEach(p=>L.polyline([dest(p,br+90,.35),dest(p,br-90,.35)],{color:col,weight:1.5,interactive:false}).addTo(ly));
+  L.marker(mk((a.lat+b.lat)/2,(a.lng+b.lng)/2),{interactive:false,icon:L.divIcon({className:'',html:`<span class="mlabel" style="border-color:${col};color:${col};${est?'border-style:dashed;':''}">${t} ${est?'≈ ':''}${fmt(Math.abs(v1-v0))} m</span>`,iconSize:null,iconAnchor:[30,9]})}).addTo(ly)});
+ const ub=f.L+6;
+ chain(ub,[[-GW,0,'Gehweg',!ms.GW],[0,W,'Fahrbahn',!ms.W]],'#1f3c88');
+ const um=f.L*.3,vi=c0-bw/2,vo=c0+bw/2;
+ if(S.typ==='gehweg'){chain(um,[[vi,vo,'Baufeld',false]],'#b03a00');const occ=G.eg+G.sr;if(W-occ>0)chain(Math.max(0,um-Math.min(4,f.L/3)),[[0,G.eg,'Ersatzgehweg',false],[occ,W,'Rest-Fahrbahn',!ms.W]],'#0b6b3a')}
+ else chain(um,[[vi,vo,'Baufeld',false],[vo+G.sr,W,'Rest-Fahrbahn',!ms.W]],'#b03a00')}
+S.sch=[];
+function drawSch(o){if(o.ly)lyAnn.removeLayer(o.ly);o.ly=L.layerGroup().addTo(lyAnn);const sel=S.selA===o;
+ L.polyline(o.pts,{color:sel?'#0b3d91':'#fff',weight:7,opacity:1}).addTo(o.ly);
+ const rl=L.polyline(o.pts,{color:'#d0021b',weight:5,dashArray:'6 6',lineCap:'butt'}).addTo(o.ly);
+ for(let i=1;i<o.pts.length;i++){const a=o.pts[i-1],b=o.pts[i],br=brgOf(a,b),l=md(a,b),ta=dest(a,br+90,.3),tb=dest(a,br-90,.3),side=md(ta,o.inn)<md(tb,o.inn)?90:-90;
+  for(let s=.25;s<l;s+=.5){const q=dest(a,br,s);L.polyline([q,dest(dest(q,br+side,.35),br,.2)],{color:'#d0021b',weight:1.5,interactive:false}).addTo(o.ly)}}
+ o.ly.eachLayer(x=>x.on&&x.on('click',ev=>{L.DomEvent.stop(ev);selAnn(o)}));rl.bindTooltip('Absperrschranke '+fmt(schLen(o),1)+' m',{className:'mlabel',sticky:true})}
+const schLen=o=>o.pts.reduce((s,p,i)=>i?s+md(o.pts[i-1],p):0,0);
+function addSch(pts,inn,bf){const o={k:'sch',pts,inn,bf};S.sch.push(o);drawSch(o);return o}
+function addDim(pts){const o={k:'dim',pts:pts.slice(),ly:L.layerGroup().addTo(lyAnn)};S.ann.push(o);drawDim(o);toast('Maß gesetzt: '+fmt(dimLen(o))+' m');return o}
+const dimLen=o=>o.pts.reduce((s,p,i)=>i?s+p.distanceTo(o.pts[i-1]):0,0);
+function drawDim(o){o.ly.clearLayers();const sel=S.selA===o,col=sel?'#e2571c':'#0b3d91';
+ const pl=L.polyline(o.pts,{color:col,weight:sel?3:2}).addTo(o.ly);pl.on('click',ev=>{L.DomEvent.stop(ev);selAnn(o)});
+ o.pts.forEach((p,i)=>{if(i===0)return;const a=o.pts[i-1],m=mk((a.lat+p.lat)/2,(a.lng+p.lng)/2);const lb=L.marker(m,{icon:L.divIcon({className:'',html:`<span class="mlabel${sel&&S.selSeg===i?' dsel':''}" style="cursor:pointer">${fmt(a.distanceTo(p))} m</span>`,iconSize:null,iconAnchor:[24,9]}),zIndexOffset:500}).addTo(o.ly);lb.on('click',ev=>{L.DomEvent.stop(ev);selAnn(o,i)})});
+ if(o.pts.length>2){const e=o.pts[o.pts.length-1];L.marker(e,{icon:L.divIcon({className:'',html:`<span class="mlabel" style="background:#0b3d91;color:#fff;cursor:pointer">Σ ${fmt(dimLen(o))} m</span>`,iconSize:null,iconAnchor:[-8,22]})}).addTo(o.ly).on('click',ev=>{L.DomEvent.stop(ev);selAnn(o)})}
+ o.pts.forEach((p,i)=>{const h=L.marker(p,{draggable:true,icon:L.divIcon({className:'',html:`<div style="width:${sel?12:8}px;height:${sel?12:8}px;border-radius:50%;background:${col};border:2px solid #fff;box-shadow:0 0 2px #000;cursor:move"></div>`,iconSize:[sel?12:8,sel?12:8],iconAnchor:[sel?6:4,sel?6:4]}),zIndexOffset:600,title:'Punkt ziehen'}).addTo(o.ly);
+  h.on('dragend',ev=>{o.pts[i]=ev.target.getLatLng();drawDim(o);if(S.selA===o)selAnn(o,S.selSeg)});h.on('click',ev=>{L.DomEvent.stop(ev);selAnn(o)})})}
+function setSegLen(o,i,v){const a=o.pts[i-1],b=o.pts[i],br=brgOf(a,b),nb=dest(a,br,v),dl=nb.lat-b.lat,dg=nb.lng-b.lng;for(let j=i;j<o.pts.length;j++)o.pts[j]=mk(o.pts[j].lat+dl,o.pts[j].lng+dg);drawDim(o)}
+function selAnn(o,seg){select(null);if(S.bfSel){S.bfSel=false;drawBF()}const prev=S.selA;S.selA=o;S.selSeg=seg||(o.k==='dim'&&o.pts.length===2?1:null);if(prev&&prev!==o)redrawAnn(prev);redrawAnn(o);
+ $('#rl').style.display=$('#rr').style.display='none';$('#mval').style.display=o.k==='dim'?'':'none';$('#selbar').classList.add('show');
+ $('#selname').textContent=o.k==='edge'?(o.kind==='fk'?'Fahrbahnkante':'Gehwegkante')+' · '+fmt(schLen(o),1)+' m':o.k==='sch'?'Absperrschranke · '+fmt(schLen(o),1)+' m':o.k==='dim'?(o.pts.length>2?`Maß · ${o.pts.length-1} Strecken · gesamt ${fmt(dimLen(o))} m`+(S.selSeg?` · Strecke ${S.selSeg}: ${fmt(o.pts[S.selSeg-1].distanceTo(o.pts[S.selSeg]))} m`:' (Strecke anklicken)'):`Maß · ${fmt(dimLen(o))} m`):'Text: '+o.t}
+function redrawAnn(o){if(o.k==='edge'){drawEdge(o);return}if(o.k==='sch'){drawSch(o);return}if(o.k==='dim')drawDim(o);else o.m.setIcon(txtIcon(o))}
+function clearAnnSel(){const o=S.selA;S.selA=null;S.selSeg=null;if(o)redrawAnn(o);$('#mval').style.display='none';$('#rl').style.display=$('#rr').style.display=''}
+function delAnn(o){if(o.k==='edge'){lyEdge.removeLayer(o.ly);S.edges=S.edges.filter(x=>x!==o);if(S.cur){S.cur.c0=null;S.cur.meas=null;edgeAnalyse();drawBF();if(S.plan)generate()}}else if(o.k==='sch'){lyAnn.removeLayer(o.ly);S.sch=S.sch.filter(x=>x!==o);if(S.plan)summary()}else if(o.k==='dim')lyAnn.removeLayer(o.ly);else lyAnn.removeLayer(o.m);S.ann=S.ann.filter(x=>x!==o);if(S.selA===o){S.selA=null;$('#selbar').classList.remove('show');$('#mval').style.display='none';$('#rl').style.display=$('#rr').style.display=''}}
+$('#mval').onclick=()=>{const o=S.selA;if(!o||o.k!=='dim')return;let i=S.selSeg;if(!i){const n=prompt(`Welche Strecke ändern? (1 bis ${o.pts.length-1})`,'1');i=parseInt(n);if(!(i>=1&&i<o.pts.length))return}
+ const cur=o.pts[i-1].distanceTo(o.pts[i]);const n=prompt(`Länge Strecke ${i} in Metern:`,fmt(cur));if(n===null)return;const v=pnum(n);if(!(v>0)){toast('Bitte eine Zahl eingeben');return}setSegLen(o,i,v);selAnn(o,i);toast('Strecke '+i+' auf '+fmt(v)+' m gesetzt')};
+$('#delAllDim').onclick=()=>{const d=S.ann.filter(x=>x.k==='dim');if(!d.length){toast('Keine Maße vorhanden');return}if(confirm(d.length+' Maß(e) löschen?'))d.forEach(delAnn)};
+const txtIcon=o=>L.divIcon({className:'',html:`<span class="tlabel${S.selA===o?' dsel':''}" style="cursor:pointer">${esc(o.t)}</span>`,iconSize:null});
+function addTxt(ll,t){const o={k:'txt',t};o.m=L.marker(ll,{draggable:true,icon:txtIcon(o)}).addTo(lyAnn);S.ann.push(o);o.m.on('click',ev=>{L.DomEvent.stop(ev);selAnn(o)});
+ o.m.on('dblclick',ev=>{L.DomEvent.stop(ev);const n=prompt('Text ändern:',o.t);if(n===null)return;if(!n){delAnn(o)}else{o.t=n;redrawAnn(o);selAnn(o)}})}
+
+async function ptBF(ll){
+ let brg=90;
+ try{const q=`[out:json][timeout:15];way(around:30,${ll.lat},${ll.lng})[highway];out geom;`;const j=await opFetch(q);
+  let best=1e9;j.elements.forEach(w=>{const g=w.geometry||[];for(let i=0;i<g.length-1;i++){const a=L.latLng(g[i].lat,g[i].lon),b=L.latLng(g[i+1].lat,g[i+1].lon);const m=L.latLng((a.lat+b.lat)/2,(a.lng+b.lng)/2);const d=m.distanceTo(ll);if(d<best){best=d;const k=Math.cos(a.lat*Math.PI/180);brg=Math.atan2((b.lng-a.lng)*k,b.lat-a.lat)*180/Math.PI;}}});}catch(err){toast('Straßenrichtung nicht abrufbar, Ost-West angenommen')}
+ const len=2;
+ const k=111320*Math.cos(ll.lat*Math.PI/180),ux=Math.sin(brg*Math.PI/180),uy=Math.cos(brg*Math.PI/180);
+ const off=(s)=>L.latLng(ll.lat+s*uy/111250,ll.lng+s*ux/k);
+ newBF([off(-len/2),off(len/2)],2);S.bfSel=false;if(map.getZoom()<21)map.setView(ll,21);drawBF();links();detect().catch(e=>console.warn(e)).then(()=>{if(edgeAnalyse())drawBF()});toast('Kopfloch '+S.cur.id+' gesetzt (2 × 2 m). Seite der Fahrbahn prüfen, dann Vorschlag erstellen.');
+}
+/* Elemente */
+let uid=1;
+function frameBear(){return S.bf?frame().bear:0}
+function icon(e){const [w,h]=SZ[e.t]||[26,26];return L.divIcon({className:'vz'+(e.best?' best':'')+(S.sel===e.id?' sel':''),html:`<img src="${src(e.t)}" style="transform:rotate(${e.r}deg)">`,iconSize:[w,h],iconAnchor:[w/2,h/2]})}
+function addEl(t,ll,r,m){const e={id:uid++,t,ll,r:r||0,m:!!m,bf:(!m&&S.cur)?S.cur.id:null};e.mk=L.marker(ll,{icon:icon(e),draggable:true}).addTo(lyEl);
+ e.mk.on('click',ev=>{L.DomEvent.stop(ev);select(e.id)});e.mk.on('drag',()=>{if(S.sel===e.id)lySel.clearLayers()});e.mk.on('dragend',()=>{e.ll=e.mk.getLatLng();e.m=true;summary();if(S.sel===e.id)selKnob()});S.els.push(e);return e}
+const lySel=L.layerGroup().addTo(map);
+function selKnob(){lySel.clearLayers();const e=S.els.find(x=>x.id===S.sel);if(!e)return;const pt=map.latLngToLayerPoint(e.mk.getLatLng()),pos=map.layerPointToLatLng(pt.subtract([0,36]));
+ const k=L.marker(pos,{draggable:true,icon:L.divIcon({className:'',html:'<div class="rotH">⟳</div>',iconSize:[24,24],iconAnchor:[12,12]}),zIndexOffset:2000,title:'Ziehen = Schild drehen (Umschalt = 15°-Schritte)'}).addTo(lySel);
+ let r0=0,a0=0;const ang=ll=>{const c=map.latLngToLayerPoint(e.mk.getLatLng()),q=map.latLngToLayerPoint(ll);return Math.atan2(q.x-c.x,c.y-q.y)*180/Math.PI};
+ k.on('dragstart',ev=>{r0=e.r;a0=ang(ev.target.getLatLng())});k.on('drag',ev=>{let d=ang(ev.target.getLatLng())-a0;let r=r0+d;if(ev.originalEvent&&ev.originalEvent.shiftKey)r=Math.round(r/15)*15;e.r=r;e.m=true;e.mk.setIcon(icon(e));$('#selname').textContent=T[e.t][0]+' · '+Math.round(((e.r%360)+360)%360)+'°'});
+ k.on('dragend',()=>{summary();selKnob()});k.on('click',ev=>L.DomEvent.stop(ev))}
+map.on('zoomend',()=>{if(S.sel)selKnob()});
+function select(id){if(S.selA)clearAnnSel();if(id!=null&&S.bfSel){S.bfSel=false;drawBF()}$('#bfdim').style.display='none';S.sel=id;S.els.forEach(e=>e.mk.setIcon(icon(e)));const e=S.els.find(x=>x.id===id);$('#selbar').classList.toggle('show',!!e);selKnob();if(e)$('#selname').textContent=T[e.t][0]+' · '+Math.round(((e.r%360)+360)%360)+'°'}
+function selBF(){select(null);$('#mval').style.display='none';$('#rl').style.display=$('#rr').style.display='';S.bfSel=true;drawBF();$('#selbar').classList.add('show');$('#bfdim').style.display='flex';$('#selname').textContent='Baufeld '+(S.cur?S.cur.id:'');if(document.activeElement.id!=='bfL')$('#bfL').value=fmt(frame().L,2);if(document.activeElement.id!=='bfWi')$('#bfWi').value=fmt(bfW(),2)}
+function rotBF(d){const f=frame(),c=L.latLngBounds(S.bf).getCenter(),k=111320*Math.cos(c.lat*Math.PI/180),r=-d*Math.PI/180;
+ S.bf=S.bf.map(q=>{const x=(q.lng-c.lng)*k,y=(q.lat-c.lat)*111250;return L.latLng(c.lat+(x*Math.sin(r)+y*Math.cos(r))/111250,c.lng+(x*Math.cos(r)-y*Math.sin(r))/k)});bfMoved().then(selBF)}
+function widthBF(d){const id='#BW';$(id).value=Math.max(.3,+$(id).value+d).toFixed(1);drawBF();if(S.plan)generate();selBF()}
+function setWBF(v){const id='#BW';$(id).value=Math.max(.3,v).toFixed(2);drawBF();if(S.plan)generate()}
+function setLenBF(nl,atStart){nl=Math.max(.3,nl);let p=atStart?S.bf.slice().reverse():S.bf.slice();const f=frame();let d=nl-f.L;
+ while(d<0&&p.length>2){const n=p.length,l=md(p[n-2],p[n-1]);if(-d<l-.3)break;p.pop();d+=l}
+ const n=p.length,a=p[n-2],b=p[n-1],l=md(a,b);p[n-1]=dest(a,brgOf(a,b),Math.max(.3,l+d));S.bf=atStart?p.reverse():p}
+const bfInp=(id,fn)=>{const el=$(id);el.addEventListener('keydown',ev=>{ev.stopPropagation();if(ev.key==='Enter'){ev.preventDefault();el.blur()}});el.addEventListener('change',()=>{const v=pnum(el.value);if(!(v>0)){toast('Bitte eine Zahl in Metern eingeben');selBF();return}fn(v);selBF()})};
+bfInp('#bfL',v=>{setLenBF(v,false);bfMoved().then(()=>{if(S.bfSel)selBF()})});
+bfInp('#bfWi',v=>setWBF(v));
+function delBF(){const o=S.cur,id=o?o.id:null;S.bfs=S.bfs.filter(x=>x!==o);S.cur=null;S.bf=null;S.bfSel=false;S.sch.filter(o=>o.bf===id).forEach(o=>lyAnn.removeLayer(o.ly));S.sch=S.sch.filter(o=>o.bf!==id);const gone=e=>!e.m&&e.bf===id;S.els.filter(gone).forEach(e=>lyEl.removeLayer(e.mk));S.els=S.els.filter(e=>!gone(e));S.plan=null;lyBF.clearLayers();if(S.bfs.length){loadBF(S.bfs[S.bfs.length-1]);drawBF()}else drawOthers();$('#selbar').classList.remove('show');$('#res').textContent='Baufeld gelöscht.';$('#chk').innerHTML='';$('#mat').innerHTML='';drawRadius();toast('Baufeld gelöscht')}
+function rot(d){if(S.bfSel){rotBF(d);return}const e=S.els.find(x=>x.id===S.sel);if(!e)return;e.r+=d;e.m=true;e.mk.setIcon(icon(e));select(e.id);summary()}
+$('#rl').onclick=()=>rot(-15);$('#rr').onclick=()=>rot(15);
+$('#rdel').onclick=()=>{if(S.selA){delAnn(S.selA);return}if(S.bfSel){delBF();return}const e=S.els.find(x=>x.id===S.sel);if(!e)return;lyEl.removeLayer(e.mk);S.els=S.els.filter(x=>x!==e);select(null);summary()};
+document.addEventListener('keydown',ev=>{if(ev.key==='Delete'&&(S.sel||S.bfSel||S.selA)&&document.activeElement.tagName!=='INPUT')$('#rdel').click();if(ev.key==='Escape'){if(S.tool==='mess')messEnd(false);setTool('sel')}});
+map.getContainer().addEventListener('wheel',ev=>{if(ev.altKey&&S.sel){ev.preventDefault();ev.stopPropagation();rot(ev.deltaY>0?15:-15)}},{capture:true,passive:false});
+$('#pal').innerHTML=['z123','z121','z208','z308','z274','z131','z250','z283','lsa','z600','z605','z610','wl'].map(k=>`<button data-k="${k}" title="${esc(T[k][0])}" style="padding:3px 6px"><img src="${src(k)}" style="height:22px;max-width:40px"></button>`).join('');
+$$('#pal button').forEach(b=>b.onclick=()=>{placeType=b.dataset.k;$$('#pal button').forEach(x=>x.classList.toggle('on',x===b));toast('Auf die Karte klicken, um '+T[placeType][0]+' zu setzen')});
+/* Reiter rechts + VZ-Katalog */
+function showTab(r){$$('#rtabs button').forEach(x=>x.classList.toggle('on',x.dataset.r===r));['plan','kat','lsa'].forEach(k=>$('#r_'+k).style.display=k===r?'':'none');if(r==='lsa')lsaCalc()}
+$$('#rtabs button').forEach(b=>b.onclick=()=>{showTab(b.dataset.r);if(b.dataset.r==='kat')$('#kq').focus()});
+const norm=s=>String(s).toLowerCase().replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/ß/g,'ss').replace(/[^a-z0-9.]/g,'');
+function renderKat(){const q=$('#kq').value.trim(),nq=norm(q),rel=$('#krel').checked;
+ const hit=KAT.filter(z=>{if(rel&&!q&&z.rel==='nein')return false;if(!q)return true;const nn=norm(z.n);if(/^\d/.test(nq))return nn.startsWith(nq)||nn.replace(/[^0-9]/g,'').startsWith(nq.replace(/[^0-9]/g,''));return norm(z.name).includes(nq)||norm(z.grp).includes(nq)});
+ let g='',out='';hit.forEach(z=>{if(z.grp!==g){g=z.grp;out+=`<div class="kgrp">${esc(g)}</div>`}out+=`<div class="kit${placeType===z.k?' on':''}" draggable="true" data-k="${z.k}" title="Klicken oder in die Karte ziehen"><img src="${src(z.k)}" alt=""><div><b>Z ${esc(z.n)}</b> ${esc(z.name)}${z.rel==='ja'?'':' <small>('+esc(z.rel)+')</small>'}</div></div>`});
+ $('#klist').innerHTML=out||'<div class="hint">Kein Zeichen gefunden.</div>';$('#kcnt').textContent=hit.length+' von '+KAT.length+' Zeichen'+(rel&&!q?' (nur relevante)':'');
+ $$('#klist .kit').forEach(d=>{d.onclick=()=>{placeType=d.dataset.k;$$('#pal button').forEach(x=>x.classList.remove('on'));$$('#klist .kit').forEach(x=>x.classList.toggle('on',x===d));toast('Auf die Karte klicken, um '+T[placeType][0]+' zu setzen')};d.ondragstart=ev=>{ev.dataTransfer.setData('text/vz',d.dataset.k);ev.dataTransfer.effectAllowed='copy'}})}
+$('#kq').oninput=renderKat;$('#krel').onchange=renderKat;renderKat();
+const mc=map.getContainer();mc.addEventListener('dragover',ev=>{if([...ev.dataTransfer.types].includes('text/vz')){ev.preventDefault();ev.dataTransfer.dropEffect='copy'}});
+mc.addEventListener('drop',ev=>{const k=ev.dataTransfer.getData('text/vz');if(!k)return;ev.preventDefault();const e=addEl(k,map.mouseEventToLatLng(ev),frameBear(),true);select(e.id);summary();toast(T[k][0]+' gesetzt. Drehen mit den Pfeilen unten.')});
+
+/* Umfeld live aus OpenStreetMap (Overpass) */
+async function analyse(){
+ const c=L.latLngBounds(S.bf).getCenter(),R=+$('#R').value;
+ $('#ana').innerHTML='Frage OpenStreetMap ab …';lyBest.clearLayers();S.best=[];
+ const q=`[out:json][timeout:20];(node(around:${R},${c.lat},${c.lng})[traffic_sign];node(around:${R},${c.lat},${c.lng})[highway~"traffic_signals|bus_stop|give_way|stop|crossing"];way(around:25,${c.lat},${c.lng})[highway][name];);out body;`;
+ try{const j=await opFetch(q);
+  const ways=j.elements.filter(x=>x.type==='way'), nodes=j.elements.filter(x=>x.type==='node');
+  const w=ways[0];S.way=w?w.tags:null;
+  if(w){const t=w.tags;if(t.maxspeed&&+t.maxspeed)$('#V').value=+t.maxspeed;$('#OW').value=(t.oneway==='yes'||t.oneway==='-1')?'1':'0';if(t.width&&+t.width)$('#W').value=+t.width;}
+  nodes.forEach(n=>{const t=n.tags||{};const ll=L.latLng(n.lat,n.lon);let lab=t.traffic_sign||(t.highway==='traffic_signals'?'Ampel':t.highway==='bus_stop'?'Haltestelle':t.highway==='give_way'?'DE:205':t.highway==='stop'?'DE:206':t.highway==='crossing'?'Querung':'');
+   S.best.push({ll,lab,d:Math.round(ll.distanceTo(c))});
+   const m=/DE:(\d+(?:\.\d+)?(?:-\d+)?)/.exec(lab||''),nr=m?m[1]:null;let k=null;
+   if(lab==='Ampel')k='lsa';else if(nr){const base=nr.split('-')[0],sp=/\[(\d+)\]/.exec(lab);k=base==='274'&&sp&&IMG['k274_'+({30:'53',50:'55',70:'57'}[sp[1]])]?'k274_'+({30:'53',50:'55',70:'57'}[sp[1]]):IMG['k'+base.replace('.','_')]?'k'+base.replace('.','_'):EXTRA['k'+base.replace('.','_')]?'k'+base.replace('.','_'):null}
+   const txt=lab==='Ampel'?'Ampel':nr?'Z '+nr:lab;
+   if(k)L.marker(ll,{icon:L.divIcon({className:'vz best',html:`<img src="${src(k)}">`,iconSize:[24,24],iconAnchor:[12,12]}),interactive:true}).addTo(lyBest).bindTooltip('Bestand: '+esc(txt)+' ('+esc(lab)+')',{className:'best-lbl'});
+   else L.circleMarker(ll,{radius:7,color:'#7d8380',fillColor:'#d5d8d6',fillOpacity:.95,weight:2}).addTo(lyBest).bindTooltip('Bestand: '+esc(txt||'Objekt'),{className:'best-lbl',permanent:false});});
+  const nS=S.best.length;toast(nS?nS+' Bestandsobjekte aus OpenStreetMap grau eingeblendet':'In OpenStreetMap sind hier keine Bestandsschilder erfasst');
+  S.anaDone=true;drawRadius();
+  $('#ana').innerHTML=`<div>${w?`<b>${esc(w.tags.name)}</b> · ${esc(w.tags.highway)}${w.tags.maxspeed?' · '+esc(w.tags.maxspeed)+' km/h':''}${w.tags.oneway==='yes'?' · Einbahnstraße':''}${w.tags.lanes?' · '+esc(w.tags.lanes)+' Fahrstreifen':''}${w.tags.width?' · '+esc(w.tags.width)+' m':''}`:'Keine Straßendaten gefunden'}</div>
+   <table>${S.best.sort((a,b)=>a.d-b.d).slice(0,25).map(b=>`<tr><td>${esc(b.lab)}</td><td class="n">${b.d} m</td></tr>`).join('')||'<tr><td>Keine Schilder in OSM erfasst</td></tr>'}</table>
+   <div class="hint">Quelle: OpenStreetMap live, Radius ${R} m. Später zusätzlich: Verkehrszeichenkataster, Baustellenkalender, NWSIB.</div>`;
+ }catch(err){$('#ana').textContent='OpenStreetMap-Abfrage nicht erreichbar. Vorschlag mit den eingegebenen Werten.';}
+}
+
+/* Schaltzeitberechnung Baustellenampel, 2 Phasen */
+function lsaCalc(){const g=id=>+$('#'+id).value||0,L_=g('l_L'),V=g('l_V'),qa=g('l_qa'),qb=g('l_qb'),qs=g('l_qs')||1800,cm=g('l_cm')||120,gm=g('l_gm')||5,rad=$('#l_rad').checked;
+ const tg=V<=50?3:V<=60?4:5,lf=6,tr=Math.max((L_+lf)/(g('l_vr')||7),rad?(L_+2)/4:0),tz=Math.ceil(tg+tr),Tl=2*tz;
+ const ya=qa/qs,yb=qb/qs,Y=ya+yb;let C,warn=[];
+ if(Y>=.9){C=cm;warn.push('Verkehr zu stark für eine einspurige Engstelle (Auslastung über 90 %). Umleitung oder Verkehrslenkung prüfen.')}
+ else{const Cw=Math.min(cm,Math.max(Tl+2*gm,Math.round((1.5*Tl+5)/(1-Y)))),Cr=Math.ceil(Tl/(1-Y/.9));C=Math.max(Cw,Cr);if(C>cm)warn.push('Für ausreichende Leistungsfähigkeit sind mind. '+C+' s Umlauf nötig (über dem Maximum von '+cm+' s): Engstelle verkürzen, Abschnitt teilen oder Verkehr umleiten.')}
+ let ga=Math.max(gm,Math.round((C-Tl)*(Y?ya/Y:.5))),gb=Math.max(gm,(C-Tl)-ga);if(gb===gm)ga=Math.max(gm,C-Tl-gb);C=ga+gb+Tl;
+ const xa=qa*C/(qs*ga),xb=qb*C/(qs*gb),na=qa*(C-ga)/3600,nb=qb*(C-gb)/3600,wa=Math.pow(C-ga,2)/(2*C),wb=Math.pow(C-gb,2)/(2*C);
+ if(Math.max(xa,xb)>.9)warn.push('Auslastung über 90 %: mit Rückstau rechnen, Grünzeiten oder Umlauf prüfen.');
+ if(L_>250)warn.push('Engstelle sehr lang: Räumzeit groß, ggf. Abschnitt teilen.');
+ const W=300,sx=t=>t/C*W,bar=(y,g0,gl,lab)=>{const rg0=(g0-1+C)%C;let s=`<text x="0" y="${y+11}" font-size="11">${lab}</text><rect x="40" y="${y}" width="${W}" height="14" fill="#d0021b"/>`;
+  s+=`<rect x="${40+sx(rg0)}" y="${y}" width="${sx(1)}" height="14" fill="#f5a300"/><rect x="${40+sx(g0)}" y="${y}" width="${sx(gl)}" height="14" fill="#1a9b3c"/><rect x="${40+sx(g0+gl)}" y="${y}" width="${sx(tg)}" height="14" fill="#ffd200"/>`;return s};
+ const svg=`<svg viewBox="0 0 ${W+48} 62" style="width:100%;margin:6px 0"><g font-family="Inter,Arial">${bar(4,1,ga,'A')}${bar(24,1+ga+tz,gb,'B')}<text x="40" y="58" font-size="10" fill="#5d6762">0</text><text x="${W+40}" y="58" font-size="10" fill="#5d6762" text-anchor="end">${C} s</text></g></svg>`;
+ const r=(k,v)=>`<tr><td>${k}</td><td class="n">${v}</td></tr>`;
+ $('#l_out').innerHTML=`<table>${r('Umlaufzeit',C+' s')}${r('Grün Richtung A',ga+' s')}${r('Grün Richtung B',gb+' s')}${r('Gelb / Rot-Gelb',tg+' s / 1 s')}${r('Zwischenzeit (je Wechsel)',tz+' s (davon Alles-Rot '+(tz-tg)+' s)')}${r('Räumzeit',fmt(tr,1)+' s'+(rad&&(L_+2)/4>=(L_+lf)/(g('l_vr')||7)?' (Rad maßgebend)':''))}${r('Auslastung A / B',Math.round(xa*100)+' % / '+Math.round(xb*100)+' %')}${r('Rückstau A / B (Mittel)',Math.ceil(na)+' Kfz ≈ '+Math.ceil(na)*6+' m / '+Math.ceil(nb)+' Kfz ≈ '+Math.ceil(nb)*6+' m')}${r('Mittlere Wartezeit A / B',Math.round(wa)+' s / '+Math.round(wb)+' s')}</table>${svg}
+ <div class="hint"><span style="color:#1a9b3c">■</span> Grün <span style="color:#ffd200">■</span> Gelb <span style="color:#f5a300">■</span> Rot-Gelb <span style="color:#d0021b">■</span> Rot</div>
+ ${warn.map(w=>`<div class="chk"><li class="warn">! ${esc(w)}</li></div>`).join('')}
+ <div class="hint" style="margin-top:6px">Vorschlag zur Abstimmung. Anordnung und Freigabe der Signalzeiten durch die Straßenverkehrsbehörde. Bei Knotenpunkten oder mehr als 2 Phasen: Fachplaner (z. B. LISA).</div>`;
+ if(S.plan){S.plan.lsa={C,ga,gb,tz,tg};}}
+['l_L','l_V','l_qa','l_qb','l_vr','l_qs','l_cm','l_gm','l_rad'].forEach(id=>$('#'+id).addEventListener('input',lsaCalc));
+/* Regelwerk */
+function generate(){
+ if(!S.bf){toast('Zuerst Baufeld zeichnen');return}
+ /* eingemessene Kanten haben immer Vorrang vor OpenStreetMap */
+ if(S.edges.length&&edgeAnalyse())drawBF();
+ /* Zeichenrichtung egal: intern so drehen, dass die Fahrbahn links der Linie liegt */
+ if(S.fbs===-1){S.bf.reverse();S.fbs=1;$$('#fbs button').forEach(x=>x.classList.toggle('on',+x.dataset.v===1));drawBF()}
+ S.sch.filter(o=>o.bf===S.cur.id).forEach(o=>lyAnn.removeLayer(o.ly));S.sch=S.sch.filter(o=>o.bf!==S.cur.id);
+ const mine=e=>!e.m&&e.bf===(S.cur&&S.cur.id);S.els.filter(mine).forEach(e=>lyEl.removeLayer(e.mk));S.els=S.els.filter(e=>!mine(e));select(null);
+ const f=frame(),W=+$('#W').value,GW=+$('#GW').value,V=+$('#V').value,ow=$('#OW').value==='1',kurz=$('#D').value==='k';
+ const G={rf:+$('#g_rf').value,bg:+$('#g_bg').value,eg:+$('#g_eg').value,gw:+$('#g_gw').value,lsa:+$('#g_lsa').value,sr:+$('#g_sr').value};
+ const d123=V<=50?40:V<=70?60:85, L0=f.L, notes=[], ck=[];let occ=0,notweg=false;
+ if(S.typ==='gehweg'){occ=G.eg+G.sr;notweg=true;if(W-occ<G.rf){occ=0;notweg=false}}else occ=f.c0+bfW()/2+G.sr;
+ const restF=W-occ;let mode;
+ if(occ===0)mode='keine';else if(restF<G.rf)mode='voll';else if(ow)mode='einbahn';else if(restF>=G.bg)mode='gegen';else if(L0+8<G.lsa)mode='208';else mode='lsa';
+ const P=(u,v)=>f.toLL(u,v), A=(t,u,v,r)=>addEl(t,P(u,v),r==null?0:r+(f.bearAt(Math.max(0,Math.min(f.L,u)))-f.bear),false);
+ const bFwd=f.bear, bBack=f.bear+180; /* Fahrtrichtung entlang Zeichenrichtung / Gegenrichtung */
+ /* Absperrung */
+ const SCH=(uv,inn)=>addSch(uv.map(([u,v])=>P(u,v)),P(inn[0],inn[1]),S.cur.id);
+ const WL3=(u,v0,v1)=>{for(let i=0;i<3;i++)A('wl',u,v0+(v1-v0)*(i+.5)/3,0)};
+ const bw=bfW(),m0=-.5,m1=L0+.5;
+ if(S.typ==='gehweg'){/* Gehweg voll gesperrt: zur Fahrbahn bzw. zum Ersatzgehweg und an beiden Enden Absperrschranken, Schraffur nach innen */
+  const inn=[L0/2,-GW/2];SCH([[m0,-GW],[m0,0],[m1,0],[m1,-GW]],inn);WL3(m0,0,-GW);WL3(m1,0,-GW);
+  if(notweg){const e0=-3,e1=L0+3;SCH([[e0,0],[e0+1,G.eg],[e1-1,G.eg],[e1,0]],[L0/2,G.eg/2]);notes.push(`Gehweg auf ${fmt(L0,1)} m voll gesperrt (Absperrschranken zur Fahrbahn und an beiden Enden). Ersatzgehweg ${fmt(G.eg)} m auf der Fahrbahn, zum Verkehr mit Absperrschranken.`)}
+  else{notes.push('Kein Ersatzgehweg möglich: Fußgänger auf gegenüberliegenden Gehweg führen (Zusatzzeichen 1000-12/22).')}}
+ else{/* Baufeld auf der Fahrbahn: rundum Absperrschranken, Schraffur nach innen */
+  const vi=f.c0-bw/2,vo=f.c0+bw/2,inn=[L0/2,f.c0];SCH([[0,vi],[0,vo],[L0,vo],[L0,vi]],inn);SCH([[0,vi],[L0,vi]],inn);WL3(0,vi,vo);WL3(L0,vi,vo);
+  notes.push(`Baufeld ${fmt(L0,1)} × ${fmt(bw,1)} m rundum mit Absperrschranken gesichert, Querabsperrungen mit je 3 Warnleuchten.`)}
+ if(occ>0&&mode!=='voll'){const e=occ,tp=Math.max(6,occ*4),lb=kurz?6:9,tt=kurz?'z610':'z605';
+  for(let u=2;u<L0;u+=lb)A(tt,u,e,bFwd);
+  const n=Math.max(3,Math.ceil(tp/2.5));for(let i=0;i<=n;i++){const u=-tp+i/n*tp,v=e*i/n;A(tt,u,v,bFwd);if(i<3)A('wl',u,v,0)}
+  const m=Math.ceil(tp/2/2.5);for(let i=0;i<m;i++)A(tt,L0+tp/2-i/m*tp/2,e*i/m,bFwd);
+  notes.push(`Verziehung mit Leitbaken, die ersten 3 Leitbaken am Anfang mit Warnleuchte. Längs Leitbaken alle ${lb} m (max. ${lb} m innerorts).`)}
+ /* Schilder: Zeichenrichtung = Verkehr auf Baufeldseite (rechts fahrend, wenn Fahrbahn links liegt) */
+ const vR=-Math.min(.6,GW/2), vL=W+.6, /* Schilder 0,6 m hinter dem Bordstein auf dem Gehweg (RSA: Seitenabstand min. 0,5 m) */ tp=Math.max(6,occ*4);
+ let rp='';
+ const s1=(t,u)=>A(t,u,vR,bFwd), s2=(t,u)=>A(t,u,vL,bBack);
+ if(mode==='keine'){rp='Gehwegsperrung, Fußgänger zur anderen Straßenseite';}
+ else if(mode==='gegen'){rp=V<=30?'RSA 21 B I/1':'RSA 21 B I/3';if(notweg)rp='RSA 21 B II/4';s1('z123',-d123);s1('z121',-d123+6);s2('z123',L0+d123);s2('z121',L0+d123-6);}
+ else if(mode==='einbahn'){rp='RSA 21 B I/3 (analog Einbahnstraße)';const od=S.cur&&S.cur.owDir!=null?S.cur.owDir:null,rev=od!=null&&Math.cos((od-f.bear)*Math.PI/180)<0;if(rev){s2('z123',L0+d123);s2('z121',L0+d123-6);notes.push('Einbahnstraße gegen die Zeichenrichtung (laut OSM): Beschilderung am Ende des Baufelds.')}else{s1('z123',-d123);s1('z121',-d123+6)}}
+ else if(mode==='208'){rp=notweg?'RSA 21 B II/9':'RSA 21 B I/2';s1('z123',-d123);s2('z123',L0+d123);s1('z208',-tp-4);s2('z308',L0+tp+4);if(V>30){s1('z274',-d123+8);s2('z274',L0+d123-8)}notes.push(`Einstreifig, Länge unter ${G.lsa} m: Vorrang mit Z 208/308.`)}
+ else if(mode==='lsa'){rp=notweg?'RSA 21 B I/6':'RSA 21 B I/5';s1('z123',-d123);s2('z123',L0+d123);s1('z131',-d123+6);s2('z131',L0+d123-6);A('lsa',-tp-3,vR,bFwd);A('lsa',L0+tp+3,vL,bBack);notes.push(`Einstreifig mit Baustellenampel, Haltlinien ca. ${fmt(L0+tp+6,0)} m auseinander. Signalzeiten: Reiter „Ampel“.`);$('#l_L').value=Math.round(L0+tp+6);$('#l_V').value=V;S.wantLsa=true}
+ else{rp='RSA 21 B I/15 (Vollsperrung)';SCH([[-6,-.2],[-6,W+.2]],[-8,W/2]);SCH([[L0+6,-.2],[L0+6,W+.2]],[L0+8,W/2]);WL3(-6,0,W);WL3(L0+6,0,W);s1('z250',-8);if(!ow)s2('z250',L0+8);s1('z123',-d123);if(!ow)s2('z123',L0+d123);notes.push(`Rest-Fahrbahn ${fmt(Math.max(0,restF))} m < ${fmt(G.rf)} m: Vollsperrung, Umleitungsplan nötig.`)}
+ if(kurz&&mode!=='voll'&&mode!=='keine')rp+=' · kürzere Dauer: B IV (Leitkegel)';
+ /* Warnleuchten */
+ /* Bestand */
+ const near=S.best.filter(b=>b.d<=+$('#R').value);
+ if(near.some(b=>/274-30|DE:274\[30\]|274.1/.test(b.lab)))notes.push('Tempo 30 im Bestand vorhanden: Z 274 prüfen, ggf. entbehrlich.');
+ const reach=L0+tp+d123;near.filter(b=>b.lab==='Ampel').slice(0,1).forEach(b=>ck.push([b.d<=reach?'bad':'warn',b.d<=reach?`Bestandsampel in ${b.d} m liegt im Baustellenbereich (bis ca. ${fmt(reach,0)} m inkl. Vorwarnung): Signalprogramm mit Straßenverkehrsbehörde abstimmen, Rückstau prüfen`:`Bestandsampel in ${b.d} m: außerhalb des Baustellenbereichs, Abstand im Plan eintragen`]));
+ near.filter(b=>b.lab==='Haltestelle').slice(0,1).forEach(b=>ck.push(['warn',`Bushaltestelle in ${b.d} m: mit Verkehrsbetrieb abstimmen`]));
+ if(occ>0)ck.push([restF>=G.rf?'ok':'bad',`Rest-Fahrbahn ${fmt(restF)} m (min. ${fmt(G.rf)} m)`]);
+ if(!ow&&occ>0)ck.push([restF>=G.bg?'ok':'warn',restF>=G.bg?`Begegnungsverkehr möglich (≥ ${fmt(G.bg)} m)`:'Kein Begegnungsverkehr: Verkehr wird geregelt']);
+ if(S.typ==='gehweg')ck.push(notweg?[G.eg>=G.gw?'ok':'bad',`Ersatzgehweg ${fmt(G.eg)} m (min. ${fmt(G.gw)} m)`]:['warn','Kein Ersatzgehweg: Fußgänger auf andere Straßenseite']);
+ ck.push([S.anaDone?'ok':'warn',S.anaDone?`Umfeld im Radius ${$('#R').value} m abgefragt (${S.best.length} Objekte)`:'Umfeld nicht abgefragt']);
+ S.plan={rp,notes,ck};saveCur();summary();if(S.wantLsa){S.wantLsa=false;lsaCalc();toast('Baustellenampel nötig: Signalzeiten im Reiter „Ampel“')}
+}
+function summary(){
+ if(!S.plan)return;const man=S.els.filter(e=>e.m).length;
+ $('#res').innerHTML=`<b>${esc(S.plan.rp)}</b><ul style="padding-left:16px;margin:6px 0">${S.plan.notes.map(n=>`<li>${esc(n)}</li>`).join('')}</ul>${man?`<div class="hint">${man} Element(e) von Hand gesetzt oder geändert.</div>`:''}`;
+ $('#chk').innerHTML=S.plan.ck.map(([c,t])=>`<li class="${c}">${c==='ok'?'✓':c==='warn'?'!':'✕'} ${esc(t)}</li>`).join('');
+ const c={};S.els.forEach(e=>c[e.t]=(c[e.t]||0)+1);const sl=S.sch.reduce((s,o)=>s+schLen(o),0);if(sl)c.z600=(c.z600||0)+S.sch.reduce((s,o)=>s+Math.ceil(schLen(o)/2-.05),0);
+ $('#mat').innerHTML=`<table>${Object.keys(c).map(k=>`<tr><td>${esc(T[k][1])}</td><td>${esc(T[k][0])}${k==='z600'&&sl?` (à 2 m, ${fmt(sl,1)} m gesamt)`:''}</td><td class="n">${c[k]}</td></tr>`).join('')}</table>`;
+}
+$('#gen').onclick=async()=>{if(!S.bf){toast('Zuerst Baufeld zeichnen');setTool('bf');return}$('#gen').disabled=true;await analyse();$('#gen').disabled=false;generate();};
+['W','GW','V','OW','BW','D','g_rf','g_bg','g_eg','g_gw','g_lsa','g_sr'].forEach(id=>$('#'+id).addEventListener('change',()=>{drawBF();if(S.plan)generate()}));
+/* ---------- PDF-Plan ---------- */
+$('#pdf').onclick=()=>{if(!S.bfs.length&&!S.els.length){toast('Erst Baufeld zeichnen und Vorschlag erstellen');return}try{const s=JSON.parse(localStorage.getItem('vzp_kopf')||'{}');['p_ag','p_bea'].forEach(k=>{if(s[k]&&!$('#'+k).value)$('#'+k).value=s[k]})}catch(e){}$('#pdfdlg').classList.add('show')};
+$('#p_cancel').onclick=()=>$('#pdfdlg').classList.remove('show');
+const legImg=k=>`<img src="${src(k)}">`;
+function sheetHTML(fmt,N){const v=id=>esc($('#'+id).value||''),plans=S.bfs.map(o=>o.plan).filter(Boolean);saveCur();
+ const used=[...new Set(S.els.map(e=>e.t))];const c={};S.els.forEach(e=>c[e.t]=(c[e.t]||0)+1);const sl=S.sch.reduce((s,o)=>s+schLen(o),0),nS=S.sch.reduce((s,o)=>s+Math.ceil(schLen(o)/2-.05),0);if(nS)c.z600=(c.z600||0)+nS;
+ const sw=(col,dash,w)=>`<svg viewBox="0 0 30 10"><line x1="1" y1="5" x2="29" y2="5" stroke="${col}" stroke-width="${w||3}" ${dash?`stroke-dasharray="${dash}"`:''}/></svg>`;
+ let leg=`<div class="leg"><svg viewBox="0 0 30 16"><rect x="1" y="2" width="28" height="12" fill="#e2571c" fill-opacity=".3" stroke="#e2571c" stroke-dasharray="3 2"/></svg><span>Baufeld / Arbeitsstelle</span>`;
+ if(S.sch.length)leg+=`<svg viewBox="0 0 30 12"><line x1="1" y1="4" x2="29" y2="4" stroke="#d0021b" stroke-width="4" stroke-dasharray="4 4"/>${[3,8,13,18,23].map(x=>`<line x1="${x}" y1="6" x2="${x+2}" y2="11" stroke="#d0021b"/>`).join('')}</svg><span>Absperrschranke (Schraffur = gesperrte Seite)</span>`;
+ if(S.edges.some(o=>o.kind==='fk'))leg+=sw('#1f3c88')+'<span>Fahrbahnkante (eingemessen)</span>';if(S.edges.some(o=>o.kind==='gk'))leg+=sw('#1e7b4a','5 3')+'<span>Gehwegkante (eingemessen)</span>';
+ if(S.best.length&&map.hasLayer(lyBest))leg+=`<svg viewBox="0 0 30 16"><circle cx="15" cy="8" r="6" fill="#d5d8d6" stroke="#7d8380" stroke-width="2"/></svg><span>Bestandsbeschilderung (grau)</span>`;
+ used.forEach(k=>{leg+=legImg(k)+`<span>${esc(T[k]?T[k][0]:k)}</span>`});leg+='</div>';
+ const mat=`<table>${Object.keys(c).map(k=>`<tr><td>${esc(T[k][1])}</td><td>${esc(T[k][0])}${k==='z600'&&sl?` (à 2 m)`:''}</td><td style="text-align:right">${c[k]}</td></tr>`).join('')}</table>`;
+ const rp=[...new Set(plans.map(x=>x.rp))].join(' · ')||'–';
+ const notes=plans.flatMap((x,i)=>x.notes.map(n=>(S.bfs.length>1?'Baufeld '+S.bfs.filter(o=>o.plan)[i].id+': ':'')+n));
+ const ck=plans.flatMap(x=>x.ck).filter(x=>!/Umfeld/.test(x[1]));
+ const lsa=plans.find(x=>x.lsa);
+ const dims=S.bfs.map(o=>withBF(o,()=>`<tr><td>Baufeld ${o.id}</td><td style="text-align:right">${fmt_(frame().L)} × ${fmt_(bfW())} m</td></tr>`)).join('');
+ const today=new Date().toLocaleDateString('de-DE'),ort=v('q')||esc(S.way&&S.way.name||'');
+ return `<div class="sbox"><h4>Legende</h4>${leg}</div>
+  <div class="sbox"><h4>Regelplan / Verkehrsführung</h4><b>${esc(rp)}</b><ul style="margin:1mm 0 0;padding-left:4mm;font-size:8pt">${notes.map(n=>`<li>${esc(n)}</li>`).join('')}</ul>${dims?`<table style="margin-top:1mm">${dims}</table>`:''}</div>
+  ${lsa?`<div class="sbox"><h4>Baustellenampel (2 Phasen)</h4><table><tr><td>Umlaufzeit</td><td style="text-align:right">${lsa.C} s</td></tr><tr><td>Grün A / B</td><td style="text-align:right">${lsa.ga} s / ${lsa.gb} s</td></tr><tr><td>Gelb / Rot-Gelb</td><td style="text-align:right">${lsa.tg} s / 1 s</td></tr><tr><td>Zwischenzeit</td><td style="text-align:right">${lsa.tz} s</td></tr></table></div>`:''}
+  <div class="sbox"><h4>Material</h4>${mat}</div>
+  ${ck.length?`<div class="sbox"><h4>Prüfung RSA 21</h4>${ck.map(([c,t])=>`<div style="font-size:8pt">${c==='ok'?'✓':c==='warn'?'!':'✕'} ${esc(t)}</div>`).join('')}</div>`:''}
+  <table class="kopf"><tr><td colspan="2" style="padding:2mm"><span class="klogo">K&amp;K</span> <b style="font:700 12pt 'Barlow Semi Condensed',Arial;margin-left:2mm">Verkehrszeichenplan</b><small style="margin-top:1mm">Antrag auf verkehrsrechtliche Anordnung (§ 45 StVO) · Arbeitsstelle nach RSA 21</small></td></tr>
+   <tr><td colspan="2"><small>Ort / Straße</small>${esc(ort)}</td></tr>
+   <tr><td colspan="2"><small>Projekt / Maßnahme</small>${v('p_prj')}</td></tr>
+   <tr><td><small>Auftraggeber</small>${v('p_ag')}</td><td><small>Plan-Nr.</small>${v('p_nr')}</td></tr>
+   <tr><td><small>Ausführung</small>${v('p_zeit')}</td><td><small>Arbeitszeit</small>${v('p_az')}</td></tr>
+   <tr><td><small>Maßstab / Format</small>1:${N} · ${fmt} quer</td><td><small>Datum</small>${today}</td></tr>
+   <tr><td><small>Bearbeiter</small>${v('p_bea')}</td><td style="height:9mm"><small>Unterschrift</small></td></tr>
+   ${$('#p_bem').value?`<tr><td colspan="2"><small>Bemerkung</small>${v('p_bem')}</td></tr>`:''}
+   <tr><td colspan="2"><small>Kartengrundlage: Luftbild/ALKIS © Geobasis NRW (dl-de/zero-2-0) · Straßendaten © OpenStreetMap-Mitwirkende (ODbL) · NWSIB © Straßen.NRW</small></td></tr></table>`}
+const fmt_=n=>fmt(n,2);
+let printState=null;
+$('#p_go').onclick=async()=>{const fmt=$('#p_fmt').value,dims=fmt==='A3'?[420,297,100]:[297,210,82],m=7,mm=3.7795;
+ try{localStorage.setItem('vzp_kopf',JSON.stringify({p_ag:$('#p_ag').value,p_bea:$('#p_bea').value}))}catch(e){}
+ $('#pdfdlg').classList.remove('show');select(null);if(S.bfSel){S.bfSel=false;drawBF()}clearAnnSel&&S.selA&&clearAnnSel();$('#selbar').classList.remove('show');
+ const W=dims[0]-2*m,H=dims[1]-2*m,colW=dims[2],mapW=W-colW-3;
+ const sh=$('#sheet');sh.style.width=W+'mm';sh.style.height=H+'mm';sh.style.padding='0';sh.style.margin=m+'mm';sh.style.gridTemplateColumns=mapW+'mm '+colW+'mm';sh.style.gap='3mm';
+ let st=document.getElementById('pgsize');if(!st){st=document.createElement('style');st.id='pgsize';document.head.appendChild(st)}st.textContent=`@page{size:${fmt} landscape;margin:0}`;
+ /* Ausschnitt: alle Baufelder + Schilder */
+ const pts=[...S.bfs.flatMap(o=>o.pts),...S.els.map(e=>e.mk.getLatLng()),...S.sch.flatMap(o=>o.pts)];const bb=pts.length?L.latLngBounds(pts):map.getBounds(),cen=bb.getCenter();
+ const pxW=mapW*mm,pxH=H*mm,mW=bb.getNorthWest().distanceTo(bb.getNorthEast())+6,mH=bb.getNorthWest().distanceTo(bb.getSouthWest())+6;
+ let N=+$('#p_sc').value;if(!N){const need=Math.max(mW/(pxW*0.0002646),mH/(pxH*0.0002646));N=[100,200,250,500,1000,2000,5000].find(s=>s>=need)||5000}
+ const z=Math.log2(156543.03392*Math.cos(cen.lat*Math.PI/180)/(N*0.0002646));
+ printState={c:map.getCenter(),z:map.getZoom(),snap:map.options.zoomSnap,parent:$('#map').parentNode,next:$('#map').nextSibling};
+ $('#scol').innerHTML=sheetHTML(fmt,N);
+ /* Maßstabsleiste */
+ const segM=[1,2,5,10,20,50,100].find(s=>s/(N/1000)>=8)||100,segMM=segM/(N/1000);
+ $('#sbar').innerHTML=`<svg width="${4*segMM+30}mm" height="9mm" viewBox="0 0 ${4*segMM+30} 9">${[0,1,2,3].map(i=>`<rect x="${2+i*segMM}" y="1" width="${segMM}" height="2" fill="${i%2?'#fff':'#111'}" stroke="#111" stroke-width=".25"/><text x="${2+i*segMM}" y="7.5" font-size="2.6" text-anchor="middle" font-family="Arial">${i*segM}</text>`).join('')}<text x="${2+4*segMM}" y="7.5" font-size="2.6" text-anchor="middle" font-family="Arial">${4*segM} m</text><text x="${4*segMM+10}" y="3.4" font-size="2.8" font-family="Arial" font-weight="bold">1:${N}</text></svg>`;
+ document.body.classList.add('printing');$('#smap').appendChild($('#map'));
+ map.options.zoomSnap=0;map.invalidateSize();map.setView(cen,z,{animate:false});
+ toast('Karte wird geladen …');await new Promise(r=>setTimeout(r,2500));window.print()};
+window.addEventListener('afterprint',()=>{if(!printState)return;document.body.classList.remove('printing');printState.parent.insertBefore($('#map'),printState.next);map.options.zoomSnap=printState.snap;map.invalidateSize();map.setView(printState.c,printState.z,{animate:false});printState=null});
+$('#geo').onclick=()=>{
+ const fc={type:'FeatureCollection',features:[]};
+ S.edges.forEach(o=>fc.features.push({type:'Feature',properties:{art:o.kind==='fk'?'Fahrbahnkante':'Gehwegkante'},geometry:{type:'LineString',coordinates:o.pts.map(p=>[p.lng,p.lat])}}));
+ S.sch.forEach(o=>fc.features.push({type:'Feature',properties:{art:'Absperrschranke',baufeld:o.bf,m:+schLen(o).toFixed(2)},geometry:{type:'LineString',coordinates:o.pts.map(p=>[p.lng,p.lat])}}));
+ saveCur();S.bfs.forEach(o=>{const pg=withBF(o,bfPoly),dm=withBF(o,()=>[+frame().L.toFixed(2),+bfW().toFixed(2)]);fc.features.push({type:'Feature',properties:{art:'Baufeld',nr:o.id,laenge_m:dm[0],breite_m:dm[1],regelplan:o.plan?o.plan.rp:''},geometry:{type:'Polygon',coordinates:[[...pg,pg[0]].map(p=>[p.lng,p.lat])]}})});
+ S.els.forEach(e=>fc.features.push({type:'Feature',properties:{vz:T[e.t][1],name:T[e.t][0],drehung:Math.round(e.r),manuell:e.m},geometry:{type:'Point',coordinates:[e.ll.lng,e.ll.lat]}}));
+ S.ann.forEach(a=>fc.features.push(a.k==='dim'?{type:'Feature',properties:{art:'Maß',m:+dimLen(a).toFixed(2),strecken:a.pts.slice(1).map((p,i)=>+p.distanceTo(a.pts[i]).toFixed(2))},geometry:{type:'LineString',coordinates:a.pts.map(p=>[p.lng,p.lat])}}:{type:'Feature',properties:{art:'Text',text:a.t},geometry:{type:'Point',coordinates:[a.m.getLatLng().lng,a.m.getLatLng().lat]}}));
+ const b=new Blob([JSON.stringify(fc,null,1)],{type:'application/geo+json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='verkehrszeichenplan.geojson';a.click();toast('GeoJSON gespeichert (WGS84). In QGIS einfach ins Kartenfenster ziehen.');
+};
+}
+</script>
+</body>
+</html>

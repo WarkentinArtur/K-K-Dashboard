@@ -1,0 +1,1681 @@
+<title>K&amp;K Betriebsplattform</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: feste Kopfleiste mit Ansichts-Umschalter + Sparten-Filter, darunter je Ansicht ein Raster aus Arbeitsflächen; Monteur-App im Handyrahmen */
+:root{
+  --bg:#f3f4f2; --surface:#ffffff; --surface-2:#eceeea; --line:#d8dcd5;
+  --fg:#1d2321; --muted:#5d6762; --accent:#e2571c; --accent-fg:#ffffff;
+  --ink:#24302c;
+  --ok:#2f8a4c; --warn:#c98a0b; --bad:#c23a2b;
+  --tb:#9a6b2f; --cu:#b8653a; --gf:#1f8a9a;
+  --ok-bg:#e3f1e6; --warn-bg:#f8eed6; --bad-bg:#f7e1dd;
+  --f-display:"Barlow Semi Condensed","Arial Narrow",Arial,sans-serif;
+  --f-body:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+  --r:8px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#141917; --surface:#1c2220; --surface-2:#242b29; --line:#333c39;
+  --fg:#e7ebe8; --muted:#9aa5a0; --accent:#f06a2e; --accent-fg:#141917; --ink:#0f1312;
+  --ok:#5cbf78; --warn:#e3a92e; --bad:#ec6b5b;
+  --tb:#c99558; --cu:#e08b5c; --gf:#4cc0d0;
+  --ok-bg:#1d3324; --warn-bg:#3a2f14; --bad-bg:#3d1f1b; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#141917; --surface:#1c2220; --surface-2:#242b29; --line:#333c39;
+  --fg:#e7ebe8; --muted:#9aa5a0; --accent:#f06a2e; --accent-fg:#141917; --ink:#0f1312;
+  --ok:#5cbf78; --warn:#e3a92e; --bad:#ec6b5b;
+  --tb:#c99558; --cu:#e08b5c; --gf:#4cc0d0;
+  --ok-bg:#1d3324; --warn-bg:#3a2f14; --bad-bg:#3d1f1b; color-scheme:dark}
+
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+input:disabled,select:disabled{opacity:.5;cursor:not-allowed}
+td .mono,td.mono{white-space:nowrap}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:14px;line-height:1.45}
+h1,h2,h3{font-family:var(--f-display);font-weight:600;margin:0;text-wrap:balance;letter-spacing:.01em}
+h2{font-size:1.25rem} h3{font-size:1.05rem}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.num{font-variant-numeric:tabular-nums}
+.mono{font-family:var(--f-mono);font-size:.82em}
+.muted{color:var(--muted)}
+.label{font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:600}
+
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--ink)}
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--ink);color:#eef1ee}
+.top-inner{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;padding-block:10px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.brand{display:flex;align-items:center;gap:10px;margin-right:auto}
+.logo-slot{display:grid;place-items:center;width:44px;height:32px;border:1.5px dashed #8b9792;border-radius:6px;
+  font-family:var(--f-display);font-weight:700;font-size:15px;color:#eef1ee}
+.brand b{font-family:var(--f-display);font-size:1.15rem;font-weight:600;letter-spacing:.02em}
+.brand small{display:block;color:#a9b4af;font-size:.72rem}
+.views{max-width:100%;overflow-x:auto;display:flex;gap:4px;background:#ffffff14;padding:3px;border-radius:9px}
+.views a{color:#cfd6d2;text-decoration:none;padding:6px 12px;border-radius:7px;font-weight:500}
+.views a[aria-current="page"]{background:var(--accent);color:#fff}
+.sparten{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid #ffffff30;background:transparent;color:#dfe5e1;border-radius:999px;padding:4px 11px;font-size:.82rem;display:inline-flex;align-items:center;gap:6px}
+.chip .dot{width:8px;height:8px;border-radius:50%}
+.chip[aria-pressed="true"]{background:#eef1ee;color:#1d2321;border-color:#eef1ee}
+.banner{background:var(--warn-bg);color:var(--fg);font-size:.8rem;padding-block:6px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+
+main{padding-block:20px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));max-width:1320px;margin:0 auto}
+.view-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 16px;margin-bottom:16px}
+.view-head h1{font-size:1.7rem}
+.grid{display:grid;gap:16px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px;min-width:0}
+.panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+
+/* KPI */
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-bottom:16px}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;display:grid;gap:4px}
+.kpi .v{font-family:var(--f-display);font-size:1.9rem;font-weight:600;font-variant-numeric:tabular-nums;line-height:1.1}
+.kpi .d{font-size:.8rem}
+.up{color:var(--ok)} .down{color:var(--bad)}
+@media (max-width:900px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.chef-grid{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}
+@media (max-width:980px){.chef-grid{grid-template-columns:minmax(0,1fr)}}
+
+/* Tabellen */
+.tbl-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th{text-align:left;font-size:.72rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:600;padding:6px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr:last-child td{border-bottom:0}
+td.r,th.r{text-align:right;white-space:nowrap}
+.bar{height:8px;background:var(--surface-2);border-radius:4px;min-width:90px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:4px}
+.sp{display:inline-flex;align-items:center;gap:6px;font-size:.78rem;font-weight:600;white-space:nowrap}
+.sp::before{content:"";width:9px;height:9px;border-radius:2px;background:currentColor}
+.sp.tb{color:var(--tb)} .sp.cu{color:var(--cu)} .sp.gf{color:var(--gf)}
+.amp{display:inline-flex;align-items:center;gap:6px;font-size:.78rem;font-weight:600;padding:2px 9px;border-radius:999px;white-space:nowrap}
+.amp::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
+.amp.ok{color:var(--ok);background:var(--ok-bg)} .amp.warn{color:var(--warn);background:var(--warn-bg)} .amp.bad{color:var(--bad);background:var(--bad-bg)}
+.seg{display:flex;gap:2px;background:var(--surface-2);padding:3px;border-radius:7px}
+.seg button{border:0;background:transparent;color:var(--muted);padding:4px 10px;border-radius:5px;font-size:.8rem}
+.seg button[aria-pressed="true"]{background:var(--surface);color:var(--fg);box-shadow:0 1px 2px #0002}
+
+/* Karte */
+.map{position:relative;border-radius:6px;overflow:hidden;background:var(--surface-2);aspect-ratio:4/3;max-width:100%}
+.map svg{display:block;width:100%;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:12px;margin-top:10px;font-size:.78rem;color:var(--muted)}
+
+/* Büro */
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:16px;overflow-x:auto}
+.tabs button{border:0;background:transparent;color:var(--muted);padding:9px 14px;font-weight:600;border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap;display:flex;gap:8px;align-items:center}
+.tabs button[aria-selected="true"]{color:var(--fg);border-color:var(--accent)}
+.count{background:var(--accent);color:var(--accent-fg);border-radius:999px;font-size:.7rem;padding:1px 7px}
+.btn{border:1px solid var(--line);background:var(--surface);color:var(--fg);padding:7px 13px;border-radius:7px;font-weight:500}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-fg)}
+.btn.ok{background:var(--ok);border-color:var(--ok);color:#fff}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+
+.plan{display:grid;grid-template-columns:150px repeat(5,minmax(120px,1fr));min-width:780px;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.plan > div{padding:8px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);min-height:62px;background:var(--surface)}
+.plan .hd{min-height:auto;background:var(--surface-2);font-weight:600;font-size:.8rem}
+.plan .crew{font-weight:600}
+.plan .crew small{display:block;font-weight:400;color:var(--muted);font-size:.75rem}
+.job{border-radius:5px;padding:5px 7px;font-size:.76rem;line-height:1.3;border-left:4px solid;background:var(--surface-2)}
+.job.tb{border-color:var(--tb)} .job.cu{border-color:var(--cu)} .job.gf{border-color:var(--gf)}
+.job b{display:block;font-weight:600}
+
+.review{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:16px}
+@media (max-width:820px){.review{grid-template-columns:minmax(0,1fr)}}
+.review .detail{min-width:0}
+.queue{display:grid;gap:8px;align-content:start}
+.qitem{text-align:left;border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:7px;padding:10px 12px;display:grid;gap:3px}
+.qitem[aria-current="true"]{border-color:var(--accent);box-shadow:inset 3px 0 0 var(--accent)}
+.qitem .row{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.detail{display:grid;gap:14px}
+.photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+.photo{border-radius:6px;overflow:hidden;position:relative;background:#6f6150;aspect-ratio:4/3}
+.photo svg{width:100%;height:100%;display:block}
+.stamp{position:absolute;left:0;right:0;bottom:0;background:#000a;color:#fff;font-family:var(--f-mono);font-size:10px;line-height:1.35;padding:5px 7px}
+.facts{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.fact{background:var(--surface-2);border-radius:6px;padding:8px 10px}
+.fact .v{font-weight:600;font-variant-numeric:tabular-nums}
+.checks{display:grid;gap:6px;margin:0;padding:0;list-style:none}
+.checks li{display:flex;gap:8px;align-items:flex-start}
+.checks .i{flex:none;width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:700;color:#fff}
+.i.ok{background:var(--ok)} .i.warn{background:var(--warn)}
+
+/* App */
+.app-stage{display:flex;flex-wrap:wrap;gap:28px;align-items:flex-start;justify-content:center}
+.phone{width:360px;max-width:100%;border-radius:34px;background:#101413;padding:12px;box-shadow:0 18px 40px #0003}
+.screen{background:var(--bg);border-radius:24px;overflow:hidden;height:700px;display:flex;flex-direction:column;position:relative}
+.sbar{display:flex;justify-content:space-between;padding:8px 18px 4px;font-size:.72rem;font-weight:600;color:var(--fg)}
+.offline{display:inline-flex;gap:5px;align-items:center;color:var(--ok)}
+.offline::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.ahead{padding:6px 16px 12px;display:flex;align-items:center;gap:10px}
+.ahead .back{border:0;background:var(--surface-2);color:var(--fg);width:34px;height:34px;border-radius:50%;font-size:18px;line-height:1}
+.ahead h2{font-size:1.25rem}
+.abody{flex:1;min-height:0;overflow-y:auto;padding:0 14px 16px;display:flex;flex-direction:column;gap:10px}
+.abody > *{flex:none}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px;display:grid;gap:6px;text-align:left;color:var(--fg);width:100%}
+button.card{cursor:pointer}
+.card .row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.card .t{font-weight:600;font-size:1rem}
+.big{width:100%;border:0;border-radius:12px;padding:15px;font-weight:600;font-size:1rem;background:var(--accent);color:var(--accent-fg)}
+.big.sec{background:var(--surface-2);color:var(--fg)}
+.big:disabled{opacity:.4}
+.doc{display:flex;gap:10px;align-items:center;padding:10px 12px;background:var(--surface);border:1px solid var(--line);border-radius:10px}
+.doc .ic{width:34px;height:40px;border-radius:4px;background:var(--surface-2);display:grid;place-items:center;font-size:.62rem;font-weight:700;color:var(--muted);flex:none}
+.doc .ok-off{margin-left:auto;font-size:.7rem;color:var(--ok);font-weight:600;white-space:nowrap}
+.field{display:grid;gap:4px}
+.field label{font-size:.78rem;font-weight:600;color:var(--muted)}
+.field select,.field input{font:inherit;font-size:1rem;padding:11px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--fg);width:100%;min-width:0}
+.dims{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.result{background:var(--ink);color:#fff;border-radius:12px;padding:12px;display:flex;justify-content:space-between;align-items:center}
+.result .v{font-family:var(--f-display);font-size:1.7rem;font-weight:600;font-variant-numeric:tabular-nums}
+.shot{position:relative;border-radius:12px;overflow:hidden;aspect-ratio:4/3;background:var(--surface-2);border:2px dashed var(--line);display:grid;place-items:center;color:var(--muted);font-weight:600;width:100%}
+.shot.has{border:0}
+.shot svg{width:100%;height:100%;position:absolute;inset:0}
+.req{display:grid;gap:4px;font-size:.82rem;margin:0;padding:0;list-style:none}
+.req li{display:flex;gap:7px;align-items:center}
+.req li::before{content:"";width:14px;height:14px;border-radius:50%;border:2px solid var(--line);flex:none}
+.req li.done::before{background:var(--ok);border-color:var(--ok)}
+.toast{position:absolute;left:14px;right:14px;bottom:16px;background:var(--ok);color:#fff;padding:12px 14px;border-radius:12px;font-weight:600}
+.lock{opacity:.4;pointer-events:none}
+.scanbox{border-radius:12px;background:var(--ink);color:#fff;padding:14px;display:grid;gap:8px}
+.scanbox .big{background:var(--accent)}
+.linkbtn{border:0;background:transparent;color:var(--accent);font-weight:600;padding:4px 0;text-align:left}
+.drum{display:flex;gap:10px;align-items:center;background:var(--ok-bg);border-radius:12px;padding:10px 12px}
+.drum.manual{background:var(--warn-bg)}
+.chk{display:flex;gap:10px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px;font-weight:600}
+.chk input{width:22px;height:22px;accent-color:var(--ok)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.qr{width:64px;height:64px;flex:none;background:#fff;border-radius:4px;padding:4px}
+.qr svg{width:100%;height:100%;display:block}
+.lbl{display:flex;gap:12px;align-items:center;background:#fff;color:#111;border:1px solid #bbb;border-radius:6px;padding:10px 12px;box-shadow:0 1px 3px #0002;aspect-ratio:3/2;max-width:300px}
+.lbl .qr{width:96px;height:96px;flex:none}
+.lbl-nr{font-size:1.6rem;font-weight:700;letter-spacing:.02em;line-height:1.1}
+.lbl-typ{font-size:.9rem;font-weight:600;margin:4px 0}
+.lbl-kk{font-family:"Barlow Semi Condensed",sans-serif;font-weight:700;font-size:1rem;color:#c2410c}
+.f-unsure input,.f-unsure select{background:var(--warn-bg)!important;border-color:var(--warn)!important}
+.label-card{display:flex;gap:12px;align-items:center;border:1px dashed var(--line);border-radius:8px;padding:10px;background:var(--surface)}
+.lager-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,340px);gap:16px}
+@media (max-width:980px){.lager-grid{grid-template-columns:minmax(0,1fr)}}
+.form{display:grid;gap:10px}
+.form .field select,.form .field input{font-size:.9rem;padding:8px}
+.alerts{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.alert{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 10px;align-items:start;padding:10px 12px;border-radius:7px;background:var(--surface-2);border-left:4px solid var(--warn)}
+.alert.bad{border-color:var(--bad)} .alert.info{border-color:var(--gf)}
+.alert b{font-weight:600} .alert span{grid-column:1/-1;font-size:.8rem;color:var(--muted)}
+.alert .tag{font-size:.68rem;text-transform:uppercase;letter-spacing:.07em;font-weight:700;color:var(--muted)}
+.hbars{display:grid;gap:12px}
+.hbar{display:grid;gap:4px}
+.hbar .row{display:flex;justify-content:space-between;gap:8px;font-size:.85rem}
+.stack{display:flex;height:14px;border-radius:4px;overflow:hidden;background:var(--surface-2)}
+.stack i{display:block;height:100%}
+#nk tbody tr{cursor:pointer}
+#nk tbody tr:hover td{background:var(--surface-2)}
+#nk tbody tr.sel td{background:var(--surface-2)}
+.drill{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,300px);gap:16px;margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+@media (max-width:820px){.drill{grid-template-columns:minmax(0,1fr)}}
+.crumb{font-size:.8rem;color:var(--muted);margin-bottom:8px}
+.crumb b{color:var(--fg)}
+#drill-pos tbody tr{cursor:pointer}
+#drill-pos tbody tr.sel td{background:var(--warn-bg)}
+.report{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.report .ic{width:38px;height:46px;border-radius:4px;background:var(--bad);color:#fff;font-weight:700;font-size:.7rem;display:grid;place-items:center;flex:none}
+.rolesw{display:flex;gap:2px;background:var(--surface-2);padding:3px;border-radius:10px}
+.rolesw{flex-wrap:wrap}
+.rolesw button{flex:1 1 40%;border:0;background:transparent;color:var(--muted);padding:8px;border-radius:8px;font-weight:600}
+.rolesw button[aria-pressed="true"]{background:var(--surface);color:var(--fg);box-shadow:0 1px 2px #0002}
+.item{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px;display:grid;gap:8px}
+.item.blocked{border-color:var(--bad);background:var(--bad-bg)}
+.item .row{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.item .acts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.sbtn{border:1px solid var(--line);background:var(--surface-2);color:var(--fg);border-radius:9px;padding:9px;font-weight:600;font-size:.85rem}
+.sbtn.red{background:var(--bad);border-color:var(--bad);color:#fff}
+.thumb{width:44px;height:34px;border-radius:5px;overflow:hidden;flex:none;position:relative}
+.thumb svg{width:100%;height:100%;display:block}
+tr.blocked td{background:var(--bad-bg)}
+@media (max-width:820px){.login-grid{grid-template-columns:minmax(0,1fr)!important}}
+.tl{display:grid;gap:0;margin:0;padding:0;list-style:none}
+.tl li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;position:relative;padding-bottom:12px}
+.tl li::before{content:"";position:absolute;left:13px;top:26px;bottom:0;width:2px;background:var(--line)}
+.tl li:last-child::before{display:none}
+.tl .n{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:.68rem;font-weight:700;color:#fff;background:var(--muted)}
+.tl .n.mess{background:var(--gf)} .tl .n.grube{background:var(--tb)} .tl .n.kabel{background:var(--cu)} .tl .n.muffe{background:#7a5aa8} .tl .n.mat{background:var(--muted)} .tl .n.abfuhr{background:#6d6a4f} .tl .n.ende{background:var(--ok)}
+.tl b{display:block}
+.tl .sub{font-size:.8rem;color:var(--muted)}
+.addgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.addgrid button{border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:10px;padding:10px 4px;font-weight:600;font-size:.78rem}
+.pill{display:inline-block;font-size:.7rem;font-weight:700;padding:2px 7px;border-radius:999px;background:var(--surface-2);color:var(--muted)}
+.pill.bei{background:#e2eef6;color:#2a6280} .pill.eig{background:var(--warn-bg);color:var(--warn)}
+:root[data-theme="dark"] .pill.bei{background:#18303d;color:#8cc4e0}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .pill.bei{background:#18303d;color:#8cc4e0}}
+.hint{font-size:.8rem;background:var(--surface-2);border-radius:8px;padding:8px 10px}
+.req-tags{display:flex;flex-wrap:wrap;gap:4px}
+.matrow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;background:var(--surface);border:1px solid var(--line);border-radius:10px;font-size:.85rem}
+.matrow input{width:64px;font:inherit;padding:6px;border-radius:7px;border:1px solid var(--line);background:var(--surface);color:var(--fg)}
+.stamm-grid{display:grid;grid-template-columns:220px minmax(0,1fr);gap:16px;align-items:start}
+@media (max-width:820px){.stamm-grid{grid-template-columns:minmax(0,1fr)}.stamm-nav{flex-direction:row!important;overflow-x:auto}}
+.stamm-nav{min-width:0;display:flex;flex-direction:column;gap:2px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:6px}
+.stamm-nav button{border:0;background:transparent;color:var(--fg);text-align:left;padding:9px 10px;border-radius:6px;font-weight:500;white-space:nowrap;display:flex;justify-content:space-between;gap:8px}
+.stamm-nav button[aria-current="true"]{background:var(--surface-2);font-weight:600;box-shadow:inset 3px 0 0 var(--accent)}
+.stamm-nav small{color:var(--muted);font-weight:400}
+.subtabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.lockbar{display:flex;gap:8px;align-items:center;background:var(--warn-bg);border-radius:7px;padding:8px 12px;font-size:.82rem;margin-bottom:12px}
+.lim{display:grid;grid-template-columns:minmax(0,1fr) 110px;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.lim input{font:inherit;padding:7px 9px;border-radius:7px;border:1px solid var(--line);background:var(--surface);color:var(--fg);width:100%}
+.cal{display:grid;grid-template-columns:130px repeat(31,26px);font-size:.72rem;min-width:950px}
+.cal > div{height:28px;display:grid;place-items:center;border-bottom:1px solid var(--line)}
+.cal .nm{place-items:center start;font-weight:600;font-size:.8rem;padding-left:4px;white-space:nowrap}
+.cal .grp{grid-column:1/-1;place-items:center start;background:var(--surface-2);font-weight:700;font-size:.7rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);padding-left:4px}
+.cal .we{background:var(--surface-2)}
+.cal .hd{font-weight:600;color:var(--muted)}
+.cal i{display:block;width:22px;height:18px;border-radius:3px}
+.cal-k{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:middle}
+.u{background:var(--gf)} .a{background:repeating-linear-gradient(45deg,var(--gf),var(--gf) 3px,transparent 3px,transparent 6px);border:1px solid var(--gf)} .k{background:var(--bad)} .c{background:var(--warn)}
+.cal .conf{box-shadow:inset 0 -3px 0 var(--warn)}
+.reqrow{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;background:var(--surface-2);border-radius:7px;padding:10px 12px}
+.days{display:flex;gap:4px;flex-wrap:wrap}
+.days label{display:flex;gap:4px;align-items:center;background:var(--surface-2);border-radius:6px;padding:5px 8px;font-size:.85rem}
+.clock{background:var(--ink);color:#fff;border-radius:12px;padding:12px;display:grid;gap:8px}
+.clock .tm{font-family:var(--f-display);font-size:2rem;font-weight:600;font-variant-numeric:tabular-nums;line-height:1}
+.clock .acts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.clock button{border:0;border-radius:10px;padding:11px;font-weight:700}
+.dispo{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.dbox{border:1px solid var(--line);border-radius:8px;padding:10px;display:grid;gap:8px;align-content:start;border-top:4px solid var(--muted)}
+.dbox.tb{border-top-color:var(--tb)} .dbox.cu{border-top-color:var(--cu)} .dbox.gf{border-top-color:var(--gf)} .dbox.pool{border-style:dashed;border-top:1px dashed var(--line)}
+.pchips{display:flex;flex-wrap:wrap;gap:5px}
+.pchip{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line);background:var(--surface-2);color:var(--fg);border-radius:999px;padding:3px 4px 3px 10px;font-size:.8rem;font-weight:500}
+.pchip button{border:0;background:transparent;color:var(--muted);padding:0 4px;font-size:.85rem;line-height:1}
+.pchip.lead{background:var(--ink);color:#fff;border-color:var(--ink)} .pchip.lead button{color:#ffb38a}
+.pchip.away{opacity:.6;padding-right:10px}
+.notes{max-width:360px;display:grid;gap:12px;align-content:start}
+.notes ol{margin:0;padding-left:1.2em;display:grid;gap:8px}
+</style>
+
+<header class="top">
+  <div class="top-inner">
+    <div class="brand">
+      <div class="logo-slot" title="Platzhalter für das K&amp;K-Logo">K&amp;K</div>
+      <div><b>Betriebsplattform</b><small>Angemeldet als <span id="whoami">Chef · Admin</span></small></div>
+    </div>
+    <nav class="views" aria-label="Ansicht">
+      <a href="#login" data-view="login">Anmeldung</a>
+      <a href="#chef" data-view="chef">Chef</a>
+      <a href="#buero" data-view="buero">Büro</a>
+      <a href="#app" data-view="app">Monteur-App</a>
+      <a href="#personal" data-view="personal">Personal</a>
+      <a href="#stamm" data-view="stamm">Stammdaten</a>
+    </nav>
+    <div class="sparten" role="group" aria-label="Sparte">
+      <button class="chip" data-f="alle" aria-pressed="true">Alle Sparten</button>
+      <button class="chip" data-f="tb" aria-pressed="false"><span class="dot" style="background:var(--tb)"></span>Tiefbau</button>
+      <button class="chip" data-f="cu" aria-pressed="false"><span class="dot" style="background:var(--cu)"></span>Montage Kupfer</button>
+      <button class="chip" data-f="gf" aria-pressed="false"><span class="dot" style="background:var(--gf)"></span>Montage GF</button>
+    </div>
+  </div>
+</header>
+<div class="banner">Klick-Vorschau mit erfundenen Beispieldaten. Nichts hier ist echt oder gespeichert.</div>
+
+<main>
+<!-- ============ LOGIN ============ -->
+<section id="v-login" data-v="login" hidden>
+  <div style="display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:24px;align-items:start" class="login-grid">
+    <div class="panel form" style="padding:22px">
+      <div style="display:flex;gap:10px;align-items:center"><div class="logo-slot" style="color:var(--fg);border-color:var(--line)">K&amp;K</div><h2>Anmelden</h2></div>
+      <div class="field"><label for="lg-u">Benutzername</label><input id="lg-u" value="a.mueller" autocomplete="off"></div>
+      <div class="field"><label for="lg-p">Passwort</label><input id="lg-p" type="password" value="beispiel123" autocomplete="off"></div>
+      <span class="label">Demo: als welche Rolle anmelden?</span>
+      <div class="rolesw" style="flex-wrap:wrap" id="lg-roles">
+        <button aria-pressed="true" data-lr="chef">Chef</button><button aria-pressed="false" data-lr="prok">Prokurist</button><button aria-pressed="false" data-lr="buero">Büro</button><button aria-pressed="false" data-lr="lager">Lager</button><button aria-pressed="false" data-lr="tb">Tiefbauer</button><button aria-pressed="false" data-lr="gf">Monteur GF</button>
+      </div>
+      <button class="btn primary" id="lg-go" type="button" style="padding:11px">Anmelden</button>
+      <span class="muted" style="font-size:.78rem">Läuft auf dem eigenen K&amp;K-Server. Auf dem Handy reicht nach der ersten Anmeldung PIN oder Fingerabdruck.</span>
+    </div>
+    <div class="panel">
+      <div class="panel-head"><h2>Wer sieht was?</h2><span class="muted" style="font-size:.8rem">Rollen sind kombinierbar, z. B. Kolonnenführer = Tiefbauer + Freigabe eigene Kolonne</span></div>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>Bereich</th><th>Chef</th><th>Büro</th><th>Lager</th><th>Tiefbauer</th><th>Monteur GF/CU</th></tr></thead>
+        <tbody>
+          <tr><td>Zahlen, Marge, Nachkalkulation</td><td>✓</td><td>teilweise</td><td>–</td><td>–</td><td>–</td></tr>
+          <tr><td>Preise aus dem LV</td><td>✓</td><td>✓</td><td>–</td><td>–</td><td>–</td></tr>
+          <tr><td>Aufträge, Plantafel, Prüfung</td><td>✓</td><td>✓</td><td>–</td><td>nur eigene</td><td>nur eigene</td></tr>
+          <tr><td>Bauakte</td><td>✓</td><td>✓</td><td>–</td><td>eigene Aufträge</td><td>eigene Aufträge</td></tr>
+          <tr><td>Leistung erfassen (App)</td><td>–</td><td>–</td><td>–</td><td>Tiefbau</td><td>GF / Kupfer</td></tr>
+          <tr><td>Lager, Wareneingang, Sperren</td><td>✓</td><td>✓</td><td>✓</td><td>Trommel scannen</td><td>Trommel scannen</td></tr>
+          <tr><td>Fuhrpark</td><td>✓</td><td>✓</td><td>–</td><td>eigenes Fahrzeug</td><td>eigenes Fahrzeug</td></tr>
+          <tr><td>Personal, Löhne</td><td>✓</td><td>nach Freigabe</td><td>–</td><td>–</td><td>–</td></tr>
+        </tbody></table></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PERSONAL ============ -->
+<section id="v-personal" data-v="personal" hidden>
+  <div class="view-head"><h1>Personal</h1><span class="muted">Zeiterfassung und Urlaub · Dezember 2026</span></div>
+  <div class="kpis">
+    <div class="kpi"><span class="label">Heute eingestempelt</span><span class="v" id="p-in">9 / 12</span><span class="d muted">2 im Urlaub · 1 krank</span></div>
+    <div class="kpi"><span class="label">Überstunden gesamt</span><span class="v">+146 Std.</span><span class="d muted">alle Mitarbeiter</span></div>
+    <div class="kpi"><span class="label">Offene Urlaubsanträge</span><span class="v" id="p-req">2</span><span class="d muted">warten auf Genehmigung</span></div>
+    <div class="kpi"><span class="label">Krankenquote (Monat)</span><span class="v">4,1 %</span><span class="d muted">3 Krankmeldungen</span></div>
+  </div>
+  <div class="tabs" role="tablist" id="ptabs">
+    <button role="tab" aria-selected="true" data-pt="uebers">Übersicht</button>
+    <button role="tab" aria-selected="false" data-pt="urlaub">Urlaubsplanung</button>
+    <button role="tab" aria-selected="false" data-pt="einst">Einstellungen je Mitarbeiter</button>
+    <button role="tab" aria-selected="false" data-pt="regeln">Regeln &amp; Abwesenheitsarten</button>
+    <button role="tab" aria-selected="false" data-pt="unt">Unterweisungen</button>
+    <button role="tab" aria-selected="false" data-pt="prot">Änderungsprotokoll</button>
+  </div>
+  <div data-pp="uebers"><div class="panel"><div class="panel-head"><h2>Zeitkonten</h2><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="muted" style="font-size:.8rem">Soll aus Arbeitszeitregel, Ist aus der App</span><button class="btn primary" type="button" id="datev">DATEV-Lohnexport Dezember</button></div></div><div class="tbl-wrap"><table id="ptable"><thead></thead><tbody></tbody></table></div></div></div>
+  <div data-pp="urlaub" hidden>
+    <div class="grid" style="grid-template-columns:minmax(0,1fr)">
+      <div class="panel"><div class="panel-head"><h2>Urlaubsanträge</h2></div><div id="preqs" style="display:grid;gap:8px"></div></div>
+      <div class="panel"><div class="panel-head"><h2>Kalender Dezember 2026</h2><div class="legend" style="margin:0"><span><i class="cal-k u"></i> Urlaub</span><span><i class="cal-k a"></i> beantragt</span><span><i class="cal-k k"></i> krank</span><span><i class="cal-k c"></i> Kolonne unterbesetzt</span></div></div><div class="tbl-wrap"><div id="pcal"></div></div></div>
+    </div>
+  </div>
+  <div data-pp="regeln" hidden>
+    <div class="grid" style="grid-template-columns:minmax(0,1fr)">
+      <div class="panel"><div class="panel-head"><h2>Abwesenheitsarten</h2><span class="muted" style="font-size:.8rem">je Art festlegen, wer genehmigt</span></div><div class="tbl-wrap"><table><thead><tr><th>Art</th><th>Beantragt von</th><th>Genehmigt durch</th><th>Halbe Tage</th><th>Zählt als</th></tr></thead><tbody>
+        <tr><td><b>Urlaub</b></td><td>Mitarbeiter (App)</td><td>Büro, bei Konflikt Chef</td><td><span class="amp ok">ja</span></td><td>Urlaubskonto (SOKA-BAU)</td></tr>
+        <tr><td><b>Krank mit AU</b></td><td>Mitarbeiter oder Büro</td><td>keine Genehmigung, AU-Foto Pflicht</td><td>nein</td><td>Krankentage</td></tr>
+        <tr><td><b>Schlechtwetter / Saison-KUG</b></td><td>Kolonnenführer</td><td>Büro</td><td><span class="amp ok">Stunden</span></td><td>Ausfallstunden, Meldung Lohn</td></tr>
+        <tr><td><b>Freizeitausgleich</b></td><td>Mitarbeiter</td><td>Kolonnenführer</td><td><span class="amp ok">ja</span></td><td>Überstundenkonto</td></tr>
+        <tr><td><b>Berufsschule</b></td><td>Büro</td><td>automatisch</td><td>nein</td><td>Arbeitszeit</td></tr>
+        <tr><td><b>Sonderurlaub</b> (Hochzeit, Umzug …)</td><td>Mitarbeiter</td><td>Chef</td><td>nein</td><td>bezahlt, eigenes Konto</td></tr>
+      </tbody></table></div></div>
+      <div class="panel"><div class="panel-head"><h2>Arbeitszeitregel-Vorlagen</h2><button class="btn" type="button">+ Vorlage</button></div><div class="tbl-wrap"><table><thead><tr><th>Vorlage</th><th>Wochenstunden</th><th>Pause</th><th>Zuschläge</th><th>Zugeordnet</th></tr></thead><tbody>
+        <tr><td><b>Bau gewerblich (BRTV)</b></td><td>Sommer 41 · Winter 38</td><td>30 Min. ab 6 Std.</td><td>Nacht, Sonntag, Feiertag, Auslöse</td><td>8 Mitarbeiter</td></tr>
+        <tr><td><b>Störungsdienst mit Bereitschaft</b></td><td>40 + Bereitschaft</td><td>30 Min. ab 6 Std.</td><td>Bereitschaft, Nacht, Wochenende</td><td>2 Mitarbeiter</td></tr>
+        <tr><td><b>Lager Teilzeit</b></td><td>30</td><td>30 Min. ab 6 Std.</td><td>keine</td><td>1 Mitarbeiter</td></tr>
+        <tr><td><b>Büro Gehalt</b></td><td>35 bis 40</td><td>selbst stempeln</td><td>keine</td><td>2 Mitarbeiter</td></tr>
+      </tbody></table></div><p class="muted" style="font-size:.8rem;margin:10px 0 0">Beispielwerte. Die genauen Regeln nach Tarif legen wir mit eurer Lohnbuchhaltung fest.</p></div>
+    </div>
+  </div>
+  <div data-pp="unt" hidden>
+    <div class="kpis">
+      <div class="kpi"><span class="label">Erfüllt</span><span class="v" id="u-ok" style="color:var(--ok)">–</span><span class="d muted">aller Pflicht-Unterweisungen</span></div>
+      <div class="kpi"><span class="label">Überfällig</span><span class="v" id="u-over" style="color:var(--bad)">–</span><span class="d muted">Erinnerung an Mitarbeiter und Kolonnenführer</span></div>
+      <div class="kpi"><span class="label">Neue Version zu bestätigen</span><span class="v" id="u-neu" style="color:var(--warn)">–</span><span class="d muted">Baustellensicherung 2026-1</span></div>
+      <div class="kpi"><span class="label">Nächste Fälligkeit</span><span class="v">13.12.</span><span class="d muted">Bagger, Kolonne 2</span></div>
+    </div>
+    <div class="panel"><div class="panel-head"><h2>Wer hat was bestätigt?</h2><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" type="button">+ Unterweisung</button><button class="btn primary" type="button" id="u-pdf">Nachweis als PDF (für BG)</button></div></div>
+      <div class="tbl-wrap"><table id="umat"></table></div>
+      <div class="legend"><span class="amp ok">bestätigt</span><span class="amp warn">neue Version / bald fällig</span><span class="amp bad">überfällig</span><span class="muted">– nicht erforderlich</span></div>
+      <p class="muted" style="font-size:.8rem;margin:10px 0 0">Jede Bestätigung wird mit Name, Datum, Uhrzeit, Unterschrift und Dokumentversion archiviert und lässt sich nicht ändern. Neue Mitarbeiter müssen vor dem ersten Einsatz alle Pflicht-Unterweisungen bestätigen.</p>
+    </div>
+  </div>
+  <div data-pp="prot" hidden>
+    <div class="panel"><div class="panel-head"><h2>Änderungsprotokoll</h2><span class="pill">nicht löschbar · nicht änderbar</span></div>
+      <div class="tbl-wrap"><table><thead><tr><th>Wann</th><th>Wer</th><th>Was</th><th>Vorher</th><th>Nachher</th><th>Grund</th></tr></thead><tbody id="prot"></tbody></table></div>
+      <p class="muted" style="font-size:.8rem;margin:10px 0 0">Jede Korrektur an Zeiten, Urlaub oder Einstellungen wird hier festgehalten, mit Pflicht-Begründung. Die Originalbuchung aus der App bleibt immer sichtbar.</p></div>
+  </div>
+  <div data-pp="einst" hidden>
+    <div class="panel form" style="max-width:720px">
+      <div class="field"><label for="pe-ma">Mitarbeiter</label><select id="pe-ma"></select></div>
+      <div id="pe-body"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ STAMMDATEN ============ -->
+<section id="v-stamm" data-v="stamm" hidden>
+  <div class="view-head"><h1>Stammdaten</h1><span class="muted">Hier wird alles hinterlegt, worauf die App und das Büro aufbauen</span></div>
+  <div class="stamm-grid">
+    <nav class="stamm-nav" id="stamm-nav" aria-label="Stammdaten-Bereiche"></nav>
+    <div class="panel" id="stamm-body" style="min-width:0"></div>
+  </div>
+</section>
+
+<!-- ============ CHEF ============ -->
+<section id="v-chef" data-v="chef">
+  <div class="view-head"><h1>Guten Morgen</h1><span class="muted">Stand heute 07:30 · November 2026</span></div>
+  <div class="kpis">
+    <div class="kpi"><span class="label">Leistung erfasst (Monat)</span><span class="v" id="k1">412.380 €</span><span class="d up">+8 % zum Vormonat</span></div>
+    <div class="kpi"><span class="label">Deckungsbeitrag</span><span class="v" id="k2">23,4 %</span><span class="d muted">Ziel 25 %</span></div>
+    <div class="kpi"><span class="label">Wartet auf Prüfung</span><span class="v" id="k3">37</span><span class="d muted">Positionen im Büro</span></div>
+    <div class="kpi"><span class="label">Fertig, nicht abgerechnet</span><span class="v" id="k4">96.210 €</span><span class="d down">11 Aufträge älter als 30 Tage</span></div>
+  </div>
+  <div class="kpis">
+    <div class="kpi"><span class="label">Offene Posten (Rechnungen)</span><span class="v">184.900 €</span><span class="d down">davon 42.300 € über 60 Tage</span></div>
+    <div class="kpi"><span class="label">Eigenmaterial eingekauft (Monat)</span><span class="v">8.940 €</span><span class="d muted">Würth, online, Baustoffhandel</span></div>
+    <div class="kpi"><span class="label">Nacharbeit / Rückweisungen</span><span class="v">4</span><span class="d muted">2,1 % der Positionen im Monat</span></div>
+    <div class="kpi"><span class="label">Stillstand diese Woche</span><span class="v" style="color:var(--warn)">11 Std.</span><span class="d muted">Warten auf Genehmigung, Material</span></div>
+  </div>
+  <div class="panel" style="margin-bottom:16px">
+    <div class="panel-head"><h2>Braucht heute deine Aufmerksamkeit</h2><span class="muted" style="font-size:.8rem">automatisch aus allen Bereichen</span></div>
+    <div class="alerts" id="alerts"></div>
+  </div>
+  <div class="grid chef-grid">
+    <div class="panel">
+      <div class="panel-head"><h2>Leistung je Mitarbeiter</h2>
+        <div class="seg" role="group" aria-label="Gruppierung"><button aria-pressed="true" data-g="ma">Mitarbeiter</button><button aria-pressed="false" data-g="kol">Kolonne</button></div>
+      </div>
+      <div class="tbl-wrap"><table id="perf"><thead></thead><tbody></tbody></table></div>
+      <p class="muted" style="margin:10px 0 0;font-size:.8rem">Leistungswert = erfasste und freigegebene Positionen × Preis aus dem Kunden-LV. Stunden aus der Zeiterfassung der App. Verschnitt je Kolonne siehe Büro, Lager &amp; Material.</p>
+    </div>
+    <div class="panel">
+      <div class="panel-head"><h2>Baustellen heute</h2><span class="muted" style="font-size:.8rem">Oberbergischer Kreis</span></div>
+      <div class="map">
+        <svg viewBox="0 0 400 300" role="img" aria-label="Karte mit Baustellen rund um Gummersbach">
+          <rect width="400" height="300" fill="var(--surface-2)"/>
+          <path d="M-10 210 C 80 190, 120 240, 200 200 S 330 150, 410 170" stroke="var(--line)" stroke-width="10" fill="none"/>
+          <path d="M120 -10 C 140 80, 180 120, 190 160 S 230 260, 250 310" stroke="var(--line)" stroke-width="7" fill="none"/>
+          <path d="M260 -10 C 250 60, 290 100, 330 120 S 380 200, 410 230" stroke="var(--line)" stroke-width="5" fill="none"/>
+          <path d="M-10 80 C 60 90, 100 70, 150 100" stroke="var(--line)" stroke-width="4" fill="none"/>
+          <text x="196" y="186" font-size="11" fill="var(--muted)" font-family="Inter,sans-serif">Gummersbach</text>
+          <text x="40" y="236" font-size="10" fill="var(--muted)" font-family="Inter,sans-serif">Dieringhausen</text>
+          <text x="300" y="112" font-size="10" fill="var(--muted)" font-family="Inter,sans-serif">Derschlag</text>
+          <text x="96" y="70" font-size="10" fill="var(--muted)" font-family="Inter,sans-serif">Bernberg</text>
+          <g id="pins"></g>
+        </svg>
+      </div>
+      <div class="legend"><span class="amp ok">im Plan</span><span class="amp warn">Abweichung</span><span class="amp bad">Kosten über Soll</span></div>
+    </div>
+    <div class="panel">
+      <div class="panel-head"><h2>Marge je Auftraggeber</h2><span class="muted" style="font-size:.8rem">laufendes Jahr · Kosten und Deckungsbeitrag</span></div>
+      <div class="hbars" id="marge"></div>
+      <div class="legend"><span><i style="display:inline-block;width:10px;height:10px;background:var(--muted);border-radius:2px;vertical-align:middle"></i> Kosten</span><span><i style="display:inline-block;width:10px;height:10px;background:var(--ok);border-radius:2px;vertical-align:middle"></i> Deckungsbeitrag</span></div>
+    </div>
+    <div class="panel">
+      <div class="panel-head"><h2>Kolonnen im Vergleich</h2><span class="muted" style="font-size:.8rem">letzte 4 Wochen</span></div>
+      <div class="tbl-wrap"><table id="kolvgl"><thead><tr><th>Kolonne</th><th class="r">Leistung / Tag</th><th class="r">€ / Std.</th><th class="r">Verschnitt</th><th class="r">Nacharbeit</th><th class="r">Stillstand</th></tr></thead><tbody></tbody></table></div>
+      <div class="report" style="margin-top:14px"><span class="ic">PDF</span><div><b>Montagsbericht</b><div class="muted" style="font-size:.8rem">Jeden Montag 7:00 Uhr: Wochenzahlen, Ampeln und offene Punkte als PDF im Postfach.</div></div></div>
+    </div>
+    <div class="panel" style="grid-column:1/-1">
+      <div class="panel-head"><h2>Nachkalkulation laufender Aufträge</h2><span class="muted" style="font-size:.8rem">Soll aus Angebot, Ist aus Stunden, Material und Fremdleistung</span></div>
+      <div class="tbl-wrap"><table id="nk">
+        <thead><tr><th>Auftrag</th><th>Kunde</th><th>Sparte</th><th class="r">Soll-Kosten</th><th class="r">Ist bisher</th><th>Fortschritt</th><th class="r">Erlös erfasst</th><th>Status</th></tr></thead>
+        <tbody></tbody></table></div>
+      <p class="muted" style="margin:8px 0 0;font-size:.8rem">Zeile anklicken: vom Euro bis zum einzelnen Foto.</p>
+      <div class="drill" id="drill" hidden>
+        <div style="min-width:0"><div class="crumb" id="drill-crumb"></div><div class="tbl-wrap"><table id="drill-pos"><thead><tr><th>LV-Position</th><th class="r">Menge</th><th class="r">EP</th><th class="r">Betrag</th><th>Status</th></tr></thead><tbody></tbody></table></div></div>
+        <div id="drill-photo"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ BÜRO ============ -->
+<section id="v-buero" data-v="buero" hidden>
+  <div class="view-head"><h1>Büro</h1><span class="muted">Innendienst und Disposition</span></div>
+  <div class="tabs" role="tablist" id="btabs">
+    <button role="tab" aria-selected="true" data-t="pruef">Prüfung &amp; Freigabe <span class="count">4</span></button>
+    <button role="tab" aria-selected="false" data-t="plan">Plantafel</button>
+    <button role="tab" aria-selected="false" data-t="auf">Aufträge</button>
+    <button role="tab" aria-selected="false" data-t="lager">Lager &amp; Material</button>
+    <button role="tab" aria-selected="false" data-t="fuhr">Fuhrpark <span class="count" style="background:var(--bad);color:#fff">2</span></button>
+  </div>
+
+  <div data-tp="pruef" class="review">
+    <div class="queue" id="queue"></div>
+    <div class="panel detail" id="qdetail"></div>
+  </div>
+
+  <div data-tp="plan" hidden>
+    <div class="panel">
+      <div class="panel-head"><h2>Trupps heute · Di 01.12.</h2><span class="muted" style="font-size:.8rem">Keine festen Kolonnen: Leute jeden Tag neu einteilen. Antippen = einteilen, ★ = Truppführer</span></div>
+      <div id="dispo" class="dispo"></div>
+    </div>
+    <div class="panel" style="margin-top:16px">
+      <div class="panel-head"><h2>Wochenplan je Mitarbeiter · KW 49</h2><span class="muted" style="font-size:.8rem">in der echten Version per Drag &amp; Drop</span></div>
+      <div class="tbl-wrap"><div class="plan" id="plan"></div></div>
+    </div>
+  </div>
+
+  <div data-tp="auf" hidden>
+    <div class="panel">
+      <div class="panel-head"><h2>Aufträge</h2><button class="btn primary" type="button">+ Auftrag anlegen</button></div>
+      <div class="tbl-wrap"><table id="auf"><thead><tr><th>Nr.</th><th>Kunde</th><th>Sparte</th><th>Ort</th><th>Eingang</th><th>Frist</th><th>Bauakte</th><th>Status</th></tr></thead><tbody></tbody></table></div>
+    </div>
+  </div>
+  <div data-tp="lager" hidden>
+    <div class="kpis">
+      <div class="kpi"><span class="label">Trommeln &amp; Verbände</span><span class="v">23</span><span class="d muted">jede mit QR-Etikett</span></div>
+      <div class="kpi"><span class="label">Kabel/Rohr verbaut (Monat)</span><span class="v">14.860 m</span><span class="d muted">aus Metrierung gebucht</span></div>
+      <div class="kpi"><span class="label">Verschnitt (Monat)</span><span class="v" style="color:var(--ok)">3,8 %</span><span class="d muted">Grenze <span id="vs-lbl">10</span> % · im Rahmen</span></div>
+      <div class="kpi"><span class="label">Wareneingänge (Monat)</span><span class="v">27</span><span class="d muted">19 Kundenmaterial · 8 Eigenmaterial</span></div>
+    </div>
+    <div class="lager-grid">
+      <div class="panel">
+        <div class="panel-head"><h2>Trommeln und Rohrverbände</h2><label class="muted" style="font-size:.8rem;display:flex;gap:6px;align-items:center" for="vs-lim">Verschnitt-Grenze <input id="vs-lim" type="number" min="1" max="30" value="10" style="width:56px;font:inherit;padding:4px 6px;border-radius:6px;border:1px solid var(--line);background:var(--surface);color:var(--fg)"> % <span id="vs-lock" class="pill" hidden>🔒 nur Admin</span></label></div>
+        <div id="drum-cat"></div><div class="tbl-wrap"><table id="drums"><thead><tr><th>Nr.</th><th>Material</th><th>Auftraggeber</th><th>Standort</th><th class="r">Start</th><th>Rest</th><th class="r">Verschnitt</th><th>Letzte Buchung</th></tr></thead><tbody></tbody></table></div>
+      </div>
+      <div class="panel form">
+        <h2>Wareneingang Trommel</h2>
+        <button class="btn" type="button" id="we-ocr">Lieferschein hochladen und auslesen</button>
+        <span class="muted" id="we-ocr-msg" style="font-size:.76rem">Oder alles von Hand eingeben.</span>
+        <div class="field"><label for="we-ag">Auftraggeber / Eigenmaterial</label><select id="we-ag"></select></div>
+        <div class="two">
+          <div class="field"><label for="we-lf">Lieferant</label><input id="we-lf" placeholder="z. B. Kabelwerk Nord"></div>
+          <div class="field"><label for="we-ls">Lieferschein-Nr.</label><input id="we-ls" placeholder="LS-…"></div>
+        </div>
+        <div class="field"><label for="we-dat">Anlieferdatum</label><input id="we-dat" type="date" value="2026-12-01"></div>
+        <div class="field"><label for="we-mat">Material (aus Katalog)</label><select id="we-mat"></select></div>
+        <div class="two">
+          <div class="field"><label for="we-len">Länge m</label><input id="we-len" value="6000" inputmode="numeric"></div>
+          <div class="field"><label for="we-met">Anfangsmetrierung</label><input id="we-met" value="0" inputmode="numeric"></div>
+        </div>
+        <div class="two">
+          <div class="field"><label for="we-hnr">Hersteller-Trommelnr.</label><input id="we-hnr" placeholder="z. B. 88412"></div>
+          <div class="field"><label for="we-platz">Lagerplatz</label><select id="we-platz"><option>Halle A</option><option>Halle B</option><option>Hof</option></select></div>
+        </div>
+        <div class="field"><label for="we-art">Trommelart</label><select id="we-art"><option>Einweg</option><option selected>Mehrweg</option></select></div>
+        <div class="field" id="we-own-f"><label for="we-own">Eigentümer der Trommel</label><input id="we-own" value="Kabelwerk Nord"></div>
+        <span class="muted" id="we-art-hint" style="font-size:.76rem"></span>
+        <span class="muted" style="font-size:.76rem">Angenommen von: <b id="we-who">angemeldete Person</b> (automatisch)</span>
+        <span class="label">Etikett (Vorschau)</span>
+        <div id="we-lbl"></div>
+        <button class="btn primary" type="button" id="we-print">Einbuchen und Etikett drucken</button>
+        <span class="muted" id="we-print-msg" style="font-size:.76rem"></span>
+      </div>
+      <div class="panel" style="grid-column:1/-1">
+        <div class="panel-head"><h2>Leere Trommeln</h2><span class="muted" style="font-size:.8rem">Mehrweg: Abholung beim Eigentümer beauftragen · Einweg: verschrotten</span></div>
+        <div class="tbl-wrap"><table id="empties"><thead><tr><th>Nr.</th><th>Material</th><th>Trommelart</th><th>Steht</th><th>Leer seit</th><th>Was tun?</th></tr></thead><tbody></tbody></table></div>
+      </div>
+      <div class="panel" style="grid-column:1/-1">
+        <div class="panel-head"><h2>Letzte Bewegungen</h2><span class="muted" style="font-size:.8rem">Anlieferungen und Entnahmen per App · gesperrte Ware rot</span></div>
+        <div class="tbl-wrap"><table id="arrivals"><thead><tr><th>Zeit</th><th>Lieferant / Lieferschein</th><th>Ware</th><th>Erfasst von</th><th>Status</th><th>Nachweis</th></tr></thead><tbody></tbody></table></div>
+      </div>
+      <div class="panel" style="grid-column:1/-1">
+        <div class="panel-head"><h2>Materialkatalog je Auftraggeber</h2><span class="muted" style="font-size:.8rem">Beispieldaten · vom Büro pflegbar · erscheint in der App als Auswahlmenü</span></div>
+        <div id="kat-cat"></div><div class="tbl-wrap"><table id="katalog"><thead><tr><th>Auftraggeber</th><th>Art</th><th>Bezeichnung</th><th>Farbe</th><th>Kunden-Art.-Nr.</th><th class="r">Liefereinheit</th><th>Art des Materials</th></tr></thead><tbody></tbody></table></div>
+      </div>
+    </div>
+  </div>
+
+  <div data-tp="fuhr" hidden>
+    <div class="kpis">
+      <div class="kpi"><span class="label">Fahrzeuge &amp; Geräte</span><span class="v">24</span><span class="d muted">9 Pkw · 7 Sprinter · 8 Maschinen</span></div>
+      <div class="kpi"><span class="label">Überfällig</span><span class="v" style="color:var(--bad)">2</span><span class="d muted">Prüfung abgelaufen, gesperrt</span></div>
+      <div class="kpi"><span class="label">Fällig in 30 Tagen</span><span class="v" style="color:var(--warn)">5</span><span class="d muted">Termine vereinbaren</span></div>
+      <div class="kpi"><span class="label">Führerscheinkontrolle</span><span class="v">3</span><span class="d muted">diesen Monat fällig</span></div>
+    </div>
+    <div class="panel">
+      <div class="panel-head"><h2>Fahrzeuge und Baumaschinen</h2><span class="muted" style="font-size:.8rem">Prüfungen nach StVZO, DGUV und BG BAU · Erinnerung 30 Tage vorher an Büro und Fahrer</span></div>
+      <div class="tbl-wrap"><table id="fuhr"><thead><tr><th>Fahrzeug / Gerät</th><th>Kennz. / Nr.</th><th>Zugeordnet</th><th>HU / TÜV</th><th>Wartung</th><th>UVV-Prüfung</th><th>Weitere Prüfung</th><th>Status</th></tr></thead><tbody></tbody></table></div>
+      <p class="muted" style="margin:10px 0 0;font-size:.8rem">Jeder Prüfbericht hängt als PDF am Fahrzeug. Die Monteur-App zeigt vor Fahrtantritt, ob das zugeteilte Fahrzeug freigegeben ist.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ APP ============ -->
+<section id="v-app" data-v="app" hidden>
+  <div class="view-head"><h1>Monteur-App</h1><span class="muted">So sieht es auf dem Handy aus · zum Ausprobieren anklicken</span></div>
+  <div class="app-stage">
+    <div class="phone"><div class="screen" id="screen"></div></div>
+    <div class="notes panel">
+      <h3>Was die App hier zeigt</h3>
+      <ol>
+        <li>Nur die eigenen Aufträge von heute, in Reihenfolge.</li>
+        <li>Die Bauakte liegt schon auf dem Handy und geht auch ohne Netz auf.</li>
+        <li>Leistung erfassen: Der Monteur kennt kein LV. Er schreibt nur kurz in Stichpunkten, was er gemacht hat, macht Fotos und tippt Maße ein. Das Volumen rechnet die App selbst.</li>
+        <li>LV-Vorschläge (Büro, Prüfung &amp; Freigabe): Aus der Notiz, den Maßen und früheren Entscheidungen des Büros schlägt die Software passende LV-Positionen mit Menge vor. Das läuft komplett auf dem eigenen Server, ohne Online-KI. Der Innendienst übernimmt, ändert, verwirft oder ergänzt und gibt dann zur Abrechnung frei.</li>
+        <li>Fotos aus der Galerie gehen nur mit GPS und Aufnahmezeit. Die Adresse kommt automatisch aus den NRW-Hauskoordinaten und wird vom Monteur bestätigt oder auf der Karte korrigiert.</li>
+        <li>Ist das GPS ungenau, kommt beim Foto eine Meldung: trotzdem verwenden, kurz warten oder später aus der Galerie nachreichen. Korrekturen sieht das Büro markiert.</li>
+        <li>Abschließen geht erst, wenn Foto, Zollstock-Foto und alle Maße da sind. Dann landet alles im Büro unter „Prüfung“.</li>
+        <li>Der Knopf „Grube scannen“ ist für später gedacht (Handy mit LiDAR misst automatisch).</li>
+        <li>GF-Montage (zweite Karte in der Liste): erst Trommel scannen, dann sind die Felder frei. Anfangsmetrierung kommt von der Trommel, Einblaslänge rechnet die App, Abweichung zur Planlänge zeigt eine Ampel.</li>
+        <li>Oben in der Liste auf „Lager“ umschalten: Anlieferung erfassen mit Lieferschein-Foto, Ware per QR oder aus der Liste, Foto der Ware und „Sperren – defekt“. Nach „Buchen“ steht sie im Büro unter Lager &amp; Material.</li>
+        <li>Störungsdienst Kupfer (Karten in der Liste): Jede Störung ist ein Verlauf aus Schritten. Messung, Grube, Kabeltausch, Muffe, Material, Entsorgung, in beliebiger Reihenfolge. Die LV-Position bestimmt die Pflichtfelder. Bei Pauschalen entfällt das Kleinmaterial.</li>
+        <li>Wareneingang einfach getrennt nach Kundenmaterial (Telekom, Westnetz …) und Eigenmaterial (z. B. Würth, online).</li>
+        <li>Reiter „Unterweisungen“: Jeder sieht nur die ihm zugewiesenen. PDF online vom Server öffnen, lesen, „Gelesen und verstanden“ anhaken, mit dem Finger unterschreiben. Persönliche Unterweisungen macht der Kolonnenführer vor Ort, alle unterschreiben auf seinem Handy. Das Büro sieht alles unter Personal.</li>
+        <li>Rückfrage vom Büro erscheint oben in der Liste rot. Der Monteur antwortet, macht ein neues Foto oder korrigiert Maße, und die Leistung geht zurück in die Prüfung.</li>
+        <li>Keine festen Kolonnen: Das Büro teilt jeden Tag ein, wer auf welchem Auftrag arbeitet und wer Truppführer ist. Der Truppführer kann dann für seine eingeteilten Leute stempeln.</li>
+        <li>Zeiterfassung im eigenen Reiter „Zeit“ (ein Punkt am Reiter zeigt, dass man eingestempelt ist): Kommen, Pause, Gehen per Knopf, auch offline. Der Kolonnenführer kann für die ganze Kolonne stempeln und Schlechtwetter melden. Zeit läuft auf Auftrag und LV-Position. „Meine Zeiten“ zeigt Stunden, Überstunden, Resturlaub und den Urlaubsantrag.</li>
+        <li>Lager: „− Entnahme“ bucht eine Trommel ganz oder in Teilmenge, oder Stückgut wie APL und Muffen, auf Auftrag und Kolonne.</li>
+        <li>Lager in der App: Monteure können nur entnehmen. Wareneingänge bucht nur, wer die Rolle Lager hat. Bei der Entnahme kann der Monteur die Restlänge einer Trommel mit „Korrigieren“ ändern, aber nur mit Grund. Im Büro steht die Änderung an der Trommel mit Name, Zeit und Grund.</li>
+        <li>Wareneingang Trommel (App mit Rolle Lager, und Büro): Lieferschein fotografieren, die Texterkennung auf dem eigenen Server füllt die Felder vor (gelb = unsicher). Alles kann auch von Hand eingegeben werden. Trommelart Einweg oder Mehrweg mit Eigentümer. „Einbuchen und Etiketten drucken“ schickt die Etiketten direkt an den Netzwerk-Etikettendrucker. Auf dem Etikett stehen Trommelnummer, Kabel- bzw. Rohrtyp und K&amp;K. Der QR-Code enthält nur einen zufälligen Code. Leere Trommeln: Mehrweg → Abholung beauftragen, Einweg → verschrotten.</li>
+        <li>Materialfilter: Die Materialliste ist nach Hauptgruppen sortiert (Kabel GF, Kabel CU, Rohr, Muffen GF, Muffen CU, HÜP, Kleinmaterial, Sonstiges), in der App, im Büro und in den Stammdaten.</li>
+        <li>Ist das Etikett kaputt, geht die Trommelnummer von Hand mit Auswahl aus dem Materialkatalog. Das Büro sieht diese Buchung markiert.</li>
+      </ol>
+    </div>
+  </div>
+</section>
+</main>
+
+<script>
+(function(){
+const SP={tb:"Tiefbau",cu:"Montage Kupfer",gf:"Montage GF"};
+let userRole="chef"; const ROLE_LBL={chef:"Chef · Admin",prok:"Prokurist · Admin",buero:"Büro",lager:"Lager",tb:"Tiefbauer",gf:"Monteur GF"};
+const isAdmin=()=>userRole==="chef"||userRole==="prok";
+let filter="alle", group="ma";
+const fmt=n=>n.toLocaleString("de-DE");
+const eur=n=>fmt(Math.round(n))+" €";
+const spTag=s=>`<span class="sp ${s}">${SP[s]}</span>`;
+const pass=s=>filter==="alle"||filter===s;
+
+const people=[
+ {n:"Dariusz K.",k:"Kolonne 1",s:"tb",m:"184 m Trasse",h:152,v:31840},
+ {n:"Sven M.",k:"Kolonne 1",s:"tb",m:"161 m Trasse",h:148,v:27310},
+ {n:"Emre Y.",k:"Kolonne 2",s:"tb",m:"22 Gruben",h:140,v:22960},
+ {n:"Tobias W.",k:"Kolonne 2",s:"tb",m:"19 Gruben",h:151,v:18420},
+ {n:"Nadine B.",k:"GF-Team Nord",s:"gf",m:"64 HA gespleißt",h:146,v:29870},
+ {n:"Lukas F.",k:"GF-Team Nord",s:"gf",m:"51 HA gespleißt",h:139,v:23110},
+ {n:"Andrej P.",k:"Störungsdienst CU",s:"cu",m:"38 Störungen",h:155,v:19640},
+ {n:"Marco H.",k:"Störungsdienst CU",s:"cu",m:"29 Störungen",h:144,v:14980},
+];
+const jobs=[
+ {nr:"24-1187",c:"Telekom",s:"gf",o:"Gummersbach, Kaiserstraße",soll:118000,ist:71200,p:58,er:89400,a:"ok",x:205,y:175,e:"14.10.",f:"20.12."},
+ {nr:"24-1203",c:"Westnetz",s:"tb",o:"Dieringhausen, Vollmerhauser Str.",soll:64000,ist:52900,p:61,er:41800,a:"bad",x:70,y:220,e:"02.11.",f:"18.12."},
+ {nr:"24-1210",c:"Greenfiber",s:"gf",o:"Derschlag, Kölner Straße",soll:92000,ist:38700,p:44,er:44100,a:"ok",x:320,y:130,e:"05.11.",f:"31.01."},
+ {nr:"24-1224",c:"Telekom",s:"tb",o:"Bernberg, Am Wäldchen",soll:27500,ist:19800,p:63,er:18900,a:"warn",x:120,y:85,e:"12.11.",f:"10.12."},
+ {nr:"S-88412",c:"Telekom Störung",s:"cu",o:"Gummersbach, Hindenburgstraße",soll:1400,ist:910,p:80,er:1350,a:"ok",x:230,y:205,e:"30.11.",f:"02.12."},
+ {nr:"S-88430",c:"Telekom Störung",s:"cu",o:"Niederseßmar, Talstraße",soll:1100,ist:1260,p:90,er:1050,a:"bad",x:155,y:235,e:"30.11.",f:"01.12."},
+];
+
+function renderChef(){
+  const ps=people.filter(p=>pass(p.s));
+  let rows=ps;
+  if(group==="kol"){
+    const m={};
+    ps.forEach(p=>{(m[p.k]=m[p.k]||{n:p.k,s:p.s,h:0,v:0,c:0}); m[p.k].h+=p.h; m[p.k].v+=p.v; m[p.k].c++;});
+    rows=Object.values(m).map(r=>({...r,m:r.c+" Personen"}));
+  }
+  rows=[...rows].sort((a,b)=>b.v-a.v);
+  const max=Math.max(...rows.map(r=>r.v),1);
+  const col={tb:"var(--tb)",cu:"var(--cu)",gf:"var(--gf)"};
+  document.querySelector("#perf thead").innerHTML=`<tr><th>${group==="ma"?"Mitarbeiter":"Kolonne"}</th><th>Sparte</th><th>Menge</th><th class="r">Stunden</th><th class="r">Leistung</th><th class="r">€ / Std.</th><th></th></tr>`;
+  document.querySelector("#perf tbody").innerHTML=rows.map(r=>`<tr><td><b>${r.n}</b>${group==="ma"?`<div class="muted" style="font-size:.76rem">${r.k}</div>`:""}</td><td>${spTag(r.s)}</td><td>${r.m}</td><td class="r">${fmt(r.h)}</td><td class="r">${eur(r.v)}</td><td class="r">${fmt(Math.round(r.v/r.h))}</td><td style="width:22%"><div class="bar"><i style="width:${r.v/max*100}%;background:${col[r.s]}"></i></div></td></tr>`).join("")||`<tr><td colspan="7" class="muted">Keine Einträge in dieser Sparte.</td></tr>`;
+
+  const js=jobs.filter(j=>pass(j.s));
+  const lbl={ok:"im Plan",warn:"Abweichung",bad:"über Soll"};
+  document.querySelector("#nk tbody").innerHTML=js.map(j=>`<tr data-nr="${j.nr}" class="${j.nr===drillSel?"sel":""}"><td class="mono">${j.nr}</td><td>${j.c}<div class="muted" style="font-size:.76rem">${j.o}</div></td><td>${spTag(j.s)}</td><td class="r">${eur(j.soll)}</td><td class="r">${eur(j.ist)} <span class="muted">(${Math.round(j.ist/j.soll*100)} %)</span></td><td style="min-width:120px"><div class="bar"><i style="width:${j.p}%;background:var(--muted)"></i></div><span class="muted" style="font-size:.74rem">${j.p} % gebaut</span></td><td class="r">${eur(j.er)}</td><td><span class="amp ${j.a}">${lbl[j.a]}</span></td></tr>`).join("");
+
+  const ac={ok:"var(--ok)",warn:"var(--warn)",bad:"var(--bad)"};
+  document.getElementById("pins").innerHTML=js.map(j=>`<g><circle cx="${j.x}" cy="${j.y}" r="11" fill="${ac[j.a]}" opacity=".22"/><circle cx="${j.x}" cy="${j.y}" r="6" fill="${ac[j.a]}" stroke="var(--surface)" stroke-width="2"/><text x="${j.x+10}" y="${j.y-9}" font-size="9.5" font-family="JetBrains Mono,monospace" fill="var(--fg)">${j.nr}</text></g>`).join("");
+
+  const v=ps.reduce((a,p)=>a+p.v,0)*2.3;
+  document.getElementById("k1").textContent=eur(v);
+  document.getElementById("k3").textContent=filter==="alle"?37:{tb:19,cu:6,gf:12}[filter];
+  document.getElementById("k4").textContent=eur(filter==="alle"?96210:{tb:51300,cu:4120,gf:40790}[filter]);
+  document.getElementById("k2").textContent=filter==="alle"?"23,4 %":{tb:"18,9 %",cu:"27,1 %",gf:"26,8 %"}[filter];
+  if(typeof renderChefExtra==="function"&&document.getElementById("alerts")) renderChefExtra();
+}
+
+const alertsData=[
+ {c:"bad",tag:"Kosten",t:"24-1203 Dieringhausen liegt 21 % über Soll",d:"Mehr Stunden als geplant beim Asphalt. Nachtrag prüfen?",s:"tb"},
+ {c:"bad",tag:"Fuhrpark",t:"Minibagger M-07 gesperrt",d:"UVV-Prüfung seit 10/2026 abgelaufen. Kolonne 1 braucht ihn ab Donnerstag.",s:"tb"},
+ {c:"",tag:"Stillstand",t:"Kolonne 2 wartete gestern 4 Std.",d:"Aufgrabegenehmigung Bernberg fehlte. Frist läuft am 10.12. ab.",s:"tb"},
+ {c:"",tag:"Lager",t:"Trommel T-0415 fast leer (240 m)",d:"GF-Team Nord braucht morgen ca. 400 m. Nachschub einplanen.",s:"gf"},
+ {c:"",tag:"Abrechnung",t:"11 Aufträge fertig, nicht abgerechnet",d:"96.210 € warten. Ältester seit 47 Tagen.",s:"all"},
+ {c:"info",tag:"Wareneingang",t:"1 Trommel als defekt gesperrt",d:"Lieferung Kabel Westnetz, Flansch gebrochen. Reklamation offen.",s:"gf"},
+ {c:"",tag:"Verschnitt",t:"Trommel T-0420 mit 12,4 % Verschnitt",d:"Über der Grenze von 10 %. GF-Team Nord, Auftrag 24-1210 Derschlag.",s:"gf"},
+];
+const marge=[{n:"Telekom (FTTH)",u:1840000,db:24.1},{n:"Westnetz",u:920000,db:17.8},{n:"Greenfiber",u:610000,db:27.9},{n:"Telekom Störungsdienst",u:390000,db:31.2}];
+const kolvgl=[
+ {n:"Kolonne 1",s:"tb",l:"46 m Trasse",e:182,v:"–",na:"1,2 %",st:"3 Std."},
+ {n:"Kolonne 2",s:"tb",l:"5,1 Gruben",e:143,v:"2,2 %",na:"3,8 %",st:"8 Std."},
+ {n:"GF-Team Nord",s:"gf",l:"11 HA",e:186,v:"3,9 %",na:"1,0 %",st:"0 Std."},
+ {n:"Störungsdienst CU",s:"cu",l:"6,7 Störungen",e:116,v:"–",na:"0,5 %",st:"0 Std."},
+];
+const drillPos={
+ "24-1203":[["WN 02.03.110 Grube in Asphalt","m³",31.4,142],["WN 02.05.010 Oberfläche Asphalt wiederherstellen","m²",48.6,96],["WN 01.02.020 Graben Gehweg","m",212,38.5],["WN 03.01.005 Mikrorohrverband 8x7 einlegen","m",186,4.2]],
+ "24-1187":[["TK 4.2.15 HA gespleißt inkl. Messung","Stk",64,185],["TK 4.1.10 Mikrokabel einblasen","m",3120,2.4],["TK 2.3.01 Grube unbefestigt","m³",22.8,118]],
+};
+let drillSel=null, posSel=0;
+function renderDrill(){
+  const d=document.getElementById("drill");
+  if(!drillSel||!pass((jobs.find(j=>j.nr===drillSel)||{}).s)){d.hidden=true;return;}
+  d.hidden=false;
+  const j=jobs.find(x=>x.nr===drillSel);
+  const pos=drillPos[drillSel]||drillPos[j.s==="gf"?"24-1187":"24-1203"];
+  document.getElementById("drill-crumb").innerHTML=`Nachkalkulation › <b>${j.nr} ${j.c}</b> › Leistungspositionen`;
+  document.querySelector("#drill-pos tbody").innerHTML=pos.map((p,i)=>`<tr data-pi="${i}" class="${i===posSel?"sel":""}"><td>${p[0]}</td><td class="r">${fmtd(p[2],p[1]==="Stk"||p[1]==="m"?0:1)} ${p[1]}</td><td class="r">${fmtd(p[3],2)} €</td><td class="r">${eur(p[2]*p[3])}</td><td>${i===1?'<span class="amp warn">teils im Büro</span>':'<span class="amp ok">freigegeben</span>'}</td></tr>`).join("");
+  const p=pos[posSel]||pos[0];
+  document.getElementById("drill-photo").innerHTML=`<div class="crumb">› <b>Nachweis</b> · Beispiel aus „${p[0].split(" ").slice(1,4).join(" ")}“</div><div class="photo">${photoSvg(j.s,j.s==="tb")}<div class="stamp">${j.o.split(", ")[1]||j.o} 41 · ${j.o.split(",")[0]}<br>28.11.2026 11:05 · Emre Y. · ±4 m</div></div><div class="muted" style="font-size:.78rem;margin-top:6px">Jede Zahl lässt sich bis zum Foto mit GPS, Zeit und Mitarbeiter zurückverfolgen.</div>`;
+}
+document.querySelector("#nk tbody").addEventListener("click",e=>{const tr=e.target.closest("tr[data-nr]");if(!tr)return;drillSel=tr.dataset.nr;posSel=0;renderChef();});
+document.querySelector("#drill-pos tbody").addEventListener("click",e=>{const tr=e.target.closest("tr[data-pi]");if(!tr)return;posSel=+tr.dataset.pi;renderDrill();});
+function renderChefExtra(){
+  document.getElementById("alerts").innerHTML=alertsData.filter(a=>a.s==="all"||pass(a.s)).map(a=>`<div class="alert ${a.c}"><span class="tag" style="grid-column:auto">${a.tag}</span><b>${a.t}</b><span>${a.d}</span></div>`).join("");
+  const mx=Math.max(...marge.map(m=>m.u));
+  document.getElementById("marge").innerHTML=marge.map(m=>`<div class="hbar"><div class="row"><b>${m.n}</b><span class="num">${eur(m.u)} · <b style="color:${m.db<20?"var(--warn)":"var(--ok)"}">${fmtd(m.db,1)} %</b></span></div><div class="stack" style="width:${m.u/mx*100}%"><i style="width:${100-m.db}%;background:var(--muted)"></i><i style="width:${m.db}%;background:var(--ok)"></i></div></div>`).join("");
+  document.querySelector("#kolvgl tbody").innerHTML=kolvgl.filter(k=>pass(k.s)).map(k=>`<tr><td><b>${k.n}</b><div>${spTag(k.s)}</div></td><td class="r">${k.l}</td><td class="r">${k.e}</td><td class="r" style="${parseFloat(String(k.v).replace(",","."))>vsLimit?"color:var(--bad);font-weight:600":""}">${k.v}</td><td class="r" style="${parseFloat(k.na)>3?"color:var(--bad);font-weight:600":""}">${k.na}</td><td class="r" style="${parseInt(k.st)>5?"color:var(--warn);font-weight:600":""}">${k.st}</td></tr>`).join("");
+  renderDrill();
+}
+
+/* ---- Büro ---- */
+const queue=[
+ {id:1,nr:"24-1203",s:"tb",ag:"Westnetz",note:"Kopfloch HA Nr. 41 in Asphalt aufgemacht. Asphalt geschnitten, danach Oberfläche wieder zu.",who:"Emre Y.",what:"Kopfloch / Grube Asphalt",l:1.8,b:1.2,t:1.1,addr:"Vollmerhauser Str. 41, 51645 Gummersbach",gps:"51.0306, 7.5571 · ±4 m",time:"30.11.2026 10:42",flag:null},
+ {id:2,nr:"24-1187",s:"gf",ag:"Telekom",note:"84 m eingeblasen, HA gespleißt, 12 Spleiße, 6 WE, OTDR ok.",who:"Nadine B.",what:"Kabel eingeblasen und HA gespleißt",l:null,gf:{drum:"T-0412 · Mikrokabel 24 Fasern",a:3326,e:3412,plan:84,sp:12,we:6,otdr:true},addr:"Kaiserstraße 112, 51643 Gummersbach",gps:"51.0262, 7.5649 · ±3 m",time:"30.11.2026 14:05",flag:null},
+ {id:3,nr:"24-1224",s:"tb",ag:"Telekom",note:"Grube im Grünstreifen, unbefestigt. 2 m² Pflaster am Gehweg raus und wieder verlegt.",who:"Tobias W.",what:"Grube unbefestigt",l:1.5,b:1.0,t:0.9,addr:"Am Wäldchen 7, 51647 Gummersbach",gps:"51.0480, 7.5310 · ±38 m",time:"30.11.2026 15:51",flag:"GPS ungenau (±38 m). Monteur hat die Adresse von Nr. 3 auf Nr. 7 korrigiert."},
+ {id:4,nr:"S-88430",s:"cu",ag:"Telekom Störung",note:"Fehler gemessen ca. 310 m. Grube gemacht, 12 m Kabel getauscht, Muffe erneuert.",who:"Andrej P.",what:"Störung behoben, Muffe erneuert",l:null,addr:"Talstraße 18, 51645 Gummersbach",gps:"51.0179, 7.5432 · ±5 m",time:"01.12.2026 08:12",flag:null},
+];
+let qsel=1, askOpen=false, askTxt="";
+/* LV-Vorschläge: läuft lokal auf dem eigenen Server. Stichwort-Regeln je LV-Position + Mengen aus Maßen + was das Büro früher gewählt hat. Keine Online-KI. */
+const SUGRULES={
+ "Westnetz":[["02.03.110",["asphalt","kopfloch"],"vol"],["02.05.010",["oberfläche","wieder zu","asphalt"],"area"],["01.02.020",["graben"],"m"],["03.01.005",["rohr","8x7"],"m"]],
+ "Telekom":[["2.3.01",["unbefestigt","grünstreifen","grube"],"vol"],["2.3.05",["pflaster"],"m2"],["4.1.10",["eingeblasen","einblasen"],"blow"],["4.2.15",["gespleißt","spleiß"],"one"],["1.1.20",["graben"],"m"]],
+ "Telekom Störung":[["ST 1.01",["gemessen","messung","fehler"],"one"],["ST 2.10",["grube"],"one"],["ST 3.20",["kabel getauscht","kabel"],"m"],["ST 3.40",["muffe"],"one"]]
+};
+const LEARN={"muffe erneuert":["ST 3.40",14],"eingeblasen":["4.1.10",22],"wieder zu":["02.05.010",9]};
+function numBefore(txt,unit,kws){const re=new RegExp("(\\d+[,.]?\\d*)\\s*"+unit+"(?![\\w³²])","g");let m,first=null;while((m=re.exec(txt))){const v=parseFloat(m[1].replace(",","."));if(first==null)first=v;const after=txt.slice(m.index,m.index+m[0].length+20);if((kws||[]).some(k=>after.includes(k.split(" ")[0])))return v;}return first;}
+function suggest(q){
+  const L=LVS[q.ag]; if(!L) return [];
+  const txt=(q.note||"").toLowerCase(), out=[];
+  (SUGRULES[q.ag]||[]).forEach(([code,kws,qm])=>{
+    const hit=kws.filter(k=>txt.includes(k)); if(!hit.length) return;
+    const p=L.pos.find(x=>x[0]===code); if(!p) return;
+    let qty=1, why=hit.map(k=>"„"+k+"“ im Text");
+    if(qm==="vol"&&q.l){qty=+(q.l*q.b*q.t).toFixed(2);why.push("Menge aus Maßen");}
+    if(qm==="area"&&q.l){qty=+(q.l*q.b).toFixed(2);why.push("Fläche aus L × B");}
+    if(qm==="m"){const n=numBefore(txt,"m",kws);if(n){qty=n;why.push(n+" m aus dem Text");}}
+    if(qm==="m2"){const n=numBefore(txt,"m²",kws);if(n){qty=n;why.push(n+" m² aus dem Text");}}
+    if(qm==="blow"&&q.gf){qty=q.gf.e-q.gf.a;why.push("Länge aus Metrierung");}
+    Object.entries(LEARN).forEach(([k,v])=>{if(v[0]===code&&txt.includes(k))why.push("früher "+v[1]+"× so gewählt");});
+    out.push({code,t:p[1],unit:p[2],ep:p[3],qty,why,on:hit.length>1||why.some(w=>w.startsWith("früher")||w.includes("aus"))?true:null});
+  });
+  return out;
+}
+function sugBox(q){
+  if(!q.sug) q.sug=suggest(q);
+  const L=LVS[q.ag], act=q.sug.filter(x=>x.on), sum=act.reduce((a,x)=>a+x.qty*x.ep,0);
+  return `<div style="display:grid;gap:8px"><div class="row" style="gap:10px;flex-wrap:wrap"><span class="label">Vorschläge aus ${L?L.name:"LV"}</span><span class="muted" style="font-size:.75rem">lokal berechnet, keine Online-KI</span></div>
+   ${q.sug.map((x,i)=>`<div class="matrow" style="${x.on===false?"opacity:.45":""};align-items:flex-start;flex-wrap:wrap"><div style="min-width:0;flex:1 1 180px"><b class="mono">${x.code}</b> ${x.t}<div class="muted" style="font-size:.74rem">${x.why.join(" · ")}</div></div><div style="display:flex;gap:6px;align-items:center;flex:none"><input data-sgq="${i}" value="${fmtd(x.qty,x.qty%1?2:0)}" aria-label="Menge ${x.code}"><span class="muted" style="font-size:.75rem;width:26px">${x.unit}</span><button class="btn ${x.on?"ok":""}" data-sg="${i}" style="padding:4px 9px" aria-label="übernehmen">${x.on?"✓":"＋"}</button><button class="btn" data-sgx="${i}" style="padding:4px 9px" aria-label="verwerfen">✕</button></div></div>`).join("")||'<p class="muted">Kein Vorschlag gefunden. Bitte Position von Hand wählen.</p>'}
+   <div style="display:flex;gap:8px;flex-wrap:wrap"><select id="sg-add" style="flex:1;min-width:0;width:100%;font:inherit;padding:7px;border-radius:7px;border:1px solid var(--line);background:var(--surface);color:var(--fg)"><option value="">+ weitere Position aus dem LV …</option>${L?L.pos.map(p=>`<option value="${p[0]}">${p[0]} · ${p[1]} (${p[2]})</option>`).join(""):""}</select></div>
+   <div class="result"><span>${act.length} Position${act.length===1?"":"en"} übernommen</span><span class="v">${eur(sum)}</span></div></div>`;
+}
+function photoSvg(kind,ruler){
+  const ground=kind==="gf"?"#4b5560":kind==="cu"?"#5b5048":"#6d5a44";
+  return `<svg viewBox="0 0 160 120" preserveAspectRatio="xMidYMid slice"><rect width="160" height="120" fill="${ground}"/><rect y="0" width="160" height="34" fill="#55585a"/><path d="M28 40 L132 40 L120 104 L40 104 Z" fill="#3b3026"/><path d="M40 104 L120 104 L132 40 L28 40" fill="none" stroke="#2a221b" stroke-width="2"/>${kind==="gf"?'<rect x="60" y="62" width="40" height="22" rx="3" fill="#2a6f7a"/><path d="M62 70 h36 M62 76 h36" stroke="#9ad" stroke-width="1"/>':kind==="cu"?'<rect x="54" y="66" width="52" height="12" rx="6" fill="#222"/><path d="M40 72 h14 M106 72 h18" stroke="#111" stroke-width="5"/>':'<path d="M30 92 C 60 84, 100 96, 130 88" stroke="#e9d24a" stroke-width="3" fill="none"/>'}${ruler?'<g transform="rotate(-8 80 50)"><rect x="34" y="44" width="92" height="7" fill="#f2c230"/><path d="M44 44v7M54 44v4M64 44v7M74 44v4M84 44v7M94 44v4M104 44v7M114 44v4" stroke="#222" stroke-width="1"/></g>':""}</svg>`;
+}
+function renderQueue(){
+  const qs=queue.filter(q=>pass(q.s));
+  if(!qs.find(q=>q.id===qsel)&&qs[0]) qsel=qs[0].id;
+  document.getElementById("queue").innerHTML=qs.map(q=>`<button class="qitem" data-q="${q.id}" aria-current="${q.id===qsel}" style="${q.st==="rueck"?"opacity:.6":""}"><span class="row"><span class="mono">${q.nr}</span>${q.st==="rueck"?'<span class="amp warn">Rückfrage offen</span>':q.st==="antw"?'<span class="amp" style="color:var(--gf);background:var(--surface-2)">beantwortet</span>':q.flag?'<span class="amp warn">prüfen</span>':'<span class="amp ok">vollständig</span>'}</span><b>${q.what}</b><span class="row muted" style="font-size:.78rem"><span>${q.who}</span>${spTag(q.s)}</span></button>`).join("")||'<p class="muted">Nichts zu prüfen in dieser Sparte.</p>';
+  const q=queue.find(x=>x.id===qsel);
+  const d=document.getElementById("qdetail");
+  if(!q||!pass(q.s)){d.innerHTML='<p class="muted">Kein Eintrag ausgewählt.</p>';return;}
+  const vol=q.l?(q.l*q.b*q.t):null;
+  d.innerHTML=`<div class="panel-head" style="margin:0"><div><span class="label">Auftrag ${q.nr} · ${q.who}</span><h2>${q.what}</h2></div>${spTag(q.s)}</div>
+   <div class="photos">
+     <div class="photo">${photoSvg(q.s,false)}<div class="stamp">${q.addr}<br>${q.time} · ${q.gps}</div></div>
+     <div class="photo">${photoSvg(q.s,true)}<div class="stamp">${q.gf?"Foto Metrierung Ende":"Zollstock-Foto"}<br>${q.time}</div></div>
+   </div>
+   <div class="hint" style="background:var(--surface-2)"><span class="label">Notiz vom Monteur (Stichpunkte)</span><div style="font-weight:500">${q.note||"–"}</div></div>
+   <div class="facts">
+     ${q.gf?`<div class="fact"><div class="label">Trommel (gescannt)</div><div class="v mono">${q.gf.drum}</div></div><div class="fact"><div class="label">Metrierung Anfang / Ende</div><div class="v">${fmt(q.gf.a)} / ${fmt(q.gf.e)} m</div></div><div class="fact"><div class="label">Einblaslänge</div><div class="v">${q.gf.e-q.gf.a} m <span class="muted" style="font-weight:400">(Plan ${q.gf.plan} m)</span></div></div><div class="fact"><div class="label">Spleiße · WE</div><div class="v">${q.gf.sp} Spleiße · ${q.gf.we} WE</div></div><div class="fact"><div class="label">OTDR-Messung</div><div class="v" style="color:var(--ok)">erfolgreich ✓</div></div>`:q.l?`<div class="fact"><div class="label">Maße L × B × T</div><div class="v">${fmtd(q.l)} × ${fmtd(q.b)} × ${fmtd(q.t)} m</div></div><div class="fact"><div class="label">Volumen</div><div class="v">${fmtd(vol,2)} m³</div></div>`:`<div class="fact"><div class="label">Menge</div><div class="v">1 Stück</div></div>`}
+     <div class="fact"><div class="label">Adresse (automatisch)</div><div class="v" style="font-weight:500;font-size:.85rem">${q.addr}</div></div>
+   </div>
+   <ul class="checks">
+     <li><span class="i ok">✓</span>Foto mit GPS und Aufnahmezeit</li>
+     <li><span class="i ok">✓</span>${q.gf?"Trommel per QR-Code gescannt, Länge auf Trommel gebucht":q.l?"Zollstock-Foto und alle Maße vorhanden":"Messprotokoll angehängt"}</li>
+     <li>${q.flag?`<span class="i warn">!</span>${q.flag}`:'<span class="i ok">✓</span>Standort passt zur Baustelle'}</li>
+   </ul>
+   ${sugBox(q)}
+   ${(q.msgs||[]).length?`<div style="display:grid;gap:6px"><span class="label">Verlauf</span>${q.msgs.map(m=>`<div class="hint" style="${m.from==="Büro"?"":"background:var(--ok-bg)"}"><b>${m.from}</b> <span class="muted">· ${m.t}</span><div>${m.txt}</div></div>`).join("")}</div>`:""}
+   ${q.st==="rueck"?`<div class="hint">Wartet auf Antwort von ${q.who}. Die Leistung ist so lange aus der Freigabe raus.</div>`:askOpen?`<div class="form" style="background:var(--surface-2);padding:12px;border-radius:8px">
+      <b>Rückfrage an ${q.who}</b>
+      <div class="pchips">${["Foto unscharf","Zollstock nicht lesbar","Maße fehlen","Was genau gemacht?","Bitte Foto vom Umfeld"].map(t=>`<button class="pchip" style="padding-right:10px" data-tpl="${t}">${t}</button>`).join("")}</div>
+      <div class="field"><label for="ask-txt">Nachricht</label><textarea id="ask-txt" rows="3" style="font:inherit;padding:8px;border-radius:7px;border:1px solid var(--line);background:var(--surface);color:var(--fg);width:100%" placeholder="Was soll ${q.who.split(" ")[0]} klären?">${askTxt}</textarea></div>
+      <div style="display:flex;gap:8px"><button class="btn primary" data-act="asksend">Senden, erscheint sofort in der App</button><button class="btn" data-act="askcancel">Abbrechen</button></div></div>`:
+   `<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn ok" data-act="ok" ${(q.sug||[]).some(x=>x.on)?"":"disabled"}>Zur Abrechnung freigeben</button><button class="btn" data-act="ask">Rückfrage an ${q.who.split(" ")[0]}</button></div>`}`;
+}
+function fmtd(n,d=2){return n.toLocaleString("de-DE",{minimumFractionDigits:d,maximumFractionDigits:d})}
+document.getElementById("qdetail").addEventListener("click",e=>{
+  const a=e.target.closest("[data-act]"); if(!a) return;
+  if(a.dataset.act==="ok"){const i=queue.findIndex(q=>q.id===qsel); if(i>-1){queue.splice(i,1); qsel=(queue[0]||{}).id; updCount(); renderQueue();}}
+  else if(a.dataset.act==="ask"){askOpen=true;askTxt="";renderQueue();}
+  else if(a.dataset.act==="askcancel"){askOpen=false;renderQueue();}
+  else if(a.dataset.act==="asksend"){const q=queue.find(x=>x.id===qsel);const txt=document.getElementById("ask-txt").value.trim()||"Bitte prüfen.";q.msgs=(q.msgs||[]).concat([{from:"Büro",t:"heute "+new Date().toTimeString().slice(0,5),txt}]);q.st="rueck";askOpen=false;renderQueue();updCount();renderApp();}
+  else a.textContent="Bearbeiten (Vorschau)";
+});
+document.getElementById("qdetail").addEventListener("click",e=>{const t=e.target.closest("[data-tpl]");if(!t)return;const ta=document.getElementById("ask-txt");ta.value=(ta.value?ta.value+" ":"")+t.dataset.tpl+".";askTxt=ta.value;});
+document.getElementById("qdetail").addEventListener("click",e=>{
+  const b=e.target.closest("[data-sg],[data-sgx]"); if(!b) return; const q=queue.find(x=>x.id===qsel);
+  if(b.dataset.sg!=null){const x=q.sug[+b.dataset.sg]; x.on=x.on?null:true;}
+  if(b.dataset.sgx!=null){const x=q.sug[+b.dataset.sgx]; x.on=false;}
+  renderQueue();
+});
+document.getElementById("qdetail").addEventListener("change",e=>{
+  const q=queue.find(x=>x.id===qsel); if(!q) return;
+  if(e.target.dataset.sgq!=null){const v=parseFloat(e.target.value.replace(",","."));if(v>=0){const x=q.sug[+e.target.dataset.sgq];x.qty=v;x.on=true;if(!x.why.includes("vom Büro geändert"))x.why.push("vom Büro geändert");}renderQueue();}
+  if(e.target.id==="sg-add"&&e.target.value){const p=LVS[q.ag].pos.find(x=>x[0]===e.target.value);if(!q.sug.find(x=>x.code===p[0]))q.sug.push({code:p[0],t:p[1],unit:p[2],ep:p[3],qty:1,why:["vom Büro ergänzt · wird fürs nächste Mal gemerkt"],on:true});renderQueue();}
+});
+function updCount(){document.querySelector('#btabs .count').textContent=queue.filter(q=>q.st!=="rueck").length;}
+document.getElementById("queue").addEventListener("click",e=>{const b=e.target.closest("[data-q]"); if(b){qsel=+b.dataset.q; askOpen=false; renderQueue();}});
+
+const DISPO={"24-1203":{lead:"Emre Y.",m:["Emre Y.","Sven M."]},"24-1224":{lead:"Dariusz K.",m:["Dariusz K."]},"24-1187":{lead:"Nadine B.",m:["Nadine B."]},"S-88430":{lead:"Andrej P.",m:["Andrej P.","Marco H."]}};
+const POOL=["Dariusz K.","Sven M.","Emre Y.","Tobias W.","Hakan S. (Aushilfe)","Nadine B.","Lukas F.","Andrej P.","Marco H."];
+const WEEK=[
+ {n:"Dariusz K.",s:"tb",d:["★24-1203","","★24-1224","★24-1224","24-1187"]},
+ {n:"Sven M.",s:"tb",d:["24-1203","","24-1203","24-1224","24-1224"]},
+ {n:"Emre Y.",s:"tb",d:["★24-1224","","★24-1203","★24-1203","★24-1187"]},
+ {n:"Tobias W.",s:"tb",d:["krank","","24-1203","24-1203","24-1224"]},
+ {n:"Hakan S. (Aushilfe)",s:"tb",d:["","","24-1224","","24-1187"]},
+ {n:"Nadine B.",s:"gf",d:["★24-1187","","★24-1210","★24-1210","★24-1210"]},
+ {n:"Lukas F.",s:"gf",d:["Urlaub","","24-1210","24-1210","S-88455"]},
+ {n:"Andrej P.",s:"cu",d:["★S-88412","","Bereitschaft","★S-88455","Bereitschaft"]},
+ {n:"Marco H.",s:"cu",d:["S-88430","","Bereitschaft","S-88455","Bereitschaft"]},
+];
+const crews=[
+ {n:"Kolonne 1",d:"Tiefbau · 3 Personen",s:"tb",w:[["24-1203","Dieringhausen"],["24-1203","Dieringhausen"],["24-1203","Dieringhausen"],["24-1224","Bernberg"],["24-1224","Bernberg"]]},
+ {n:"Kolonne 2",d:"Tiefbau · 3 Personen",s:"tb",w:[["24-1224","Bernberg"],["24-1224","Bernberg"],null,["24-1187","Kaiserstraße"],["24-1187","Kaiserstraße"]]},
+ {n:"GF-Team Nord",d:"Montage GF · 2 Personen",s:"gf",w:[["24-1187","Kaiserstraße"],["24-1187","Kaiserstraße"],["24-1210","Derschlag"],["24-1210","Derschlag"],["24-1210","Derschlag"]]},
+ {n:"Störungsdienst CU",d:"Montage Kupfer · 2 Personen",s:"cu",w:[["S-88412","Hindenburgstr."],["S-88430","Niederseßmar"],["Bereitschaft",""],["Bereitschaft",""],["Bereitschaft",""]]},
+];
+function renderPlan(){
+  // today
+  const ab={"Tobias W.":"krank","Lukas F.":"Urlaub"};
+  const assigned=new Set(Object.values(DISPO).flatMap(d=>d.m));
+  const pool=POOL.filter(n=>!assigned.has(n)&&!ab[n]);
+  let h=Object.entries(DISPO).filter(([nr])=>pass((jobs.find(j=>j.nr===nr)||{}).s)).map(([nr,d])=>{const j=jobs.find(x=>x.nr===nr);return `<div class="dbox ${j.s}"><div><b class="mono">${nr}</b> ${spTag(j.s)}<div class="muted" style="font-size:.78rem">${j.o}</div></div><div class="pchips">${d.m.map(n=>`<span class="pchip ${n===d.lead?"lead":""}">${n===d.lead?"★ ":""}${n}<button data-dlead="${nr}|${n}" title="Als Truppführer festlegen" aria-label="${n} als Truppführer">★</button><button data-drm="${nr}|${n}" title="Austragen" aria-label="${n} austragen">×</button></span>`).join("")||'<span class="muted" style="font-size:.8rem">niemand eingeteilt</span>'}</div><button class="sbtn" data-dadd="${nr}" ${pool.length?"":"disabled"}>+ ${pool[0]||"niemand frei"}</button></div>`;}).join("");
+  h+=`<div class="dbox pool"><b>Nicht eingeteilt</b><div class="pchips">${pool.map(n=>`<span class="pchip" style="padding-right:10px">${n}</span>`).join("")||'<span class="muted" style="font-size:.8rem">alle eingeteilt</span>'}</div><b style="margin-top:4px">Abwesend</b><div class="pchips">${Object.entries(ab).map(([n,w])=>`<span class="pchip away">${n} · ${w}</span>`).join("")}</div></div>`;
+  document.getElementById("dispo").innerHTML=h;
+  // week
+  const days=["Mo 30.11.","Di 01.12.","Mi 02.12.","Do 03.12.","Fr 04.12."];
+  let w=`<div class="hd">Mitarbeiter</div>`+days.map(d=>`<div class="hd">${d}</div>`).join("");
+  WEEK.filter(r=>pass(r.s)).forEach(r=>{
+    w+=`<div class="crew">${r.n}<small>${SP[r.s]}</small></div>`;
+    r.d.forEach((x,i)=>{ if(i===1){const nr=Object.keys(DISPO).find(k=>DISPO[k].m.includes(r.n)); x=ab[r.n]?ab[r.n]:nr?(DISPO[nr].lead===r.n?"★":"")+nr:"";}
+      const j=jobs.find(q=>x&&x.replace("★","")===q.nr);
+      w+=`<div>${j?`<div class="job ${j.s}"><b>${x}</b>${j.o.split(",")[0]}</div>`:x?`<span class="muted" style="font-size:.78rem">${x}</span>`:'<span class="muted" style="font-size:.75rem">frei</span>'}</div>`;});
+  });
+  document.getElementById("plan").innerHTML=w;
+}
+document.getElementById("dispo").addEventListener("click",e=>{const b=e.target.closest("[data-dlead],[data-drm],[data-dadd]");if(!b)return;const d=b.dataset;
+  if(d.dlead){const [nr,n]=d.dlead.split("|");DISPO[nr].lead=n;}
+  if(d.drm){const [nr,n]=d.drm.split("|");DISPO[nr].m=DISPO[nr].m.filter(x=>x!==n);if(DISPO[nr].lead===n)DISPO[nr].lead=DISPO[nr].m[0]||null;}
+  if(d.dadd){const assigned=new Set(Object.values(DISPO).flatMap(x=>x.m));const n=POOL.find(x=>!assigned.has(x)&&!["Tobias W.","Lukas F."].includes(x));if(n){DISPO[d.dadd].m.push(n);if(!DISPO[d.dadd].lead)DISPO[d.dadd].lead=n;}}
+  renderPlan(); if(app.role==="zeit") renderApp();});
+function renderAuf(){
+  const st={ok:'<span class="amp ok">in Arbeit</span>',warn:'<span class="amp warn">Frist knapp</span>',bad:'<span class="amp bad">Nacharbeit</span>'};
+  document.querySelector("#auf tbody").innerHTML=jobs.filter(j=>pass(j.s)).map(j=>`<tr><td class="mono">${j.nr}</td><td>${j.c}</td><td>${spTag(j.s)}</td><td>${j.o}</td><td class="num">${j.e}</td><td class="num">${j.f}</td><td><span class="muted">${j.s==="cu"?"4":"12"} Dokumente</span></td><td>${st[j.a]}</td></tr>`).join("");
+}
+document.getElementById("btabs").addEventListener("click",e=>{
+  const b=e.target.closest("[data-t]"); if(!b) return;
+  document.querySelectorAll(".tabs [data-t]").forEach(x=>x.setAttribute("aria-selected",x===b));
+  document.querySelectorAll("[data-tp]").forEach(p=>p.hidden=p.dataset.tp!==b.dataset.t);
+});
+
+/* ---- App ---- */
+const S=document.getElementById("screen");
+const LV={
+ mess:[{c:"ST 1.01",t:"Fehlereingrenzung / Messung je Einsatz",p:true,req:["Messart","Ergebnis","Foto Messgerät"]}],
+ grube:[{c:"ST 2.10",t:"Baugrube bis 1,5 m³",p:true,req:["L × B × T","Foto","Zollstock-Foto","Oberfläche"]},{c:"ST 2.11",t:"Mehrtiefe / Mehrvolumen je m³",p:false,req:["L × B × T","Foto"]}],
+ kabel:[{c:"ST 3.20",t:"Kabelstrecke auswechseln je m",p:false,req:["Länge m","Kabeltyp","Foto"]}],
+ muffe:[{c:"ST 3.40",t:"Verbindungsmuffe montieren",p:true,req:["Muffentyp","Adern verbunden","Foto vorher","Foto nachher"]},{c:"ST 3.45",t:"Muffe öffnen und nacharbeiten",p:true,req:["Foto vorher","Foto nachher"]}],
+ mat:[{c:"–",t:"Material außerhalb der Pauschale",p:false,req:["Material","Menge"]}],
+ abfuhr:[{c:"TB 9.01",t:"Schüttgut holen / Aushub und Aufbruch entsorgen",p:false,req:["Art","Menge t","Liefer- oder Wiegeschein"]}],
+ ende:[{c:"ST 9.99",t:"Abschlussmessung und Rückmeldung",p:true,req:["Messung i. O.","Fehlerursache","Grube verfüllt"]}],
+};
+const STEP={mess:"Messung",grube:"Baugrube",kabel:"Kabel getauscht",muffe:"Muffe",mat:"Material",abfuhr:"Schüttgut / Entsorgung",ende:"Abschluss"};
+const SHORT={mess:"M",grube:"G",kabel:"K",muffe:"Mu",mat:"Ma",abfuhr:"E",ende:"✓"};
+const stoer=[
+ {nr:"S-88412",t:"Aderbruch Hausanschluss",o:"Hindenburgstraße 22, Gummersbach",info:"1 Kunde ohne Dienst · Frist heute 16:00",steps:[
+   {k:"mess",tm:"07:55",d:"Impulsreflexion (TDR) am APL: Unterbrechung bei ca. 14 m"},
+   {k:"grube",tm:"08:40",d:"0,9 × 0,8 × 0,7 m = 0,50 m³ · Gehweg Pflaster · Pauschale"},
+   {k:"muffe",tm:"09:30",d:"Kleine Verbindungsmuffe, 2 DA verbunden · Kleinmaterial in Pauschale"}]},
+ {nr:"S-88430",t:"Isolationsfehler, 40 Kunden gestört",o:"Talstraße, Niederseßmar",info:"Hauptkabel 100x2x0,6 · Frist morgen 12:00",steps:[
+   {k:"mess",tm:"07:10",d:"Isolationsmessung am KVz: 0,2 MΩ auf 12 DA · Brückenmessung: Fehler ca. 310 m"},
+   {k:"grube",tm:"08:30",d:"Grube 1 bei Talstr. 18: 1,6 × 1,0 × 1,1 m = 1,76 m³ · Asphalt"},
+   {k:"mess",tm:"10:15",d:"Zwischenmessung in Grube 1: Fehler liegt weiter Richtung KVz"},
+   {k:"grube",tm:"11:40",d:"Grube 2 bei Talstr. 10: 1,5 × 1,0 × 1,0 m = 1,50 m³ · Asphalt"},
+   {k:"kabel",tm:"13:20",d:"38 m A-2Y(L)2Y 100x2x0,6 eingezogen"},
+   {k:"muffe",tm:"15:05",d:"2 Verbindungsmuffen Schrumpf, je 100 DA"},
+   {k:"mat",tm:"15:30",d:"Trassenwarnband 40 m · Eigenmaterial"}]},
+ {nr:"S-88455",t:"Kabel durch Fremdbagger beschädigt",o:"Kölner Straße 210, Derschlag",info:"Fremdschaden · Verursacher: Tiefbau Fa. Beispiel · Fotos für Schadensmeldung",steps:[]},
+];
+let stSel=0, stepForm=null;
+const we0=()=>({ls:false,items:[],pick:false,cat:0,ocr:null,h:{lf:"",ls:"",dat:"01.12.2026"},f:null,done:null});
+function weItem(d){const drum=isDrumGrp(d.grp);return {kind:drum?"tr":"km",name:d.mat,sub:drum?`${fmt(+d.len||0)} m · Hersteller-Nr. ${d.hnr||"–"} · ${d.art}${d.art==="Mehrweg"?" ("+(d.own||"?")+")":""} · ${d.platz}`:`${d.qty||1} Stück · ${d.platz}`,photo:false,d};}
+function readWF(){const f=app.we.f;if(!f)return;["grp","mat","len","met","hnr","ch","own","qty","platz","bem"].forEach(k=>{const el=S.querySelector("#wf-"+k);if(el)f[k]=el.value;});["lf","ls","dat"].forEach(k=>{const el=S.querySelector("#wh-"+k);if(el)app.we.h[k]=el.value;});}
+function lsSvg(){return `<svg viewBox="0 0 160 80" preserveAspectRatio="xMidYMid slice"><rect width="160" height="80" fill="#d9d6cf"/><rect x="30" y="6" width="100" height="70" fill="#fbfaf6" transform="rotate(-3 80 40)"/><g transform="rotate(-3 80 40)" fill="#9a968c"><rect x="38" y="14" width="40" height="5"/><rect x="38" y="26" width="84" height="2"/><rect x="38" y="32" width="84" height="2"/><rect x="38" y="38" width="70" height="2"/><rect x="38" y="44" width="84" height="2"/><rect x="38" y="50" width="60" height="2"/><rect x="96" y="60" width="26" height="8" fill="#5b6fa8"/></g></svg>`;}
+const gf0=()=>({drum:null,mat:"",manual:false,manualForm:false,a:3326,e:"",photo:false,sp:"",we:6,otdr:false});
+const addr0=()=>({txt:"Vollmerhauser Str. 46",st:"pending",edit:false});
+const UNT=[
+ {id:"vs",t:"Baustellensicherung & Verkehr",f:["tb","gf","cu"],iv:"jährlich",v:"2026-1",pers:false,txt:["Absperrung nach Verkehrszeichenplan aufbauen, bevor gearbeitet wird.","Warnkleidung Klasse 3 ist Pflicht, auch bei kurzen Arbeiten.","Gruben ab 1,25 m Tiefe verbauen oder abböschen.","Bei Änderungen der Verkehrsführung sofort das Büro informieren."]},
+ {id:"bag",t:"Bagger & Erdbaumaschinen",f:["tb"],iv:"jährlich",v:"2025-2",pers:true,txt:["Nur mit Befähigung und Fahrauftrag bedienen.","Vor Arbeitsbeginn Sichtprüfung, Mängel melden.","Niemand im Schwenkbereich."]},
+ {id:"la",t:"Leitungsauskunft & Kabelschutz",f:["tb","cu"],iv:"jährlich",v:"2026-1",pers:false,txt:["Ohne gültige Leitungsauskunft wird nicht gegraben.","Im Bereich von Leitungen nur von Hand schachten.","Beschädigungen sofort melden und sichern."]},
+ {id:"las",t:"Laserschutz & Spleißgerät",f:["gf"],iv:"jährlich",v:"2026-1",pers:false,txt:["Nie in Faserenden oder Stecker schauen.","Faserreste in den Abfallbehälter, nicht auf den Boden."]},
+ {id:"eh",t:"Erste Hilfe & Notfall",f:["tb","gf","cu","lager"],iv:"jährlich",v:"2026-1",pers:false,txt:["Verbandkasten im Fahrzeug prüfen.","Notruf 112, dann Büro informieren.","Ersthelfer der Kolonne kennen."]},
+ {id:"bs",t:"Brandschutz & Feuerlöscher",f:["tb","gf","cu","lager"],iv:"jährlich",v:"2025-1",pers:false,txt:["Feuerlöscher im Fahrzeug, Prüfdatum beachten.","Bei Heißarbeiten (Schrumpfmuffen) Löscher bereithalten."]},
+];
+let myUnt={vs:{st:"neu",d:"neue Version 2026-1"},bag:{st:"bald",d:"fällig am 13.12."},la:{st:"ok",d:"bestätigt 14.03.2026"},eh:{st:"ok",d:"bestätigt 02.02.2026"},bs:{st:"over",d:"überfällig seit 20.11."}};
+let rqSel=null, rqPhoto=false;
+let untSel=null, untRead=false, untSig=false, untCrew={}, untPdf=false;
+let clk={st:"out",start:null,pauseMin:0,auf:"24-1203",lv:"02.03.110 Grube in Asphalt",crew:false,mem:{},sw:false};
+function roleSw(r){const open=UNT.filter(u=>myUnt[u.id]&&myUnt[u.id].st!=="ok").length;return `<div class="rolesw">${[["mont","Monteur"],["lager","Lager"],["zeit","Zeit"+(clk.st==="in"?" ●":"")],["unt","Unterweisungen"+(open?` (${open})`:"")]].map(x=>`<button data-role="${x[0]}" aria-pressed="${x[0]===r}">${x[1]}</button>`).join("")}</div>`;}
+function clockCard(){
+  const lbl={out:"Nicht eingestempelt",in:"Eingestempelt seit 06:58",pause:"In Pause"}[clk.st];
+  return `<div class="clock"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span style="font-size:.8rem;opacity:.8">${lbl} · <span style="color:#9fe0b2">offline gespeichert, Sync bei Netz</span></span></div>
+    <div class="tm">${clk.st==="out"?"0:00":clk.st==="pause"?"4:41":"4:44"} <span style="font-size:.9rem;opacity:.7">Std. heute</span></div>
+    ${DISPO["24-1203"].lead==="Emre Y."?`<label style="display:flex;gap:8px;align-items:center;font-size:.82rem" for="clk-crew"><input type="checkbox" id="clk-crew" data-clk="crew" ${clk.crew?"checked":""} style="width:18px;height:18px;accent-color:var(--accent)"> Für meinen Trupp stempeln (du bist heute Truppführer)</label>`:'<span style="font-size:.78rem;opacity:.75">Truppführer heute: '+DISPO["24-1203"].lead+'</span>'}
+    ${clk.crew&&DISPO["24-1203"].lead==="Emre Y."?`<span style="font-size:.75rem;opacity:.75">Heute laut Disposition auf 24-1203:</span><div style="display:flex;flex-wrap:wrap;gap:6px">${DISPO["24-1203"].m.map(n=>{const on=clk.mem[n]!==false;return `<button data-mem="${n}" style="border:1px solid #ffffff40;border-radius:999px;padding:4px 10px;font-size:.78rem;background:${on?"#ffffff":"transparent"};color:${on?"#1d2321":"#fff"}">${n}</button>`;}).join("")}</div>`:""}
+    ${clk.st!=="out"?`<div style="font-size:.8rem;opacity:.85">Zeit läuft auf: <b>${clk.auf}</b> · ${clk.lv} <button data-clk="auf" style="background:transparent;color:#ffb38a;padding:0 0 0 6px;font-weight:600">wechseln</button></div>`:""}
+    ${clk.sw?`<div style="font-size:.8rem;background:#ffffff1a;border-radius:8px;padding:6px 8px">Schlechtwetter gemeldet ab 11:20 · Büro wird informiert</div>`:""}
+    <div class="acts">${clk.st==="out"?`<button data-clk="in" style="background:var(--ok);color:#fff;grid-column:1/-1">Kommen</button>`:clk.st==="in"?`<button data-clk="pause" style="background:#ffffff22;color:#fff">Pause</button><button data-clk="out" style="background:var(--bad);color:#fff">Gehen</button><button data-clk="sw" style="background:#ffffff22;color:#fff;grid-column:1/-1;font-weight:600">${clk.sw?"Schlechtwetter beenden":"Schlechtwetter melden"}</button>`:`<button data-clk="in" style="background:var(--ok);color:#fff">Pause beenden</button><button data-clk="out" style="background:var(--bad);color:#fff">Gehen</button>`}</div></div>`;
+}
+const en0=()=>({nr:null,good:null,mode:"ganz",m:"",auf:null,kol:null,cat:"Alle",q:"",corr:false,cm:"",cg:""});
+let lagerUser="mont";
+let app={en:en0(),scr:"list",role:"mont",gpsModal:false,gal:null,acc:"",addr:addr0(),photo:false,ruler:false,l:"",b:"",t:"",sent:false,gf:gf0(),we:we0()};
+const sbar=`<div class="sbar"><span>07:42</span><span class="offline">offline bereit</span></div>`;
+function head(t,back){return `<div class="ahead">${back?`<button class="back" data-go="${back}" aria-label="Zurück">‹</button>`:""}<h2>${t}</h2></div>`;}
+let _appKey="";
+function renderApp(){
+  const key=app.role+"|"+app.scr+"|"+(typeof untSel!=="undefined"?untSel:""), ab=S.querySelector(".abody"), top=ab&&key===_appKey?ab.scrollTop:0;
+  _renderApp(); _appKey=key;
+  const nb=S.querySelector(".abody"); if(nb&&top) nb.scrollTop=top;
+}
+function _renderApp(){
+  if(app.scr==="list"){
+    if(app.role==="unt"&&app.scr==="list"){
+      const lab={neu:'<span class="amp warn">neue Version</span>',bald:'<span class="amp warn">bald fällig</span>',over:'<span class="amp bad">überfällig</span>',ok:'<span class="amp ok">erledigt</span>'};
+      const ord={over:0,neu:1,bald:2,ok:3};
+      S.innerHTML=sbar+head("Unterweisungen")+`<div class="abody">${roleSw("unt")}
+        <span class="label">Emre Y. · dir zugewiesen als Tiefbauer und Truppführer</span>
+        ${Object.keys(myUnt).sort((a,b)=>ord[myUnt[a].st]-ord[myUnt[b].st]).map(id=>{const u=UNT.find(x=>x.id===id),m=myUnt[id];return `<button class="card" data-unt="${id}"><span class="row"><b>${u.t}</b>${lab[m.st]}</span><span class="muted" style="font-size:.8rem">${m.d} · ${u.iv}${u.pers?" · persönlich durch Vorgesetzten":""}</span></button>`;}).join("")}
+      </div>`;
+      return;
+    }
+    if(app.role==="zeit"){
+      const me=PERS.find(m=>m.n==="Emre Y.");
+      S.innerHTML=sbar+head("Zeit")+`<div class="abody">
+        ${roleSw("zeit")}
+        <span class="label">Dienstag, 01.12. · Emre Y.</span>
+        ${clockCard()}
+        <button class="card" data-clk="me"><span class="row"><span><b>Meine Zeiten &amp; Urlaub</b><div class="muted" style="font-size:.8rem">Woche 33,5 / 40 Std. · Überstunden +${fmtd(me.ue,1)} · Resturlaub ${me.rest} Tage</div></span><span style="font-size:1.2rem">›</span></span></button>
+      </div>`;
+      return;
+    }
+    if(app.role==="lager"){
+      S.innerHTML=sbar+head("Lager")+`<div class="abody">
+        ${roleSw("lager")}
+        <div class="card" style="padding:8px 10px;gap:6px"><span class="muted" style="font-size:.74rem">Vorschau: angemeldet als</span><div class="rolesw"><button data-lu="mont" aria-pressed="${lagerUser==="mont"}">Emre Y. · Monteur</button><button data-lu="lager" aria-pressed="${lagerUser==="lager"}">Jens L. · Lager</button></div></div>
+        ${lagerUser==="lager"?`<div class="two"><button class="big" data-go="we" style="padding:20px 8px">+ Anlieferung</button><button class="big" data-go="entn" style="padding:20px 8px;background:var(--ink);color:#fff">− Entnahme</button></div>`:
+        `<button class="big" data-go="entn" style="padding:20px 8px;background:var(--ink);color:#fff">− Material entnehmen</button><span class="muted" style="font-size:.78rem">Wareneingänge bucht nur das Lager.</span>`}
+        <span class="label">Heute erfasst</span>
+        ${arrivals.slice(0,3).map(a=>`<div class="card"><span class="row"><b>${a.what}</b>${a.blocked?'<span class="amp bad">gesperrt</span>':'<span class="amp ok">eingelagert</span>'}</span><span class="muted">${a.lf} · ${a.t}</span></div>`).join("")}
+      </div>`;
+      return;
+    }
+    S.innerHTML=sbar+head("Meine Aufträge heute")+`<div class="abody">
+      ${roleSw("mont")}
+      <span class="label">Dienstag, 01.12. · Emre Y.</span>
+      ${queue.filter(q=>q.st==="rueck").map(q=>`<button class="card" data-rq2="${q.id}" style="border-color:var(--bad);background:var(--bad-bg)"><span class="row"><b>● Rückfrage vom Büro</b><span class="mono">${q.nr}</span></span><span style="font-size:.85rem">${q.msgs[q.msgs.length-1].txt}</span><span class="muted" style="font-size:.76rem">${q.what}${q.who!=="Emre Y."?" · in echt bei "+q.who:""}</span></button>`).join("")}
+      <button class="card" data-go="job"><span class="row"><span class="mono">24-1203</span>${spTag("tb")}</span><span class="t">Westnetz · Dieringhausen</span><span class="muted">Vollmerhauser Str. 30 bis 58 · 7 Gruben, 140 m Trasse</span><span class="row"><span class="amp ok">Bauakte geladen</span><span class="muted">Start 07:00</span></span></button>
+      <button class="card" data-go="job"><span class="row"><span class="mono">24-1224</span>${spTag("tb")}</span><span class="t">Telekom · Bernberg</span><span class="muted">Am Wäldchen 1 bis 15 · 4 Gruben</span><span class="row"><span class="amp ok">Bauakte geladen</span><span class="muted">ab 13:00</span></span></button>
+      <span class="label" style="margin-top:6px">Zum Vergleich: Störungsdienst Kupfer</span>
+      ${stoer.map((x,i)=>`<button class="card" data-st="${i}"><span class="row"><span class="mono">${x.nr}</span>${spTag("cu")}</span><span class="t">${x.t}</span><span class="muted">${x.o}</span><span class="row"><span class="muted" style="font-size:.78rem">${x.info.split(" · ")[1]||x.info}</span><span class="pill">${x.steps.length} Schritte</span></span></button>`).join("")}
+      <span class="label" style="margin-top:6px">Zum Vergleich: so sieht es bei GF-Montage aus</span>
+      <button class="card" data-go="gfjob"><span class="row"><span class="mono">24-1187</span>${spTag("gf")}</span><span class="t">Telekom · Gummersbach</span><span class="muted">Kaiserstraße 100 bis 124 · 5 Gebäude · 31 WE (aus GBGS-Import)</span><span class="row"><span class="amp ok">Bauakte geladen</span><span class="muted">GF-Team Nord</span></span></button>
+      <div class="card"><span class="label">Heute erfasst</span><span class="row"><span>3 Gruben · 4,9 m³</span><span class="amp warn">1 Rückfrage</span></span></div>
+    </div>`;
+  } else if(app.scr==="job"){
+    S.innerHTML=sbar+head("24-1203 Dieringhausen","list")+`<div class="abody">
+      <button class="big" data-go="cap">+ Leistung erfassen</button>
+      <button class="big sec" data-tbab="1">+ Schüttgut holen / Entsorgung</button>
+      <span class="label">Bauakte</span>
+      ${[["PDF","Trassenplan Abschnitt 3"],["PDF","Leitungsauskunft Westnetz / Gas / Wasser"],["PDF","Verkehrsrechtliche Anordnung + VZ-Plan"],["PDF","Aufgrabegenehmigung Stadt"],["JPG","Vorher-Fotos (12)"],["TXT","Hinweis: Einfahrt Nr. 44 freihalten"]].map(d=>`<div class="doc"><span class="ic">${d[0]}</span><span>${d[1]}</span><span class="ok-off">offline</span></div>`).join("")}
+      <span class="label">Erfasst an diesem Auftrag</span>
+      <div class="card"><span class="row"><b>Grube Asphalt · Nr. 44</b><span class="amp ok">freigegeben</span></span><span class="muted">1,80 × 1,20 × 1,10 m = 2,38 m³</span></div>
+      <div class="card"><span class="row"><b>Grube Asphalt · Nr. 41</b><span class="amp warn">im Büro</span></span><span class="muted">1,80 × 1,20 × 1,10 m = 2,38 m³</span></div>
+    </div>`;
+  } else if(app.scr==="stoer"){
+    const x=stoer[stSel];
+    S.innerHTML=sbar+head(x.nr,"list")+`<div class="abody">
+      <div class="card"><span class="t">${x.t}</span><span class="muted">${x.o}</span><span style="font-size:.8rem">${x.info}</span></div>
+      <span class="label">Verlauf</span>
+      ${x.steps.length?`<ul class="tl">${x.steps.map((st,i)=>`<li><span class="n ${st.k}">${SHORT[st.k]}</span><div><b>${i+1}. ${STEP[st.k]} <span class="muted" style="font-weight:400;font-size:.8rem">· ${st.tm}</span></b><div class="sub">${st.d}</div></div></li>`).join("")}</ul>`:'<div class="hint">Noch keine Schritte. Fang z. B. mit einer Messung oder Fotos vom Schaden an.</div>'}
+      <span class="label">Nächster Schritt</span>
+      <div class="addgrid">${["mess","grube","kabel","muffe","mat","abfuhr"].map(k=>`<button data-add="${k}">+ ${STEP[k]}</button>`).join("")}</div>
+      <button class="big" data-add="ende" ${x.steps.length?"":"disabled"}>Abschließen und rückmelden</button>
+    </div>`;
+  } else if(app.scr==="step"){
+    const f=stepForm, lv=LV[f.k], pos=lv[f.pi], back=f.from;
+    const inp=(id,lab,ph)=>`<div class="field"><label for="${id}">${lab}</label><input id="${id}" inputmode="decimal" placeholder="${ph||""}" value="${f.v[id]||""}"></div>`;
+    const sel=(id,lab,o)=>`<div class="field"><label for="${id}">${lab}</label><select id="${id}">${o.map(x=>`<option ${f.v[id]===x?"selected":""}>${x}</option>`).join("")}</select></div>`;
+    const ph=(id,lab)=>`<button class="shot ${f.v[id]?"has":""}" data-ph="${id}" style="aspect-ratio:16/6">${f.v[id]?photoSvg(f.k==="mess"?"gf":"cu",id==="zs")+`<div class="stamp">${lab} · ${new Date().toLocaleDateString("de-DE")} · GPS ±4 m</div>`:lab}</button>`;
+    let body="";
+    if(f.k==="mess") body=sel("ma","Messart",["Isolationsmessung","Schleifenwiderstand","Impulsreflexion (TDR)","Brückenmessung","Kapazitätsmessung"])+inp("er","Ergebnis / Fehlerentfernung","z. B. Fehler ca. 310 m")+ph("p1","Foto Messgerät");
+    if(f.k==="grube") body=`<div class="dims">${inp("l","Länge m","1,50")}${inp("b","Breite m","1,00")}${inp("t","Tiefe m","1,00")}</div>`+sel("of","Oberfläche",["Asphalt","Pflaster","unbefestigt","Gehweg Platten"])+ph("p1","Foto Grube")+ph("zs","Zollstock-Foto");
+    if(f.k==="kabel") body=inp("len","Länge m","38")+sel("kt","Kabeltyp (Katalog)",katalog.filter(k=>k.art==="Kupferkabel").map(k=>k.bez))+ph("p1","Foto eingezogenes Kabel");
+    if(f.k==="muffe") body=(f.pi===0?sel("mt","Muffentyp (Katalog)",["Verbindungsmuffe Schrumpf, bis 100 DA","Kleine Verbindungsmuffe, bis 10 DA"])+inp("da","Adern verbunden (DA)","100"):"")+ph("p1","Foto vorher")+ph("p2","Foto nachher");
+    if(f.k==="mat") body=katalog.filter(k=>k.ag==="Telekom Störung"&&k.art!=="Kupferkabel"||k.bez.startsWith("Trassen")).map(k=>`<div class="matrow"><div><b>${k.bez}</b><div>${herk(k)}</div></div><input id="m-${k.nr.replace(/\W/g,"")}" inputmode="numeric" placeholder="0" aria-label="Menge ${k.bez}"></div>`).join("");
+    if(f.k==="abfuhr") body=sel("aa","Art",["Schotter 0/32 holen","Füllsand 0/2 holen","Asphaltaufbruch entsorgen","Boden / Aushub entsorgen","Pflastersteine zurück ins Lager"])+inp("tt","Menge t","3,4")+sel("ls","Lieferant / Entsorger",["Kieswerk (Beispiel)","Recyclinghof Gummersbach (Beispiel)","Deponie (Beispiel)"])+ph("p1","Foto Liefer- oder Wiegeschein")+`<div class="hint">Geht direkt in die Nachkalkulation des Auftrags. Liefer- bzw. Entsorgungsnachweis hängt am Auftrag.</div>`;
+    if(f.k==="ende") body=`<label class="chk"><input type="checkbox" id="ok1" ${f.v.ok1?"checked":""}> Abschlussmessung in Ordnung</label>`+sel("fu","Fehlerursache",["Feuchtigkeit in Muffe","Fremdbeschädigung (Bagger)","Alterung / Korrosion","Nagetierschaden","Sonstiges"])+`<label class="chk"><input type="checkbox" id="ok2" ${f.v.ok2?"checked":""}> Grube verfüllt und gesichert</label><div class="hint">Die Rückmeldung an den Auftraggeber erstellt das Büro aus diesem Verlauf.</div>`;
+    S.innerHTML=sbar+head(STEP[f.k],back)+`<div class="abody">
+      <div class="req-tags">${pos.req.map(r=>`<span class="pill">Pflicht: ${r}</span>`).join("")}</div>
+      ${pos.p?'<div class="hint">Kleinmaterial musst du hier nicht erfassen.</div>':""}
+      ${body}
+      <button class="big" data-save="1">Schritt speichern</button>
+    </div>`;
+  } else if(app.scr==="rueck"){
+    const q=queue.find(x=>x.id===rqSel);
+    S.innerHTML=sbar+head("Rückfrage","list")+`<div class="abody">
+      <div class="card"><span class="mono">${q.nr}</span><span class="t">${q.what}</span><span class="muted" style="font-size:.8rem">${q.addr}</span></div>
+      ${q.msgs.map(m=>`<div class="hint" style="${m.from==="Büro"?"background:var(--bad-bg)":"background:var(--ok-bg)"}"><b>${m.from}</b> <span class="muted">· ${m.t}</span><div>${m.txt}</div></div>`).join("")}
+      <span class="label">Korrigieren</span>
+      <button class="shot ${rqPhoto?"has":""}" data-rqph="1" style="aspect-ratio:16/7">${rqPhoto?photoSvg(q.s,true)+'<div class="stamp">Neues Foto · '+new Date().toLocaleDateString("de-DE")+' · ±4 m</div>':"Neues Foto aufnehmen"}</button>
+      ${q.l?`<div class="dims"><div class="field"><label for="rq-l">Länge m</label><input id="rq-l" value="${fmtd(q.l)}"></div><div class="field"><label for="rq-b">Breite m</label><input id="rq-b" value="${fmtd(q.b)}"></div><div class="field"><label for="rq-t">Tiefe m</label><input id="rq-t" value="${fmtd(q.t)}"></div></div>`:""}
+      <div class="field"><label for="rq-txt">Antwort ans Büro</label><textarea id="rq-txt" rows="3" style="font:inherit;font-size:1rem;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--fg)" placeholder="z. B. Neues Foto mit Zollstock gemacht"></textarea></div>
+      <button class="big" data-rqsend="1">Antwort senden</button>
+    </div>${app.sent?'<div class="toast">Gesendet. Die Leistung liegt wieder im Büro zur Prüfung.</div>':""}`;
+  } else if(app.scr==="untdoc"){
+    const u=UNT.find(x=>x.id===untSel), m=myUnt[untSel];
+    const crewN=DISPO["24-1203"].m;
+    S.innerHTML=sbar+head("Unterweisung","list")+`<div class="abody">
+      <div class="card"><span class="t">${u.t}</span><span class="muted" style="font-size:.8rem">Version ${u.v} · gültig ab 01.01.2026 · ${u.iv}</span></div>
+      ${u.pers?'<div class="hint"><b>Persönliche Unterweisung:</b> Der Vorgesetzte bzw. Kolonnenführer führt sie vor Ort durch. Alle bestätigen hier auf seinem Handy.</div>':""}
+      <div class="card" style="gap:8px">${u.txt.map((t,i)=>`<div style="display:flex;gap:8px"><b style="color:var(--accent)">${i+1}.</b><span>${t}</span></div>`).join("")}</div>
+      <button class="big sec" data-untpdf="1">${untPdf?"✓ PDF geöffnet · 4 Seiten":"PDF öffnen (vom K&amp;K-Server)"}</button>
+      ${untPdf?`<div class="card" style="gap:6px;background:var(--surface-2)">${[1,2].map(n=>`<div style="background:var(--surface);border-radius:6px;padding:10px;display:grid;gap:5px"><b style="font-size:.8rem">${u.t} · Seite ${n} von 4</b>${[90,100,70,95,60].map(w=>`<i style="display:block;height:5px;width:${w}%;background:var(--line);border-radius:3px"></i>`).join("")}</div>`).join("")}<span class="muted" style="font-size:.75rem">Wird nur online geladen und nicht dauerhaft auf dem Handy gespeichert.</span></div>`:""}
+      ${m.st==="ok"?`<div class="drum"><b>✓ ${m.d}</b></div>`:`
+      <label class="chk ${untPdf?"":"lock"}" for="unt-r"><input type="checkbox" id="unt-r" data-untread="1" ${untRead?"checked":""} ${untPdf?"":"disabled"}> Gelesen und verstanden</label>
+      ${untPdf?"":'<span class="muted" style="font-size:.78rem">Erst das PDF öffnen, dann bestätigen.</span>'}
+      <span class="label">Unterschrift</span>
+      <button class="shot ${untSig?"has":""}" data-untsig="1" style="aspect-ratio:16/5;background:var(--surface)">${untSig?'<svg viewBox="0 0 200 60" style="position:absolute;inset:0;width:100%;height:100%"><path d="M15 40 C 30 10, 40 55, 55 30 S 80 15, 90 38 S 120 50, 130 25 S 160 20, 185 35" fill="none" stroke="var(--fg)" stroke-width="2.5" stroke-linecap="round"/></svg>':"Hier mit dem Finger unterschreiben"}</button>
+      <button class="big" data-untok="1" ${untRead&&untSig?"":"disabled"}>Bestätigen</button>
+      <span class="label">Oder vor Ort mit dem heutigen Trupp</span>
+      ${crewN.map(n=>`<div class="matrow"><span>${n}</span>${untCrew[n]?'<span class="amp ok">unterschrieben</span>':`<button class="sbtn" data-uncrew="${n}">Unterschreiben</button>`}</div>`).join("")}`}
+    </div>${app.sent?'<div class="toast">Bestätigt und archiviert.</div>':""}`;
+  } else if(app.scr==="zeit"){
+    const me=PERS.find(m=>m.n==="Emre Y."), myReq=REQS.filter(r=>r.n==="Emre Y.");
+    S.innerHTML=sbar+head("Meine Zeiten","list")+`<div class="abody">
+      <div class="two"><div class="card"><span class="label">Diese Woche</span><span class="t num">33,5 / 40 Std.</span></div><div class="card"><span class="label">Überstunden</span><span class="t num">+${fmtd(me.ue,1)} Std.</span></div>
+      <div class="card"><span class="label">Resturlaub 2026</span><span class="t num">${me.rest} Tage</span></div><div class="card"><span class="label">Kranktage</span><span class="t num">${me.kr}</span></div></div>
+      <span class="label">Letzte Tage</span>
+      ${[["Mo 30.11.","06:55 – 16:10","8:45","24-1203"],["Fr 27.11.","07:02 – 15:30","8:00","24-1224"],["Do 26.11.","06:58 – 17:05","9:37","24-1224 / 24-1203"]].map(r=>`<div class="matrow"><div><b>${r[0]}</b><div class="muted" style="font-size:.78rem">${r[1]} · ${r[3]}</div></div><b class="num">${r[2]}</b></div>`).join("")}
+      <div class="matrow"><span>Auslöse / Verpflegung Dezember</span><b>3 Tage</b></div>
+      <span class="label">Urlaub beantragen</span>
+      <div class="rolesw"><button aria-pressed="true">Ganze Tage</button><button aria-pressed="false">Halber Tag</button></div>
+      <div class="two"><div class="field"><label for="ur-v">Von</label><input id="ur-v" type="date" value="2027-01-04"></div><div class="field"><label for="ur-b">Bis</label><input id="ur-b" type="date" value="2027-01-08"></div></div>
+      <button class="big" data-clk="req">Antrag senden</button>
+      ${myReq.map(r=>`<div class="matrow"><span>${r.v} bis ${r.b}</span><span class="amp ${r.st==="genehmigt"?"ok":r.st==="abgelehnt"?"bad":"warn"}">${r.st}</span></div>`).join("")}
+    </div>${app.sent?'<div class="toast">Antrag gesendet. Das Büro sieht ihn unter Personal.</div>':""}`;
+  } else if(app.scr==="entn"){
+    const en=app.en, inLager=drums.filter(d=>d.ort.startsWith("Lager")&&!d.blocked&&d.rest>0), d=en.nr?drums.find(x=>x.nr===en.nr):null;
+    const goods=katalog.filter(k=>["Muffe","HÜP","Kleinmaterial"].includes(k.art)).map(k=>({bez:k.bez,art:k.art,ag:k.ag}));
+    const pool=inLager.map(x=>({...x,dr:true})).concat(goods), ql=(en.q||"").toLowerCase();
+    const shown=pool.filter(x=>(en.cat==="Alle"||matCat(x)===en.cat)&&(!ql||(x.bez+" "+(x.nr||"")).toLowerCase().includes(ql)));
+    S.innerHTML=sbar+head("Material entnehmen","list")+`<div class="abody">
+      <span class="label">1 · Was wird entnommen?</span>
+      ${d?`<div class="drum"><div class="qr" style="width:44px;height:44px">${qrSvg(d.nr)}</div><div style="min-width:0"><b class="mono">${d.nr}</b><div style="font-size:.85rem">${d.bez} · ${d.ag}</div><div class="muted" style="font-size:.78rem">${d.ort}</div></div></div>
+       <div class="card" style="padding:10px;gap:8px"><span class="row"><span>Rest laut System <b>${fmt(d.rest)} m</b></span>${en.corr?"":`<button class="sbtn" data-en="corr" style="flex:none;padding:6px 12px">Korrigieren</button>`}</span>
+        ${en.corr?`<div class="field"><label for="en-cm">Tatsächliche Restlänge m</label><input id="en-cm" inputmode="numeric" placeholder="z. B. ${fmt(d.rest-60)}" value="${en.cm}"></div>
+        <span class="muted" style="font-size:.78rem">Grund (Pflicht)</span>
+        <div class="pchips">${["Metrierung abgelesen","Kabel beschädigt, abgeschnitten","Falsch gebucht"].map(t=>`<button class="pchip" style="padding-right:10px;${en.cg===t?"background:var(--ink);color:#fff":""}" data-cg="${t}">${t}</button>`).join("")}</div>
+        <div class="field"><label for="en-cg">oder eigener Grund</label><input id="en-cg" value="${en.cg}" placeholder="Grund eingeben"></div>
+        <div class="two"><button class="sbtn" data-en="corrsave" ${en.cm&&en.cg.trim()?"":"disabled"}>Korrektur speichern</button><button class="sbtn" data-en="corrx" style="background:var(--surface-2);color:var(--fg)">Abbrechen</button></div>
+        <span class="muted" style="font-size:.74rem">Das Büro sieht die Änderung an der Trommel mit Name, Zeit und Grund.</span>`:""}</div>`:
+       en.good?`<div class="drum"><div><b>${en.good}</b><div class="muted" style="font-size:.78rem">Bestand 40 Stück</div></div></div>`:
+       `<div class="scanbox"><b>QR-Code scannen</b><button class="big" data-en="scan">Trommel oder Gut scannen</button></div>
+        <span class="label">oder aus dem Lager wählen</span>
+        ${catChips(en.cat,"data-encat",pool)}
+        <input id="en-q" value="${en.q||""}" placeholder="Suchen, z. B. 22x7 oder T-0424" style="font:inherit;padding:9px 10px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--fg)">
+        ${shown.map(x=>x.dr?`<button class="card" data-enpick="${x.nr}" style="padding:10px"><span class="row"><span><b class="mono">${x.nr}</b> · ${x.bez}</span><span class="muted" style="font-size:.78rem">${fmt(x.rest)} m</span></span></button>`:`<button class="card" data-engood="${x.bez}" style="padding:10px"><span class="row"><b>${x.bez}</b><span class="muted" style="font-size:.78rem">Stück</span></span></button>`).join("")||'<p class="muted">Nichts gefunden.</p>'}`}
+      ${d||en.good?`<span class="label">2 · Menge</span>
+        ${d?`<div class="rolesw"><button data-enmode="ganz" aria-pressed="${en.mode==="ganz"}">Ganze Trommel</button><button data-enmode="teil" aria-pressed="${en.mode==="teil"}">Teilmenge</button></div>
+        ${en.mode==="teil"?`<div class="field"><label for="en-m">Meter abschneiden</label><input id="en-m" inputmode="numeric" placeholder="z. B. 120" value="${en.m||""}"></div>`:""}`:
+        `<div class="field"><label for="en-m">Stück</label><input id="en-m" inputmode="numeric" placeholder="z. B. 6" value="${en.m||""}"></div>`}
+        <span class="label">3 · Für wen?</span>
+        <div class="field"><label for="en-auf">Auftrag</label><select id="en-auf">${jobs.map(j=>`<option ${en.auf===j.nr?"selected":""}>${j.nr} · ${j.o.split(",")[0]}</option>`).join("")}</select></div>
+        <div class="field"><label for="en-kol">Kolonne / Monteur</label><select id="en-kol">${crews.map(c=>`<option ${en.kol===c.n?"selected":""}>${c.n}</option>`).join("")}</select></div>
+        <button class="big" data-en="book">Entnahme buchen</button>
+        <button class="linkbtn" data-en="reset">Andere Ware wählen</button>`:""}
+    </div>${app.sent?`<div class="toast">${app.sent==="corr"?"Restlänge korrigiert. Das Büro sieht den Hinweis an der Trommel.":"Gebucht. Das Büro sieht den neuen Standort sofort."}</div>`:""}`;
+  } else if(app.scr==="we"){
+    const w=app.we, from=w.from||"Telekom", inp=(id,lab,v,ph,u)=>`<div class="field ${u?"f-unsure":""}"><label for="${id}">${lab}</label><input id="${id}" value="${v==null?"":v}" placeholder="${ph||""}"></div>`;
+    if(w.done){
+      S.innerHTML=sbar+head("Etiketten","list")+`<div class="abody">
+        <div class="hint" style="background:var(--ok-bg)">✓ ${w.done.length} Trommel${w.done.length===1?"":"n"} eingebucht. Etiketten an <b>${PRINTER}</b> gesendet.</div>
+        ${w.done.map(d=>labelHtml(d.nr,d.typ)).join("")}
+        <span class="muted" style="font-size:.76rem">Im QR-Code steht nur ein zufälliger Code. Fremde Handys sehen damit nichts. Material, Kunde, Datum und Name gibt es nur in der K&amp;K-App.</span>
+        <button class="big sec" data-we="reprint">Nochmal drucken</button>
+        <button class="big" data-we="fertig">Fertig</button></div>`;
+      return;
+    }
+    const f=w.f, grpMat=f?katalog.filter(k=>matCat(k)===f.grp&&(from==="Eigenmaterial"?k.eig:(k.ag===from||k.ag==="alle"||(from==="Telekom"&&k.ag==="Telekom Störung")))):[];
+    S.innerHTML=sbar+head("Anlieferung erfassen","list")+`<div class="abody">
+      <span class="label">1 · Von wem?</span>
+      <div class="rolesw" style="flex-wrap:wrap">${["Telekom","Westnetz","Greenfiber","Eigenmaterial"].map(x=>`<button data-wefrom="${x}" aria-pressed="${from===x}">${x}</button>`).join("")}</div>
+      <span class="label">2 · Lieferschein</span>
+      <button class="shot ${w.ls?"has":""}" data-we="ls" style="aspect-ratio:16/7">${w.ls?lsSvg()+'<div class="stamp">Lieferschein fotografiert · 01.12.2026 10:02</div>':"Lieferschein fotografieren und auslesen"}</button>
+      ${w.ocr?`<div class="card" style="gap:6px;border-color:var(--gf)"><b>Aus dem Lieferschein gelesen</b><span class="muted" style="font-size:.76rem">auf dem eigenen Server, ohne Online-KI</span>
+        ${w.ocr.map(o=>`<div style="font-size:.85rem">• ${o.mat} · ${fmt(o.len)} m · Hersteller-Nr. ${o.hnr}${o.u?' <span class="amp warn">unsicher</span>':""}</div>`).join("")}
+        <button class="sbtn" data-we="ocrok">Alles übernehmen</button></div>`:""}
+      <div class="two">${inp("wh-lf","Lieferant",w.h.lf,"z. B. Kabelwerk Nord")}${inp("wh-ls","Lieferschein-Nr.",w.h.ls,"LS-…")}</div>
+      ${inp("wh-dat","Anlieferdatum",w.h.dat,"TT.MM.JJJJ")}
+      <span class="muted" style="font-size:.76rem">Angenommen von: <b>Jens L.</b> (automatisch)</span>
+      <span class="label">3 · Was ist gekommen?</span>
+      ${w.items.map((it,i)=>`<div class="item ${it.blocked?"blocked":""}">
+        <div class="row"><div style="display:flex;gap:10px;align-items:center;min-width:0">${it.photo?`<div class="thumb">${photoSvg(it.d&&isDrumGrp(it.d.grp)?"gf":"cu",false)}</div>`:""}<div style="min-width:0"><b>${it.name}</b><div class="muted" style="font-size:.78rem">${it.sub}</div>${it.d&&it.d.u?'<span class="amp warn" style="margin-top:4px">Hersteller-Nr. bitte prüfen</span>':""}</div></div>${it.blocked?'<span class="amp bad">gesperrt</span>':""}</div>
+        ${it.blocked?`<div style="font-size:.85rem"><b>Grund:</b> ${it.why}</div><button class="sbtn" data-unblock="${i}">Sperre aufheben</button>`:
+        it.ask?`<div class="field"><label for="why${i}">Warum sperren?</label><select id="why${i}"><option>Beschädigt (z. B. Flansch, Verpackung)</option><option>Falsche Ware geliefert</option><option>Menge stimmt nicht</option><option>Sonstiges</option></select></div><div class="acts"><button class="sbtn" data-cancel="${i}">Abbrechen</button><button class="sbtn red" data-confirm="${i}">Sperren</button></div>`:
+        `<div class="acts"><button class="sbtn" data-we="edit" data-i="${i}">Bearbeiten</button><button class="sbtn" data-iphoto="${i}">${it.photo?"Foto ✓":"Foto"}</button><button class="sbtn red" data-block="${i}">Sperren – defekt</button></div>`}
+      </div>`).join("")}
+      ${f?`<div class="card" style="gap:10px"><b>${f.i==null?"Von Hand hinzufügen":"Daten bearbeiten"}</b>
+        <div class="field"><label for="wf-grp">Hauptgruppe</label><select id="wf-grp">${MATCAT.filter(c=>c!=="Sonstiges").map(c=>`<option ${f.grp===c?"selected":""}>${c}</option>`).join("")}</select></div>
+        <div class="field"><label for="wf-mat">Material (aus Katalog)</label><select id="wf-mat">${grpMat.map(k=>`<option ${f.mat===k.bez?"selected":""}>${k.bez}</option>`).join("")||"<option>– nichts im Katalog –</option>"}</select></div>
+        ${isDrumGrp(f.grp)?`<div class="two">${inp("wf-len","Länge m",f.len,"6000")}${inp("wf-met","Anfangsmetrierung",f.met,"0")}</div>
+        <div class="two">${inp("wf-hnr","Hersteller-Trommelnr.",f.hnr,"88412",f.u)}${inp("wf-ch","Charge",f.ch,"optional")}</div>
+        <span class="muted" style="font-size:.78rem">Trommelart</span>
+        <div class="rolesw"><button data-we="art" data-v="Einweg" aria-pressed="${f.art==="Einweg"}">Einweg</button><button data-we="art" data-v="Mehrweg" aria-pressed="${f.art==="Mehrweg"}">Mehrweg</button></div>
+        ${f.art==="Mehrweg"?inp("wf-own","Eigentümer der Trommel",f.own,"z. B. Kabelwerk Nord")+'<span class="muted" style="font-size:.76rem">Wenn leer: Büro beauftragt die Abholung.</span>':'<span class="muted" style="font-size:.76rem">Wenn leer: kann verschrottet werden.</span>'}`:
+        inp("wf-qty","Menge (Stück)",f.qty,"1")}
+        <div class="field"><label for="wf-platz">Lagerplatz</label><select id="wf-platz">${["Halle A","Halle B","Hof"].map(x=>`<option ${f.platz===x?"selected":""}>${x}</option>`).join("")}</select></div>
+        ${inp("wf-bem","Bemerkung",f.bem,"optional")}
+        <div class="two"><button class="sbtn" data-we="fsave">Speichern</button><button class="sbtn" data-we="fx" style="background:var(--surface-2);color:var(--fg)">Abbrechen</button></div></div>`:
+      `<button class="big sec" data-we="new">+ Von Hand hinzufügen</button>`}
+      <button class="big" data-we="book" ${w.items.length&&!f?"":"disabled"}>Einbuchen und Etiketten drucken</button>
+    </div>`;
+  } else if(app.scr==="gfjob"){
+    const bld=[["Kaiserstraße 108",4,"fertig"],["Kaiserstraße 112",6,"offen"],["Kaiserstraße 116",8,"offen"],["Kaiserstraße 120",12,"offen"],["Kaiserstraße 124",1,"offen"]];
+    S.innerHTML=sbar+head("24-1187 Kaiserstraße","list")+`<div class="abody">
+      <span class="label">Gebäude (aus GBGS-Import)</span>
+      ${bld.map(b=>`<button class="card" data-go="blow" ${b[2]==="fertig"?"disabled":""}><span class="row"><b>${b[0]}</b>${b[2]==="fertig"?'<span class="amp ok">erledigt</span>':'<span class="amp warn">offen</span>'}</span><span class="muted">${b[1]} WE · Planlänge ${b[1]>6?96:84} m</span></button>`).join("")}
+      <span class="label">Bauakte</span>
+      ${[["PDF","Ausbauplan / Trassenplan"],["PDF","Spleißplan Gebäude"],["CSV","Gebäude- und WE-Liste (GBGS)"]].map(d=>`<div class="doc"><span class="ic">${d[0]}</span><span>${d[1]}</span><span class="ok-off">offline</span></div>`).join("")}
+    </div>`;
+  } else if(app.scr==="blow"){
+    const g=app.gf, scanned=!!g.drum, a=g.a, e=parseFloat(String(g.e).replace(",","."));
+    const len=scanned&&e>0?Math.abs(e-a):null, plan=84, dev=len!=null?(len-plan)/plan*100:null;
+    const sp=parseInt(g.sp), ready=scanned&&len&&g.photo&&sp>=0&&!isNaN(sp)&&g.otdr!==null;
+    S.innerHTML=sbar+head("Einblasen · Kaiserstr. 112","gfjob")+`<div class="abody">
+      ${scanned?`<div class="drum ${g.manual?"manual":""}"><div class="qr" style="width:44px;height:44px">${qrSvg(g.drum)}</div><div><b class="mono">${g.drum}</b><div style="font-size:.82rem">${g.mat}</div><div class="muted" style="font-size:.75rem">${g.manual?"Von Hand eingegeben · wird im Büro geprüft":"Gescannt · Rest vorher "+fmt(2674)+" m"}</div></div></div>`:
+      `<div class="scanbox"><b>Schritt 1: Trommel scannen</b><span style="font-size:.85rem;opacity:.85">Ohne Scan lassen sich die Felder unten nicht ausfüllen.</span><button class="big" data-act="scan-drum">QR-Code der Trommel scannen</button><button class="linkbtn" data-act="manual" style="color:#ffb38a">Etikett kaputt? Nummer von Hand eingeben</button></div>`}
+      ${g.manualForm&&!scanned?`<div class="card"><div class="field"><label for="m-nr">Trommelnummer</label><input id="m-nr" placeholder="T-0412" value=""></div><div class="field"><label for="m-mat">Kabel- / Rohrverband-Art (Telekom)</label><select id="m-mat">${katalog.filter(k=>k.ag==="Telekom").map(k=>`<option>${k.bez} · ${k.farbe}</option>`).join("")}</select></div><button class="big sec" data-act="manual-ok">Übernehmen (wird markiert)</button></div>`:""}
+      <div class="${scanned?"":"lock"}" style="display:flex;flex-direction:column;gap:10px">
+        <div class="two">
+          <div class="field"><label for="g-a">Metrierung Anfang</label><input id="g-a" value="${scanned?fmt(a):""}" disabled></div>
+          <div class="field"><label for="g-e">Metrierung Ende</label><input id="g-e" inputmode="numeric" placeholder="z. B. 3412" value="${g.e}"></div>
+        </div>
+        <div class="result"><span>Einblaslänge</span><span class="v" id="g-len">${len!=null?fmt(len)+" m":"– m"}</span></div>
+        <div id="g-dev" style="font-size:.82rem">${dev!=null?(Math.abs(dev)>10?`<span class="amp bad">${fmtd(dev,0)} % zur Planlänge ${plan} m</span>`:`<span class="amp ok">passt zur Planlänge ${plan} m</span>`):`<span class="muted">Planlänge ${plan} m</span>`}</div>
+        <button class="shot ${g.photo?"has":""}" data-act="g-photo" style="aspect-ratio:16/7">${g.photo?photoSvg("gf",false)+'<div class="stamp">Metrierung Ende · Kaiserstraße 112<br>01.12.2026 09:14 · ±3 m</div>':"Foto der End-Metrierung"}</button>
+        <div class="two">
+          <div class="field"><label for="g-sp">Anzahl Spleiße</label><input id="g-sp" inputmode="numeric" placeholder="12" value="${g.sp}"></div>
+          <div class="field"><label for="g-we">WE im Gebäude</label><input id="g-we" inputmode="numeric" value="${g.we}"></div>
+        </div>
+        <label class="chk"><input type="checkbox" id="g-otdr" ${g.otdr?"checked":""}> OTDR-Messung erfolgreich</label>
+      </div>
+      <ul class="req">
+        <li class="${scanned?"done":""}">Trommel gescannt</li>
+        <li class="${len?"done":""}">Metrierung Ende</li>
+        <li class="${g.photo?"done":""}">Foto der Metrierung</li>
+        <li class="${!isNaN(sp)&&g.sp!==""?"done":""}">Anzahl Spleiße</li>
+        <li class="${g.otdr?"done":""}">OTDR-Messung bestätigt</li>
+      </ul>
+      <button class="big" data-act="g-send" ${scanned&&len&&g.photo&&g.sp!==""&&g.otdr?"":"disabled"}>Abschließen und ans Büro senden</button>
+    </div>${app.sent?'<div class="toast">Gespeichert. '+(len?fmt(len)+" m auf "+g.drum+" gebucht.":"")+'</div>':""}`;
+  } else if(app.scr==="cap"){
+    const l=parseFloat(String(app.l).replace(",",".")),b=parseFloat(String(app.b).replace(",",".")),t=parseFloat(String(app.t).replace(",","."));
+    const ok3=l>0&&b>0&&t>0, vol=ok3?l*b*t:null;
+    const ready=app.photo&&app.ruler&&ok3&&app.addr.st!=="pending"&&(app.note||"").trim();
+    S.innerHTML=sbar+head("Leistung erfassen","job")+`<div class="abody">
+      <div class="field"><label for="note">Was hast du gemacht? (kurz, Stichpunkte)</label><textarea id="note" rows="3" style="font:inherit;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--fg);width:100%" placeholder="z. B. Kopfloch in Asphalt, HA freigelegt, Oberfläche wieder zu">${app.note||""}</textarea></div>
+      <div class="pchips">${["Kopfloch","Asphalt","Pflaster","unbefestigt","Oberfläche wieder zu","Rohr verlegt"].map(t=>`<button class="pchip" style="padding-right:10px" data-nt="${t}">+ ${t}</button>`).join("")}</div>
+      <span class="muted" style="font-size:.76rem;margin-top:-4px">Kein LV nötig. Die Positionen sucht das Büro raus.</span>
+      ${app.gal==="pending"?`<button class="shot" data-act="gal">Foto aus Galerie nachreichen</button>`:`<button class="shot ${app.photo?"has":""}" data-act="photo">${app.photo?photoSvg("tb",false)+`<div class="stamp">${app.addr.txt}, Gummersbach<br>01.12.2026 07:51 · ${app.gal==="done"?"aus Galerie · GPS + Zeit geprüft":app.acc}</div>`:"Foto aufnehmen"}</button>`}
+      ${app.photo?`<div class="card" style="gap:8px"><span class="row"><span class="label">Adresse aus Standort</span>${app.addr.st==="ok"?'<span class="amp ok">bestätigt</span>':app.addr.st==="fixed"?'<span class="amp warn">korrigiert</span>':""}</span><b>${app.addr.txt}, 51645 Gummersbach</b>
+        ${app.addr.st==="pending"&&!app.addr.edit?`<div class="two"><button class="sbtn" data-addr="ok">Bestätigen</button><button class="sbtn" data-addr="edit">Ändern</button></div>`:""}
+        ${app.addr.edit?`<span class="muted" style="font-size:.8rem">Auf das richtige Haus tippen:</span><svg viewBox="0 0 300 150" style="width:100%;border-radius:8px;background:var(--surface-2)" id="minimap"><rect x="0" y="62" width="300" height="26" fill="var(--line)"/>${[44,46,48,50].map((h,i)=>`<g data-house="${h}" style="cursor:pointer"><rect x="${20+i*70}" y="14" width="52" height="40" rx="3" fill="var(--surface)" stroke="var(--muted)"/><text x="${46+i*70}" y="39" text-anchor="middle" font-size="12" fill="var(--fg)">Nr. ${h}</text></g>`).join("")}<g transform="translate(${20+([44,46,48,50].indexOf(parseInt(app.addr.txt.split(" ").pop()))*70)+26},50)"><circle r="7" fill="var(--accent)"/><path d="M0 7 L0 18" stroke="var(--accent)" stroke-width="3"/></g><text x="10" y="110" font-size="11" fill="var(--muted)">Vollmerhauser Straße</text></svg>`:""}
+      </div>`:""}
+      ${app.gpsModal?`<div style="position:absolute;inset:0;background:#0008;display:grid;place-items:center;z-index:5;padding:20px"><div class="card" style="gap:10px"><span class="amp warn" style="justify-self:start">GPS ungenau · ±38 m</span><b>Der Standort ist gerade ungenau.</b><span class="muted" style="font-size:.85rem">Du kannst das Foto trotzdem verwenden und die Adresse prüfen, kurz warten oder es später aus der Galerie nachreichen.</span><button class="big" data-gps="use">Trotzdem verwenden</button><button class="big sec" data-gps="wait">Kurz warten (10 s)</button><button class="big sec" data-gps="later">Später aus Galerie</button></div></div>`:""}
+      <button class="shot ${app.ruler?"has":""}" data-act="ruler" style="aspect-ratio:16/7">${app.ruler?photoSvg("tb",true)+'<div class="stamp">Zollstock-Foto · 01.12.2026 07:52</div>':"Zollstock-Foto aufnehmen"}</button>
+      <button class="big sec" data-act="scan" type="button">Grube scannen (LiDAR, später)</button>
+      <div class="dims">
+        <div class="field"><label for="dl">Länge m</label><input id="dl" inputmode="decimal" placeholder="1,80" value="${app.l}"></div>
+        <div class="field"><label for="db">Breite m</label><input id="db" inputmode="decimal" placeholder="1,20" value="${app.b}"></div>
+        <div class="field"><label for="dt">Tiefe m</label><input id="dt" inputmode="decimal" placeholder="1,10" value="${app.t}"></div>
+      </div>
+      <div class="result"><span>Volumen</span><span class="v" id="vol">${vol?fmtd(vol,2)+" m³":"– m³"}</span></div>
+      <ul class="req">
+        <li class="${app.photo?"done":""}">Foto mit GPS und Zeit</li>
+        <li class="${app.addr.st!=="pending"?"done":""}">Adresse bestätigt</li>
+        <li class="${app.ruler?"done":""}">Zollstock-Foto</li>
+        <li class="${ok3?"done":""}">Länge, Breite und Tiefe</li>
+        <li class="${(app.note||"").trim()?"done":""}">Kurz beschreiben, was gemacht wurde</li>
+      </ul>
+      <button class="big" data-act="send" ${ready?"":"disabled"}>Abschließen und ans Büro senden</button>
+    </div>${app.sent?'<div class="toast">Gespeichert. Wird gesendet, sobald Netz da ist.</div>':""}`;
+  }
+}
+S.addEventListener("click",e=>{
+  const g=e.target.closest("[data-go]"); if(g){app.scr=g.dataset.go; if(g.dataset.go!=="cap"){app.sent=false;} renderApp(); S.querySelector(".abody")&&(S.querySelector(".abody").scrollTop=0); return;}
+  const a=e.target.closest("[data-act]"); if(!a) return;
+  if(a.dataset.act==="photo"){ if(!app.photo){app.gpsModal=true;renderApp();} }
+  if(a.dataset.act==="gal"){app.photo=true;app.gal="done";app.addr.st="pending";renderApp();}
+  if(a.dataset.act==="ruler"){app.ruler=true;renderApp();}
+  if(a.dataset.act==="scan"){a.textContent="Kommt in Stufe 2: misst automatisch";}
+  if(a.dataset.act==="scan-drum"){app.gf.drum="T-0412";app.gf.mat="Mikrokabel 24 Fasern (für 7 mm) · Telekom";renderApp();}
+  if(a.dataset.act==="manual"){app.gf.manualForm=true;renderApp();}
+  if(a.dataset.act==="manual-ok"){const nr=(S.querySelector("#m-nr").value||"T-0412").trim();app.gf.drum=nr;app.gf.mat=S.querySelector("#m-mat").value;app.gf.manual=true;renderApp();}
+  if(a.dataset.act==="g-photo"){app.gf.photo=true;renderApp();}
+  if(a.dataset.act==="g-send"){app.sent=true;renderApp();setTimeout(()=>{app.sent=false;app.gf=gf0();app.scr="gfjob";renderApp();},2000);}
+  if(a.dataset.act==="send"){const n=v=>parseFloat(String(v).replace(",","."));const nid=Math.max(...queue.map(q=>q.id))+1;queue.unshift({id:nid,nr:"24-1203",s:"tb",ag:"Westnetz",note:app.note.trim(),who:"Emre Y.",what:app.note.trim().split(/[,.]/)[0].slice(0,40),l:n(app.l),b:n(app.b),t:n(app.t),addr:app.addr.txt+", 51645 Gummersbach",gps:"51.0306, 7.5571 · ±4 m",time:"heute "+new Date().toTimeString().slice(0,5),flag:app.addr.st==="fixed"?"Adresse vom Monteur korrigiert.":null});qsel=nid;renderQueue();updCount();app.sent=true;renderApp();setTimeout(()=>{app={scr:"job",role:"mont",gpsModal:false,gal:null,acc:"",addr:addr0(),photo:false,ruler:false,l:"",b:"",t:"",sent:false,gf:gf0(),we:we0()};renderApp();},1800);}
+  if(a.dataset.act==="we-ls"){app.we.ls=true;renderApp();}
+  if(a.dataset.act==="we-scan"){const n=430+app.we.items.length;app.we.items.push({kind:"tr",name:"Trommel T-0"+n,sub:"Mikrokabel 24 Fasern · 6.000 m · Telekom (per QR)",photo:false});renderApp();}
+  if(a.dataset.act==="we-pick"){app.we.pick=!app.we.pick;renderApp();}
+  if(a.dataset.act==="we-add"){const c=+S.querySelector("#we-cat").value;app.we.items.push({kind:c===0?"tr":"km",name:S.querySelector("#we-item").value,sub:"Menge "+(S.querySelector("#we-qty").value||1)+" · aus Liste gewählt",photo:false});app.we.pick=false;renderApp();}
+  if(a.dataset.act==="we-book"){app.sent=true;const w=app.we;const bl=w.items.filter(i=>i.blocked);arrivals.unshift({t:"heute "+new Date().toTimeString().slice(0,5),lf:(w.from||"Telekom")+" · LS-778213",what:w.items.map(i=>i.name).join(", "),who:"Jens L. (Lager)",ph:1+w.items.filter(i=>i.photo).length,blocked:bl.length>0,why:bl.map(i=>i.name+": "+i.why).join("; ")});renderLager();renderApp();setTimeout(()=>{app.sent=false;app.we=we0();app.scr="list";renderApp();},2000);}
+});
+S.addEventListener("click",e=>{const b=e.target.closest("[data-we]");if(!b)return;const w=app.we,a=b.dataset.we;
+  ["lf","ls","dat"].forEach(k=>{const el=S.querySelector("#wh-"+k);if(el)w.h[k]=el.value;});readWF();
+  if(a==="ls"){w.ls=true;w.ocr=[{mat:"Mikrokabel 24 Fasern (für 7 mm)",len:6000,hnr:"88412"},{mat:"Mikrokabel 24 Fasern (für 7 mm)",len:6000,hnr:"88413",u:true}];w.h={lf:"Kabelwerk Nord (Beispiel)",ls:"LS-778213",dat:"01.12.2026"};}
+  if(a==="ocrok"){w.ocr.forEach(o=>w.items.push(weItem({grp:"Kabel GF",mat:o.mat,len:o.len,met:0,hnr:o.hnr,u:o.u,art:"Mehrweg",own:"Kabelwerk Nord",platz:"Halle A",bem:""})));w.ocr=null;}
+  if(a==="new"){w.f={i:null,grp:"Kabel GF",mat:"",len:"",met:"0",hnr:"",ch:"",art:"Mehrweg",own:"",qty:"1",platz:"Halle A",bem:""};}
+  if(a==="edit"){const it=w.items[+b.dataset.i];w.f={...it.d,i:+b.dataset.i};}
+  if(a==="art"){w.f.art=b.dataset.v;}
+  if(a==="fx"){w.f=null;}
+  if(a==="fsave"){const f=w.f;if(!f.mat||f.mat.startsWith("–")){alert("Bitte Material wählen.");return;}const d={...f};delete d.i;d.u=false;if(f.i==null)w.items.push(weItem(d));else{const old=w.items[f.i];w.items[f.i]={...weItem(d),photo:old.photo};}w.f=null;}
+  if(a==="book"){const done=[];const bl=w.items.filter(i=>i.blocked);
+    w.items.filter(i=>!i.blocked&&i.kind==="tr").forEach(it=>{const d=it.d,nr=(d.grp==="Rohr"?"V-":d.grp==="Kabel CU"?"K-":"T-")+String(weNr++).padStart(4,"0");const k=katalog.find(x=>x.bez===d.mat);const typ=d.mat+(d.grp==="Rohr"&&k&&k.farbe!=="–"?" "+k.farbe:"");
+      drums.push({nr,bez:d.mat,ag:w.from||"Telekom",ort:"Lager Gummersbach · "+d.platz,start:+d.len||0,rest:+d.len||0,vs:0,last:"Wareneingang heute · "+(w.h.ls||"ohne LS")+" · Jens L.",art:d.art,own:d.art==="Mehrweg"?d.own:undefined});done.push({nr,typ});});
+    arrivals.unshift({t:"heute "+new Date().toTimeString().slice(0,5),lf:(w.h.lf||w.from||"Telekom")+" · "+(w.h.ls||"ohne LS"),what:w.items.map(i=>i.name).join(", "),who:"Jens L. (Lager)",ph:(w.ls?1:0)+w.items.filter(i=>i.photo).length,blocked:bl.length>0,why:bl.map(i=>i.name+": "+i.why).join("; ")});
+    renderLager();w.done=done;if(!done.length){app.we=we0();app.scr="list";}}
+  if(a==="reprint"){b.textContent="Erneut gesendet ✓";return;}
+  if(a==="fertig"){app.we=we0();app.scr="list";}
+  renderApp();S.querySelector(".abody")&&a!=="art"&&a!=="ocrok"&&(a==="new"||a==="edit")&&(S.querySelector(".abody").scrollTop=S.querySelector(".abody").scrollHeight);});
+S.addEventListener("change",e=>{if(app.scr==="we"&&e.target.id==="wf-grp"){readWF();app.we.f.mat="";renderApp();}});
+S.addEventListener("input",e=>{if(app.scr!=="we")return;const id=e.target.id;if(id.startsWith("wh-"))app.we.h[id.slice(3)]=e.target.value;if(id.startsWith("wf-")&&app.we.f)app.we.f[id.slice(3)]=e.target.value;});
+S.addEventListener("click",e=>{const c=e.target.closest("[data-nt]");if(!c)return;const ta=S.querySelector("#note");app.note=(ta.value.trim()?ta.value.trim().replace(/[,.]?$/,", "):"")+c.dataset.nt;renderApp();});
+S.addEventListener("click",e=>{
+  const rq=e.target.closest("[data-rq2],[data-rqph],[data-rqsend]");
+  if(rq){const d=rq.dataset;
+    if(d.rq2){rqSel=+d.rq2;rqPhoto=false;app.scr="rueck";}
+    if(d.rqph){rqPhoto=true;}
+    if(d.rqsend){const q=queue.find(x=>x.id===rqSel);const n=v=>parseFloat(String(v||"").replace(",","."));
+      if(q.l){const l=S.querySelector("#rq-l"),b=S.querySelector("#rq-b"),t=S.querySelector("#rq-t");q.l=n(l.value)||q.l;q.b=n(b.value)||q.b;q.t=n(t.value)||q.t;}
+      const txt=(S.querySelector("#rq-txt").value.trim()||"Erledigt.")+(rqPhoto?" (neues Foto angehängt)":"");
+      q.msgs.push({from:q.who+" (App)",t:"heute "+new Date().toTimeString().slice(0,5),txt});q.st="antw";q.flag=null;
+      renderQueue();updCount();app.sent=true;renderApp();setTimeout(()=>{app.sent=false;app.scr="list";renderApp();},1800);return;}
+    renderApp();return;}
+  const ue=e.target.closest("[data-untpdf],[data-unt],[data-untread],[data-untsig],[data-untok],[data-uncrew]");
+  if(ue){const d=ue.dataset;
+    if(d.untpdf){untPdf=true;}
+    if(d.unt){untSel=d.unt;untRead=false;untSig=false;untCrew={};untPdf=false;app.scr="untdoc";}
+    if(d.untread){untRead=!untRead;}
+    if(d.untsig){untSig=true;}
+    if(d.uncrew){untCrew[d.uncrew]=true;}
+    if(d.untok){const now=new Date();myUnt[untSel]={st:"ok",d:"bestätigt "+now.toLocaleDateString("de-DE")+" "+now.toTimeString().slice(0,5)+" · Version "+UNT.find(x=>x.id===untSel).v};UST["Emre Y."][untSel]="ok";renderPersonal();app.sent=true;setTimeout(()=>{app.sent=false;app.scr="list";renderApp();},1600);}
+    renderApp();return;}
+  const mb=e.target.closest("[data-mem]"); if(mb){clk.mem[mb.dataset.mem]=clk.mem[mb.dataset.mem]===false;renderApp();return;}
+  const c=e.target.closest("[data-clk]");
+  if(c){const a=c.dataset.clk;
+    if(a==="in")clk.st="in"; if(a==="pause")clk.st="pause"; if(a==="out")clk.st="out";
+    if(a==="auf"){const order=[["24-1203","02.03.110 Grube in Asphalt"],["24-1203","02.05.010 Oberfläche"],["24-1224","2.3.01 Grube unbefestigt"],["Lager / Werkstatt","–"],["Fahrt","–"]];const i=order.findIndex(o=>o[0]===clk.auf&&o[1]===clk.lv);const n=order[(i+1)%order.length];clk.auf=n[0];clk.lv=n[1];}
+    if(a==="crew"){clk.crew=!clk.crew;}
+    if(a==="sw"){clk.sw=!clk.sw;}
+    if(a==="me"){app.scr="zeit";}
+    if(a==="req"){const f=d=>{const x=new Date(d);return isNaN(x)?"?":x.toLocaleDateString("de-DE",{day:"2-digit",month:"2-digit"})+".";};REQS.push({n:"Emre Y.",v:f(S.querySelector("#ur-v").value),b:f(S.querySelector("#ur-b").value),days:5,k:"Kolonne 2",note:"Keine Überschneidung",st:"offen",f:40,t:40});renderPersonal();app.sent=true;setTimeout(()=>{app.sent=false;renderApp();},1800);}
+    renderApp();return;}
+  const q=e.target.closest("[data-en],[data-enpick],[data-engood],[data-enmode],[data-encat],[data-cg],[data-lu]");
+  if(q){const d=q.dataset, en=app.en;
+    if(d.lu){lagerUser=d.lu;}
+    if(d.encat){en.cat=d.encat;}
+    if(d.cg){en.cg=d.cg;}
+    if(d.en==="corr"){en.corr=true;en.cm="";en.cg="";}
+    if(d.en==="corrx"){en.corr=false;}
+    if(d.en==="corrsave"){const dr=drums.find(x=>x.nr===en.nr),neu=parseInt(String(en.cm).replace(/\D/g,""))||0,now=new Date();
+      (dr.corr=dr.corr||[]).push({von:dr.rest,auf:neu,wer:lagerUser==="lager"?"Jens L.":"Emre Y.",wann:now.toLocaleDateString("de-DE",{day:"2-digit",month:"2-digit"})+" "+now.toTimeString().slice(0,5),grund:en.cg.trim(),seen:false});
+      dr.rest=neu;en.corr=false;renderLager();app.sent="corr";renderApp();setTimeout(()=>{app.sent=false;renderApp();},1800);return;}
+    if(d.en==="scan"){en.nr=drums.find(x=>x.ort.startsWith("Lager")&&!x.blocked).nr;}
+    if(d.enpick){en.nr=d.enpick;}
+    if(d.engood){en.good=d.engood;}
+    if(d.enmode){en.mode=d.enmode;}
+    if(d.en==="reset"){app.en=en0();}
+    if(d.en==="book"){
+      const auf=S.querySelector("#en-auf").value.split(" · ")[0], kol=S.querySelector("#en-kol").value, m=parseInt((S.querySelector("#en-m")||{}).value)||0;
+      const dr=en.nr?drums.find(x=>x.nr===en.nr):null;
+      if(dr){ if(en.mode==="ganz"){dr.ort=kol+" · "+auf;dr.last="heute · Ausgabe an "+kol;} else {dr.rest=Math.max(0,dr.rest-m);dr.last="heute · "+m+" m an "+kol+" ("+auf+")";} }
+      arrivals.unshift({t:"heute "+new Date().toTimeString().slice(0,5),lf:"Entnahme",what:(dr?dr.nr+" "+dr.bez+(en.mode==="teil"?" · "+m+" m":" · ganze Trommel"):en.good+" · "+(m||1)+" Stück"),who:(lagerUser==="lager"?"Jens L.":"Emre Y.")+" → "+kol,ph:0});
+      app.sent=true; renderLager(); renderApp(); setTimeout(()=>{app.sent=false;app.en=en0();app.scr="list";renderApp();},1800); return;}
+    renderApp(); return;}
+  const g=e.target.closest("[data-gps],[data-addr],[data-house]");
+  if(g){const d=g.dataset;
+    if(d.gps==="use"){app.gpsModal=false;app.photo=true;app.acc="51.0311, 7.5581 · ±38 m (ungenau)";}
+    if(d.gps==="wait"){app.gpsModal=false;app.photo=true;app.acc="51.0308, 7.5577 · ±4 m";}
+    if(d.gps==="later"){app.gpsModal=false;app.gal="pending";}
+    if(d.addr==="ok"){app.addr.st="ok";}
+    if(d.addr==="edit"){app.addr.edit=true;}
+    if(d.house){app.addr.txt="Vollmerhauser Str. "+d.house;app.addr.st=d.house==="46"?"ok":"fixed";app.addr.edit=false;}
+    renderApp();return;}
+  const t=e.target.closest("[data-st],[data-add],[data-ph],[data-save],[data-tbab]"); if(!t) return;
+  const d=t.dataset;
+  if(d.st!=null){stSel=+d.st;app.scr="stoer";}
+  else if(d.add){stepForm={k:d.add,pi:0,v:{},from:"stoer"};app.scr="step";}
+  else if(d.tbab){stepForm={k:"abfuhr",pi:0,v:{},from:"job"};app.scr="step";}
+  else if(d.ph){stepForm.v[d.ph]=true;}
+  else if(d.save){
+    const f=stepForm,v=f.v,n=x=>parseFloat(String(x||"").replace(",","."));
+    let txt={mess:()=>`${v.ma||"Isolationsmessung"}: ${v.er||"Ergebnis eingetragen"}`,
+      grube:()=>{const l=n(v.l)||1.5,b=n(v.b)||1,t=n(v.t)||1;return `${fmtd(l)} × ${fmtd(b)} × ${fmtd(t)} m = ${fmtd(l*b*t)} m³ · ${v.of||"Asphalt"}`;},
+      kabel:()=>`${v.len||"?"} m ${v.kt||"A-2Y(L)2Y 50x2x0,4"} eingezogen`,
+      muffe:()=>`${v.mt||(f.pi===0?"Verbindungsmuffe Schrumpf, bis 100 DA":"Muffe geöffnet und nachgearbeitet")}${v.da?", "+v.da+" DA":""} · Fotos vorher/nachher`,
+      mat:()=>"Material außerhalb der Pauschale erfasst",
+      abfuhr:()=>`${v.aa||"Schotter 0/32 holen"}: ${v.tt||"?"} t · Schein fotografiert`,
+      ende:()=>`Messung i. O. · Ursache: ${v.fu||"Feuchtigkeit in Muffe"} · Grube verfüllt`}[f.k]();
+    if(f.from==="stoer"){stoer[stSel].steps.push({k:f.k,tm:new Date().toTimeString().slice(0,5),d:txt});app.scr="stoer";}
+    else {app.scr="job";}
+  }
+  renderApp();
+  const ab=S.querySelector(".abody"); if(ab&&(d.st!=null||d.add||d.tbab||d.save)) ab.scrollTop=d.save?ab.scrollHeight:0;
+});
+S.addEventListener("input",e=>{ if(app.scr!=="entn")return; const id=e.target.id;
+  if(id==="en-cm"||id==="en-cg"){app.en[id==="en-cm"?"cm":"cg"]=e.target.value;const b=S.querySelector('[data-en="corrsave"]');if(b)b.disabled=!(app.en.cm&&app.en.cg.trim());}
+  if(id==="en-q"){app.en.q=e.target.value;renderApp();const i=S.querySelector("#en-q");i.focus();i.setSelectionRange(i.value.length,i.value.length);}
+});
+S.addEventListener("change",e=>{ if(app.scr==="entn"){const k={"en-m":"m","en-auf":"auf","en-kol":"kol"}[e.target.id]; if(k) app.en[k]=k==="auf"?e.target.value.split(" · ")[0]:e.target.value; return;}
+  if(app.scr!=="step"||!stepForm) return; const id=e.target.id;
+  if(id==="lvpos"){stepForm.pi=e.target.selectedIndex;renderApp();return;}
+  stepForm.v[id]=e.target.type==="checkbox"?e.target.checked:e.target.value; });
+S.addEventListener("click",e=>{
+  const t=e.target.closest("[data-wefrom],[data-role],[data-iphoto],[data-block],[data-confirm],[data-cancel],[data-unblock]"); if(!t) return;
+  const d=t.dataset, it=i=>app.we.items[+i];
+  if(d.wefrom){app.we.from=d.wefrom;}
+  else if(d.role){app.role=d.role;}
+  else if(d.iphoto!=null){it(d.iphoto).photo=true;}
+  else if(d.block!=null){it(d.block).ask=true;}
+  else if(d.cancel!=null){it(d.cancel).ask=false;}
+  else if(d.confirm!=null){const x=it(d.confirm);x.why=S.querySelector("#why"+d.confirm).value;x.blocked=true;x.ask=false;}
+  else if(d.unblock!=null){it(d.unblock).blocked=false;}
+  renderApp();
+});
+S.addEventListener("change",e=>{
+  if(e.target.id==="we-cat"){app.we.cat=+e.target.value;renderApp();return;}
+  const id=e.target.id; const k={"g-e":"e","g-sp":"sp","g-we":"we","g-otdr":"otdr"}[id]; if(!k) return;
+  app.gf[k]=id==="g-otdr"?e.target.checked:e.target.value; renderApp();
+  const el=S.querySelector("#"+id); if(el&&id!=="g-otdr") el.focus();
+});
+S.addEventListener("input",e=>{
+  if(e.target.id==="note"){app.note=e.target.value;const r=S.querySelectorAll(".req li");r[4]&&(r[4].className=app.note.trim()?"done":"");const l=parseFloat(String(app.l).replace(",",".")),b=parseFloat(String(app.b).replace(",",".")),t=parseFloat(String(app.t).replace(",","."));S.querySelector('[data-act="send"]').disabled=!(app.photo&&app.ruler&&l>0&&b>0&&t>0&&app.addr.st!=="pending"&&app.note.trim());return;}
+  const id=e.target.id; if(!["dl","db","dt"].includes(id)) return;
+  app[{dl:"l",db:"b",dt:"t"}[id]]=e.target.value;
+  const l=parseFloat(String(app.l).replace(",",".")),b=parseFloat(String(app.b).replace(",",".")),t=parseFloat(String(app.t).replace(",","."));
+  const ok3=l>0&&b>0&&t>0;
+  S.querySelector("#vol").textContent=ok3?fmtd(l*b*t,2)+" m³":"– m³";
+  S.querySelectorAll(".req li")[3].className=ok3?"done":"";
+  S.querySelector('[data-act="send"]').disabled=!(app.photo&&app.ruler&&ok3&&app.addr.st!=="pending"&&(app.note||"").trim());
+});
+
+/* ---- Filter + Routing ---- */
+document.querySelector(".sparten").addEventListener("click",e=>{
+  const b=e.target.closest("[data-f]"); if(!b) return; filter=b.dataset.f;
+  document.querySelectorAll(".sparten [data-f]").forEach(x=>x.setAttribute("aria-pressed",x===b));
+  renderAll();
+});
+document.querySelector(".seg").addEventListener("click",e=>{
+  const b=e.target.closest("[data-g]"); if(!b) return; group=b.dataset.g;
+  document.querySelectorAll(".seg [data-g]").forEach(x=>x.setAttribute("aria-pressed",x===b)); renderChef();
+});
+const herk=k=>k.eig?'<span class="pill eig">Eigenmaterial</span>':'<span class="pill">Kundenmaterial</span>';
+const katalog=[
+ {ag:"Telekom",art:"Rohrverband",bez:"Mikrorohrverband 22x7",farbe:"orange",nr:"TK-40 22071",le:"500 m"},
+ {ag:"Telekom",art:"Rohrverband",bez:"Mikrorohrverband 7x12",farbe:"orange",nr:"TK-40 07121",le:"500 m"},
+ {ag:"Telekom",art:"Rohrverband",bez:"Mikrorohrverband 12x7",farbe:"orange",nr:"TK-40 12071",le:"500 m"},
+ {ag:"Telekom",art:"Kabel",bez:"Mikrokabel 24 Fasern (für 7 mm)",farbe:"schwarz",nr:"TK-41 02407",le:"6000 m"},
+ {ag:"Telekom",art:"Kabel",bez:"Mikrokabel 96 Fasern (für 12 mm)",farbe:"schwarz",nr:"TK-41 09612",le:"4000 m"},
+ {ag:"Westnetz",art:"Rohrverband",bez:"Mikrorohrverband 8x7",farbe:"orange/schwarz",nr:"WN-7708",le:"500 m"},
+ {ag:"Westnetz",art:"Rohrverband",bez:"Mikrorohrverband 4x10",farbe:"orange/schwarz",nr:"WN-7704",le:"500 m"},
+ {ag:"Westnetz",art:"Kabel",bez:"Mikrokabel 12 Fasern (für 7 mm)",farbe:"schwarz",nr:"WN-8112",le:"6000 m"},
+ {ag:"Greenfiber",art:"Rohrverband",bez:"Mikrorohrverband 24x7",farbe:"orange/weiß",nr:"GF-R2407",le:"500 m"},
+ {ag:"Greenfiber",art:"Kabel",bez:"Mikrokabel 48 Fasern (für 10 mm)",farbe:"schwarz",nr:"GF-K4810",le:"6000 m"},
+ {ag:"Telekom Störung",art:"Kupferkabel",bez:"A-2Y(L)2Y 50x2x0,4",farbe:"schwarz",nr:"TK-CU 50204",le:"Trommel"},
+ {ag:"Telekom Störung",art:"Kupferkabel",bez:"A-2Y(L)2Y 100x2x0,6",farbe:"schwarz",nr:"TK-CU 10206",le:"Trommel"},
+ {ag:"Telekom Störung",art:"Muffe",bez:"Verbindungsmuffe Schrumpf, bis 100 DA",farbe:"–",nr:"TK-MU 1100",le:"Stück"},
+ {ag:"Telekom Störung",art:"Kleinmaterial",bez:"Adernverbinder (Beutel 100)",farbe:"–",nr:"TK-KV 0100",le:"Beutel"},
+ {ag:"alle",art:"Kleinmaterial",bez:"Trassenwarnband „Achtung Kabel“",farbe:"gelb",nr:"intern",le:"Rolle 250 m",eig:true},
+ {ag:"alle",art:"Schüttgut",bez:"Schotter 0/32",farbe:"–",nr:"intern",le:"t",eig:true},
+ {ag:"alle",art:"Schüttgut",bez:"Füllsand 0/2",farbe:"–",nr:"intern",le:"t",eig:true},
+ {ag:"alle",art:"Kleinmaterial",bez:"Kabelbinder 300 mm (Würth)",farbe:"schwarz",nr:"intern",le:"Pack 100",eig:true},
+ {ag:"Telekom",art:"Muffe",bez:"Spleißmuffe GF bis 144 Fasern",farbe:"–",nr:"TK-MG 0144",le:"Stück"},
+ {ag:"Telekom",art:"Muffe",bez:"Abzweigmuffe Mikrorohr 7 mm",farbe:"–",nr:"TK-MG 0207",le:"Stück"},
+ {ag:"Telekom",art:"HÜP",bez:"Hausübergabepunkt (HÜP) 4 Fasern",farbe:"weiß",nr:"TK-HP 0004",le:"Stück"},
+ {ag:"Westnetz",art:"HÜP",bez:"Gf-HÜP 12 Fasern",farbe:"grau",nr:"WN-9012",le:"Stück"},
+ {ag:"Telekom Störung",art:"Muffe",bez:"Kleine Verbindungsmuffe, bis 10 DA",farbe:"–",nr:"TK-MU 0010",le:"Stück"},
+ {ag:"Telekom",art:"Kleinmaterial",bez:"Spleißkassette 12 Fasern",farbe:"–",nr:"TK-KS 0012",le:"Stück"},
+ {ag:"Telekom Störung",art:"Kleinmaterial",bez:"APL 4-fach",farbe:"grau",nr:"TK-APL 04",le:"Stück"},
+];
+/* Hauptgruppen für den Filter (Liste wird lang) */
+const MATCAT=["Kabel GF","Kabel CU","Rohr","Muffen GF","Muffen CU","HÜP","Kleinmaterial","Sonstiges"];
+function matCat(x){const b=(x.bez||"").toLowerCase(), a=x.art||"";
+  if(a==="Kupferkabel"||/2y|x2x/.test(b)) return "Kabel CU";
+  if(a==="Rohrverband"||b.includes("rohrverband")) return "Rohr";
+  if(a==="Kabel"||b.includes("mikrokabel")) return "Kabel GF";
+  if(a==="Muffe") return (x.ag==="Telekom Störung")?"Muffen CU":"Muffen GF";
+  if(a==="HÜP") return "HÜP";
+  if(a==="Kleinmaterial") return "Kleinmaterial";
+  return "Sonstiges";}
+function catChips(cur,attr,items){return `<div class="pchips" style="margin:0 0 10px">${["Alle"].concat(MATCAT).map(c=>{const n=c==="Alle"?items.length:items.filter(x=>matCat(x)===c).length;return `<button class="pchip" style="padding-right:10px;${cur===c?"background:var(--ink);color:#fff;border-color:var(--ink)":""}${n||c==="Alle"?"":";opacity:.45"}" ${attr}="${c}" aria-pressed="${cur===c}">${c} <span class="muted" style="font-size:.72rem;${cur===c?"color:#fffb":""}">${n}</span></button>`;}).join("")}</div>`;}
+let katCat="Alle", drumCat="Alle", stammCat="Alle";
+let vsLimit=10;
+const arrivals=[
+ {t:"01.12. 07:20",lf:"Kabelwerk Nord · LS-778190",what:"2 Trommeln Mikrokabel 24 F",who:"Jens L. (Lager)",ph:3},
+ {t:"29.11. 13:45",lf:"Kabelwerk Nord · LS-778102",what:"1 Trommel Mikrokabel 12 F",who:"Jens L. (Lager)",ph:4,blocked:true,why:"Flansch gebrochen"},
+ {t:"28.11. 09:10",lf:"Elektrogroßhandel · LS-55120",what:"40 APL, 2 Kartons Kleinmaterial",who:"Jens L. (Lager)",ph:2},
+];
+const drums=[
+ {nr:"T-0398",bez:"Mikrokabel 24 Fasern",ag:"Telekom",ort:"Lager Gummersbach · Hof",start:6000,rest:0,vs:2.4,last:"27.11. leer gemeldet · GF-Team Nord",art:"Mehrweg",own:"Kabelwerk Nord",leer:"offen"},
+ {nr:"V-0210",bez:"Mikrorohrverband 22x7",ag:"Telekom",ort:"Lager Gummersbach · Hof",start:500,rest:0,vs:1.8,last:"28.11. leer gemeldet · Kolonne 2",art:"Einweg",leer:"offen"},
+ {nr:"T-0401",bez:"Mikrokabel 12 Fasern",ag:"Westnetz",ort:"Lager Gummersbach · Hof",start:6000,rest:0,vs:3.1,last:"25.11. leer gemeldet · Kolonne 1",art:"Mehrweg",own:"Kabelwerk Süd",leer:"beauftragt",leerd:"30.11."},
+ {nr:"T-0412",bez:"Mikrokabel 24 Fasern",ag:"Telekom",ort:"GF-Team Nord · 24-1187",start:6000,rest:2588,vs:1.9,last:"01.12. 09:14 · Nadine B. · 86 m"},
+ {nr:"T-0415",bez:"Mikrokabel 24 Fasern",ag:"Telekom",ort:"GF-Team Nord · 24-1187",start:6000,rest:240,vs:4.6,last:"30.11. 15:40 · Lukas F. · 112 m"},
+ {nr:"V-0221",bez:"Mikrorohrverband 22x7",ag:"Telekom",ort:"Kolonne 2 · 24-1224",start:500,rest:176,vs:2.2,last:"30.11. 13:05 · Emre Y. · 48 m"},
+ {nr:"V-0230",bez:"Mikrorohrverband 8x7",ag:"Westnetz",ort:"Kolonne 1 · 24-1203",start:500,rest:410,vs:0.0,last:"01.12. 08:02 · Dariusz K. · 90 m"},
+ {nr:"T-0420",bez:"Mikrokabel 48 Fasern",ag:"Greenfiber",ort:"GF-Team Nord · 24-1210",start:6000,rest:4105,vs:12.4,last:"28.11. 11:30 · Lukas F. · 64 m · Handeingabe",flag:true},
+ {nr:"T-0424",bez:"Mikrokabel 24 Fasern",ag:"Telekom",ort:"Lager Gummersbach",start:6000,rest:6000,vs:0,last:"Wareneingang 25.11."},
+ {nr:"T-0425",bez:"Mikrokabel 96 Fasern",ag:"Telekom",ort:"Lager Gummersbach",start:4000,rest:4000,vs:0,last:"Wareneingang 25.11."},
+ {nr:"T-0426",bez:"Mikrokabel 48 Fasern",ag:"Greenfiber",ort:"Lager Gummersbach",start:6000,rest:3820,vs:2.1,last:"Rückgabe 26.11. · GF-Team Nord",corr:[{von:3905,auf:3820,wer:"Lukas F.",wann:"26.11. 16:12",grund:"Metrierung abgelesen",seen:false}]},
+ {nr:"V-0233",bez:"Mikrorohrverband 22x7",ag:"Telekom",ort:"Lager Gummersbach",start:500,rest:500,vs:0,last:"Wareneingang 27.11."},
+ {nr:"K-0107",bez:"A-2Y(L)2Y 50x2x0,4",ag:"Telekom Störung",ort:"Lager Gummersbach",start:500,rest:362,vs:1.4,last:"28.11. · Andrej P. · 38 m"},
+ {nr:"T-0428",bez:"Mikrokabel 12 Fasern",ag:"Westnetz",ort:"Lager Gummersbach",start:6000,rest:6000,vs:0,last:"Wareneingang 27.11."},
+ {nr:"T-0429",bez:"Mikrokabel 12 Fasern",ag:"Westnetz",ort:"Lager Gummersbach · Sperrfläche",start:6000,rest:6000,vs:0,last:"Gesperrt 29.11. · Flansch gebrochen · Reklamation offen",blocked:true},
+];
+/* QR enthält nur einen zufälligen Code ohne Bedeutung. Was dahinter steckt, weiß nur der K&K-Server (Anmeldung nötig). */
+drums.forEach(d=>{if(!d.art){d.art=d.bez.startsWith("Mikrorohr")?"Einweg":"Mehrweg";if(d.art==="Mehrweg")d.own=d.ag==="Telekom Störung"?"Kabelwerk West":"Kabelwerk Nord";}});
+function kkCode(seed){let x=7;for(const c of seed+"kk")x=(x*131+c.charCodeAt(0))>>>0;const A="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";let r="";for(let i=0;i<8;i++){x^=x<<13;x>>>=0;x^=x>>17;x^=x<<5;x>>>=0;r+=A[x%A.length];}return "KK-"+r;}
+function labelHtml(nr,typ){const c=kkCode(nr);return `<div class="lbl"><div class="qr">${qrSvg(c)}</div><div style="min-width:0"><div class="lbl-nr mono">${nr}</div><div class="lbl-typ">${typ}</div><div class="lbl-kk">K&amp;K</div><div class="mono muted" style="font-size:.62rem">${c}</div></div></div>`;}
+const PRINTER="Etikettendrucker Lager (Netzwerk 192.168.10.50)";
+const isDrumGrp=g=>["Kabel GF","Kabel CU","Rohr"].includes(g);
+function qrSvg(seed){
+  let x=0; for(const c of seed) x=(x*31+c.charCodeAt(0))>>>0;
+  const n=21; let r=""; const rnd=()=>{x^=x<<13;x>>>=0;x^=x>>17;x^=x<<5;x>>>=0;return x/4294967296;};
+  const fin=(a,b)=>`<rect x="${a}" y="${b}" width="7" height="7" fill="#000"/><rect x="${a+1}" y="${b+1}" width="5" height="5" fill="#fff"/><rect x="${a+2}" y="${b+2}" width="3" height="3" fill="#000"/>`;
+  for(let i=0;i<n;i++)for(let j=0;j<n;j++){ if((i<8&&j<8)||(i<8&&j>12)||(i>12&&j<8)) continue; if(rnd()>.5) r+=`<rect x="${j}" y="${i}" width="1" height="1" fill="#000"/>`; }
+  return `<svg viewBox="0 0 21 21" shape-rendering="crispEdges"><rect width="21" height="21" fill="#fff"/>${r}${fin(0,0)}${fin(14,0)}${fin(0,14)}</svg>`;
+}
+function renderLager(){
+  const vl=document.getElementById("vs-lim"); vl.disabled=!isAdmin(); vl.value=vsLimit; vl.title=isAdmin()?"":"Nur Admins (Chef, Prokurist) dürfen das ändern";
+  document.getElementById("vs-lock").hidden=isAdmin();
+  const agOf={tb:null,cu:null,gf:null};
+  document.getElementById("drum-cat").innerHTML=catChips(drumCat,"data-dcat",drums);
+  document.querySelector("#drums tbody").innerHTML=drums.filter(d=>drumCat==="Alle"||matCat(d)===drumCat).map(d=>{
+    const pct=d.rest/d.start*100, col=pct<10?"var(--bad)":pct<30?"var(--warn)":"var(--ok)";
+    return `<tr class="${d.blocked?"blocked":""}"><td><span class="mono">${d.nr}</span><div class="muted" style="font-size:.72rem">${d.art}${d.art==="Mehrweg"?" · "+d.own:""}</div>${d.blocked?'<div><span class="amp bad">gesperrt</span></div>':""}</td><td>${d.bez}</td><td>${d.ag}</td><td>${d.ort}</td><td class="r">${fmt(d.start)} m</td><td style="min-width:130px"><div class="bar"><i style="width:${pct}%;background:${col}"></i></div><span class="num" style="font-size:.78rem">${fmt(d.rest)} m</span></td><td class="r">${d.vs>vsLimit?`<span class="amp bad">${fmtd(d.vs,1)} %</span>`:`<span style="color:var(--ok)">${fmtd(d.vs,1)} %</span>`}</td><td style="font-size:.8rem;${(d.corr||[]).length?"min-width:230px":""}">${d.flag?'<span class="amp warn">Handeingabe</span> ':""}${d.last}${(d.corr||[]).map((c,i)=>`<div style="margin-top:6px;padding:6px 8px;border-radius:6px;background:${c.seen?"var(--surface-2)":"var(--warn-bg)"};border-left:3px solid var(--warn)"><b>Restlänge korrigiert</b> ${fmt(c.von)} → ${fmt(c.auf)} m (${c.auf-c.von>0?"+":""}${fmt(c.auf-c.von)} m)<br>${c.wer} · ${c.wann} · Grund: ${c.grund} ${c.seen?'<span class="muted">· gesehen ✓</span>':`<button class="btn" style="padding:1px 8px;font-size:.75rem" data-corrseen="${d.nr}|${i}">gesehen</button>`}</div>`).join("")}</td></tr>`;}).join("");
+  document.querySelector("#arrivals tbody").innerHTML=arrivals.map(a=>`<tr class="${a.blocked?"blocked":""}"><td class="num">${a.t}</td><td>${a.lf}</td><td>${a.what}</td><td>${a.who}</td><td>${a.blocked?`<span class="amp bad">gesperrt</span> <span style="font-size:.8rem">${a.why}</span>`:a.lf==="Entnahme"?'<span class="amp warn">entnommen</span>':'<span class="amp ok">eingelagert</span>'}</td><td><span class="muted" style="font-size:.8rem">${a.ph} Fotos</span></td></tr>`).join("");
+  document.querySelector("#empties tbody").innerHTML=drums.filter(d=>d.rest===0&&!d.blocked&&d.leer!=="erledigt").map(d=>`<tr><td class="mono">${d.nr}</td><td>${d.bez}</td><td>${d.art==="Mehrweg"?`<span class="pill">Mehrweg</span> ${d.own}`:'<span class="pill">Einweg</span>'}</td><td>${d.ort.replace("Lager Gummersbach · ","")}</td><td style="font-size:.8rem">${d.last.split(" leer")[0]}</td><td>${d.art==="Mehrweg"?(d.leer==="beauftragt"?`<span class="amp warn">Abholung beauftragt ${d.leerd||"heute"}</span> <button class="btn" style="padding:2px 8px;font-size:.78rem" data-leer="${d.nr}|erledigt">abgeholt</button>`:`<button class="btn primary" style="padding:4px 10px;font-size:.8rem" data-leer="${d.nr}|beauftragt">Abholung beauftragen</button>`):`<button class="btn" style="padding:4px 10px;font-size:.8rem" data-leer="${d.nr}|erledigt">Verschrottet</button>`}</td></tr>`).join("")||'<tr><td colspan="6" class="muted">Keine leeren Trommeln.</td></tr>';
+  document.getElementById("kat-cat").innerHTML=catChips(katCat,"data-kcat",katalog);
+  document.querySelector("#katalog tbody").innerHTML=katalog.filter(k=>katCat==="Alle"||matCat(k)===katCat).map(k=>`<tr><td>${k.ag}</td><td>${k.art}</td><td><b>${k.bez}</b></td><td>${k.farbe}</td><td class="mono">${k.nr}</td><td class="r">${k.le}</td><td>${herk(k)}</td></tr>`).join("");
+  const ag=document.getElementById("we-ag");
+  if(!ag.options.length){ ag.innerHTML=["Telekom","Westnetz","Greenfiber","Telekom Störung","Eigenmaterial (Würth, online …)"].map(a=>`<option>${a}</option>`).join(""); fillMat(); }
+  updLabel();
+}
+function fillMat(){
+  const a=document.getElementById("we-ag").value;
+  const own=a.startsWith("Eigen");
+  document.getElementById("we-mat").innerHTML=katalog.filter(k=>own?k.eig:k.ag===a&&!k.eig).map(k=>`<option value="${k.bez}">${k.bez} · ${k.farbe}</option>`).join("");
+  const m=katalog.find(k=>own?k.eig:k.ag===a&&!k.eig); document.getElementById("we-len").value=parseInt(m.le.replace(/\D/g,""))||1;
+}
+let weNr=431;
+function updLabel(){
+  const mat=document.getElementById("we-mat").value, nr=(mat.startsWith("Mikrorohr")?"V-":"T-")+String(weNr).padStart(4,"0");
+  const k=katalog.find(x=>x.bez===mat), typ=mat+(k&&k.farbe&&k.farbe!=="–"&&mat.startsWith("Mikrorohr")?" "+k.farbe:"");
+  document.getElementById("we-lbl").innerHTML=labelHtml(nr,typ);
+  const mw=document.getElementById("we-art").value==="Mehrweg";
+  document.getElementById("we-own-f").hidden=!mw;
+  document.getElementById("we-art-hint").textContent=mw?"Wenn leer: Abholung beim Eigentümer beauftragen.":"Wenn leer: kann verschrottet werden.";
+  document.getElementById("we-who").textContent=(ROLE_LBL[userRole]||"").split(" ·")[0]==="Chef"?"Chef":({lager:"Jens L.",buero:"Sabine K."}[userRole]||ROLE_LBL[userRole]);
+}
+document.getElementById("we-art").addEventListener("change",updLabel);
+document.getElementById("we-ocr").addEventListener("click",()=>{
+  const set=(id,v,u)=>{const el=document.getElementById(id);el.value=v;el.closest(".field").classList.toggle("f-unsure",!!u);};
+  document.getElementById("we-ag").value="Telekom";fillMat();
+  set("we-lf","Kabelwerk Nord (Beispiel)");set("we-ls","LS-778213");set("we-dat","2026-12-01");
+  document.getElementById("we-mat").value="Mikrokabel 24 Fasern (für 7 mm)";set("we-len","6000");set("we-hnr","88413",true);
+  document.getElementById("we-art").value="Mehrweg";set("we-own","Kabelwerk Nord");
+  document.getElementById("we-ocr-msg").innerHTML="<b>Ausgelesen.</b> Gelb = unsicher, bitte prüfen. Läuft auf dem eigenen Server, ohne Online-KI.";updLabel();});
+document.getElementById("we-ag").addEventListener("change",()=>{fillMat();updLabel();});
+document.addEventListener("click",e=>{const b=e.target.closest("[data-dcat],[data-kcat],[data-scat],[data-corrseen],[data-leer]");if(!b)return;const d=b.dataset;
+  if(d.leer){const [nr,st]=d.leer.split("|");const x=drums.find(y=>y.nr===nr);x.leer=st;if(st==="beauftragt")x.leerd="heute";if(st==="erledigt"){x.ort=x.art==="Mehrweg"?"an "+x.own+" zurück":"verschrottet";x.last="heute · "+(x.art==="Mehrweg"?"abgeholt":"verschrottet");}}
+  if(d.dcat)drumCat=d.dcat; if(d.kcat)katCat=d.kcat; if(d.scat){stammCat=d.scat;renderStamm();return;}
+  if(d.corrseen){const [nr,i]=d.corrseen.split("|");drums.find(x=>x.nr===nr).corr[+i].seen=true;}
+  renderLager();});
+document.getElementById("vs-lim").addEventListener("input",e=>{ if(!isAdmin()) return;vsLimit=+e.target.value||10;document.getElementById("vs-lbl").textContent=vsLimit;renderLager();renderChefExtra();});
+["we-mat","we-len"].forEach(id=>document.getElementById(id).addEventListener("input",updLabel));
+document.getElementById("we-print").addEventListener("click",e=>{
+  const nr=document.querySelector("#we-lbl .lbl-nr").textContent, art=document.getElementById("we-art").value;
+  drums.push({nr,bez:document.getElementById("we-mat").value,ag:document.getElementById("we-ag").value,ort:"Lager Gummersbach · "+document.getElementById("we-platz").value,start:+document.getElementById("we-len").value||0,rest:+document.getElementById("we-len").value||0,vs:0,last:"Wareneingang heute · "+(document.getElementById("we-ls").value||"ohne LS"),art,own:art==="Mehrweg"?document.getElementById("we-own").value:undefined});
+  weNr++; renderLager(); document.getElementById("we-print-msg").innerHTML=`✓ <b>${nr}</b> eingebucht · Etikett an ${PRINTER} gesendet (Vorschau)`;
+});
+
+const fleet=[
+ {n:"Mercedes Sprinter 316",k:"GM-KK 214",z:"Kolonne 1",s:"tb",hu:["03/2027","ok"],w:["12.01.2027","ok"],u:["14.02.2027","ok"],x:["Ladungssicherung ok","ok"],st:"ok"},
+ {n:"Mercedes Sprinter 316",k:"GM-KK 219",z:"Kolonne 2",s:"tb",hu:["12/2026","warn"],w:["überfällig 11/2026","bad"],u:["20.03.2027","ok"],x:["Anhänger HU 01/2027","warn"],st:"bad"},
+ {n:"VW Crafter Spleißmobil",k:"GM-KK 305",z:"GF-Team Nord",s:"gf",hu:["08/2027","ok"],w:["15.12.2026","warn"],u:["09.06.2027","ok"],x:["Ortsveränderl. Elektro (DGUV V3) 05/2027","ok"],st:"warn"},
+ {n:"VW Caddy",k:"GM-KK 112",z:"Andrej P.",s:"cu",hu:["05/2027","ok"],w:["02.04.2027","ok"],u:["–","ok"],x:["Führerscheinkontrolle 12/2026","warn"],st:"warn"},
+ {n:"Minibagger Kubota KX027",k:"M-07",z:"Kolonne 1",s:"tb",hu:["–","ok"],w:["300 Bh, noch 42 Bh","warn"],u:["UVV abgelaufen 10/2026","bad"],x:["Anschlagmittel 02/2027","ok"],st:"bad"},
+ {n:"Rüttelplatte Bomag BPR 35",k:"G-14",z:"Kolonne 2",s:"tb",hu:["–","ok"],w:["03/2027","ok"],u:["07/2027","ok"],x:["–","ok"],st:"ok"},
+ {n:"Spleißgerät Fujikura 90S+",k:"G-31",z:"GF-Team Nord",s:"gf",hu:["–","ok"],w:["Kalibrierung 01/2027","ok"],u:["–","ok"],x:["DGUV V3 04/2027","ok"],st:"ok"},
+];
+function renderFleet(){
+  const c={ok:"",warn:"color:var(--warn);font-weight:600",bad:"color:var(--bad);font-weight:600"};
+  const lbl={ok:'<span class="amp ok">frei</span>',warn:'<span class="amp warn">bald fällig</span>',bad:'<span class="amp bad">gesperrt</span>'};
+  document.querySelector("#fuhr tbody").innerHTML=fleet.filter(f=>pass(f.s)).map(f=>`<tr><td><b>${f.n}</b></td><td class="mono">${f.k}</td><td>${f.z}<div>${spTag(f.s)}</div></td>${[f.hu,f.w,f.u,f.x].map(v=>`<td style="${c[v[1]]}">${v[0]}</td>`).join("")}<td>${lbl[f.st]}</td></tr>`).join("");
+}
+const PERS=[
+ {n:"Dariusz K.",k:"Kolonne 1",w:40,d:[1,1,1,1,1,0],u:30,ein:"03/2015",soll:168,ist:181,ue:22.5,rest:6,kr:0,lohn:24.5,today:"in"},
+ {n:"Sven M.",k:"Kolonne 1",w:40,d:[1,1,1,1,1,0],u:28,ein:"08/2019",soll:168,ist:172,ue:11,rest:3,kr:2,lohn:21,today:"in"},
+ {n:"Emre Y.",k:"Kolonne 2",w:40,d:[1,1,1,1,1,0],u:30,ein:"01/2017",soll:168,ist:176,ue:18,rest:9,kr:0,lohn:23.5,today:"in"},
+ {n:"Tobias W.",k:"Kolonne 2",w:40,d:[1,1,1,1,1,0],u:28,ein:"04/2022",soll:168,ist:164,ue:-2,rest:12,kr:4,lohn:19.5,today:"krank"},
+ {n:"Nadine B.",k:"GF-Team Nord",w:38,d:[1,1,1,1,1,0],u:30,ein:"09/2020",soll:160,ist:171,ue:31,rest:2,kr:0,lohn:25,today:"in"},
+ {n:"Lukas F.",k:"GF-Team Nord",w:40,d:[1,1,1,1,1,0],u:28,ein:"02/2023",soll:168,ist:166,ue:4,rest:10,kr:1,lohn:20,today:"urlaub"},
+ {n:"Andrej P.",k:"Störungsdienst CU",w:40,d:[1,1,1,1,1,1],u:30,ein:"06/2012",soll:168,ist:186,ue:41,rest:5,kr:0,lohn:26,today:"in"},
+ {n:"Marco H.",k:"Störungsdienst CU",w:40,d:[1,1,1,1,1,0],u:28,ein:"11/2018",soll:168,ist:170,ue:9.5,rest:7,kr:0,lohn:22,today:"in"},
+ {n:"Jens L.",k:"Lager",w:30,d:[1,1,1,1,0,0],u:24,ein:"05/2021",soll:126,ist:127,ue:3,rest:4,kr:0,lohn:18.5,today:"in"},
+ {n:"Sabine R.",k:"Büro",w:35,d:[1,1,1,1,1,0],u:30,ein:"10/2016",soll:147,ist:149,ue:6,rest:8,kr:0,lohn:0,today:"in"},
+];
+// absences Dec: [name, from, to, type]
+const ABS=[["Lukas F.",1,5,"u"],["Tobias W.",1,3,"k"],["Sven M.",21,31,"u"],["Dariusz K.",22,31,"u"],["Nadine B.",14,18,"u"],["Emre Y.",23,31,"u"],["Jens L.",28,31,"u"]];
+const REQS=[{n:"Lukas F.",v:"14.12.",b:"18.12.",days:5,k:"GF-Team Nord",note:"Überschneidung mit Nadine B. (gleiche Kolonne)",st:"offen",f:14,t:18},{n:"Sven M.",v:"18.12.",b:"18.12. (halber Tag)",days:0.5,k:"Kolonne 1",note:"Keine Überschneidung · halber Urlaubstag",st:"offen",f:40,t:40},{n:"Marco H.",v:"28.12.",b:"31.12.",days:4,k:"Störungsdienst CU",note:"Keine Überschneidung",st:"offen",f:28,t:31}];
+let ptab="uebers", peSel=0;
+const PROT=[["01.12. 08:14","Sabine R. (Büro)","Arbeitszeit Tobias W., 30.11.","06:58 – 15:10","06:58 – 16:10","Stempeln vergessen, mit Kolonnenführer abgestimmt"],["30.11. 17:40","Emre Y. (Kolonnenführer)","Schlechtwetter Kolonne 2","–","3,0 Std.","Starkregen, Grube voll Wasser"],["29.11. 09:02","Chef","Urlaubsanspruch Lukas F.","26 Tage","28 Tage","Neue Staffel ab 2027"],["28.11. 16:25","App (offline)","Sync 3 Buchungen Andrej P.","–","3 Buchungen","Kein Netz in Niederseßmar, nachträglich übertragen"]];
+const WD=["Mo","Di","Mi","Do","Fr","Sa"];
+const UGRP={"Kolonne 1":"tb","Kolonne 2":"tb","GF-Team Nord":"gf","Störungsdienst CU":"cu","Lager":"lager","Büro":"buero"};
+const UST={}; PERS.forEach((m,i)=>{UST[m.n]={};UNT.forEach((u,j)=>{if(!u.f.includes(UGRP[m.k]))return;const r=(i*7+j*3)%10;UST[m.n][u.id]=u.id==="vs"&&r<5?"neu":r===0?"over":r===1?"bald":"ok";});});
+Object.assign(UST["Emre Y."],{vs:"neu",bag:"bald",la:"ok",eh:"ok",bs:"over"});
+function renderPersonal(){
+  const cl={ok:["ok","✓"],neu:["warn","neu"],bald:["warn","bald"],over:["bad","!"]};
+  document.getElementById("umat").innerHTML=`<thead><tr><th>Mitarbeiter</th>${UNT.map(u=>`<th style="white-space:normal;min-width:90px">${u.t}<div class="muted" style="font-weight:400;text-transform:none;letter-spacing:0">v ${u.v}</div></th>`).join("")}</tr></thead><tbody>${PERS.map(m=>`<tr><td><b>${m.n}</b><div class="muted" style="font-size:.76rem">${m.k}</div></td>${UNT.map(u=>{const st=UST[m.n][u.id];return `<td>${st?`<span class="amp ${cl[st][0]}">${cl[st][1]}</span>`:'<span class="muted">–</span>'}</td>`;}).join("")}</tr>`).join("")}</tbody>`;
+  const all=Object.values(UST).flatMap(o=>Object.values(o));
+  document.getElementById("u-ok").textContent=Math.round(all.filter(x=>x==="ok").length/all.length*100)+" %";
+  document.getElementById("u-over").textContent=all.filter(x=>x==="over").length;
+  document.getElementById("u-neu").textContent=all.filter(x=>x==="neu").length;
+  const adm=isAdmin();
+  document.querySelector("#ptable thead").innerHTML=`<tr><th>Mitarbeiter</th><th>Kolonne</th><th>Heute</th><th class="r">Soll Monat</th><th class="r">Ist</th><th class="r">Überstunden</th><th class="r">Resturlaub</th><th class="r">Kranktage</th>${adm?'<th class="r">Stundenlohn</th>':""}</tr>`;
+  const td={in:'<span class="amp ok">eingestempelt</span>',urlaub:'<span class="amp" style="color:var(--gf);background:var(--surface-2)">Urlaub</span>',krank:'<span class="amp bad">krank</span>'};
+  document.querySelector("#ptable tbody").innerHTML=PERS.map(m=>`<tr><td><b>${m.n}</b></td><td>${m.k}</td><td>${td[m.today]}</td><td class="r">${m.soll} Std.</td><td class="r">${m.ist} Std.</td><td class="r" style="color:${m.ue<0?"var(--bad)":m.ue>30?"var(--warn)":"var(--fg)"};font-weight:600">${m.ue>0?"+":""}${fmtd(m.ue,1)}</td><td class="r">${m.rest} Tage</td><td class="r">${m.kr}</td>${adm?`<td class="r">${m.lohn?fmtd(m.lohn,2)+" €":"Gehalt"}</td>`:""}</tr>`).join("");
+  document.getElementById("prot").innerHTML=PROT.map(r=>`<tr><td class="num" style="white-space:nowrap">${r[0]}</td><td>${r[1]}</td><td><b>${r[2]}</b></td><td class="muted" style="text-decoration:line-through">${r[3]}</td><td>${r[4]}</td><td style="font-size:.82rem">${r[5]}</td></tr>`).join("");
+  document.getElementById("p-req").textContent=REQS.filter(r=>r.st==="offen").length;
+  document.getElementById("preqs").innerHTML=REQS.map((r,i)=>`<div class="reqrow"><div><b>${r.n}</b> · ${r.v} bis ${r.b} (${String(r.days).replace(".",",")} ${r.days===1?"Tag":"Tage"}) <span class="muted">· ${r.k}</span><div style="font-size:.8rem;color:${r.note.startsWith("Keine")?"var(--ok)":"var(--warn)"}">${r.note}</div></div><div style="display:flex;gap:6px">${r.st==="offen"?`<button class="btn ok" data-rq="${i}" data-ok="1">Genehmigen</button><button class="btn" data-rq="${i}">Ablehnen</button>`:`<span class="amp ${r.st==="genehmigt"?"ok":"bad"}">${r.st}</span>`}</div></div>`).join("")||'<span class="muted">Keine offenen Anträge.</span>';
+  // calendar
+  const abs=[...ABS, ...REQS.filter(r=>r.st!=="abgelehnt").map(r=>[r.n,r.f,r.t,r.st==="genehmigt"?"u":"a"])];
+  const typeOf=(n,d)=>{const a=abs.find(x=>x[0]===n&&d>=x[1]&&d<=x[2]);return a?a[3]:null;};
+  const isWE=d=>{const wd=new Date(2026,11,d).getDay();return wd===0||wd===6;};
+  let h=`<div class="cal"><div class="hd nm">Dezember</div>`+Array.from({length:31},(_,i)=>`<div class="hd ${isWE(i+1)?"we":""}">${i+1}</div>`).join("");
+  [...new Set(PERS.map(m=>m.k))].forEach(k=>{
+    const ms=PERS.filter(m=>m.k===k);
+    h+=`<div class="grp">${k}</div>`;
+    ms.forEach(m=>{h+=`<div class="nm">${m.n}</div>`;for(let d=1;d<=31;d++){const t=typeOf(m.n,d);const away=ms.filter(x=>typeOf(x.n,d)).length;const conf=!isWE(d)&&ms.length>1&&away>=2&&t;h+=`<div class="${isWE(d)?"we":""} ${conf?"conf":""}">${t?`<i class="${t}" title="${t==="u"?"Urlaub":t==="a"?"beantragt":"krank"}"></i>`:""}</div>`;}});
+  });
+  document.getElementById("pcal").innerHTML=h+"</div>";
+  // settings
+  const sel=document.getElementById("pe-ma"); if(!sel.options.length) sel.innerHTML=PERS.map((m,i)=>`<option value="${i}">${m.n}</option>`).join("");
+  const m=PERS[peSel];
+  document.getElementById("pe-body").innerHTML=`<div class="two">
+     <div class="field"><label for="pe-w">Wochenarbeitszeit (Std.)</label><input id="pe-w" type="number" value="${m.w}"></div>
+     <div class="field"><label for="pe-u">Urlaubsanspruch (Tage/Jahr)</label><input id="pe-u" type="number" value="${m.u}"></div>
+     <div class="field"><label for="pe-e">Eintritt</label><input id="pe-e" value="${m.ein}"></div>
+     <div class="field"><label for="pe-k">Kolonne / Bereich</label><select id="pe-k">${[...new Set(PERS.map(x=>x.k))].map(k=>`<option ${k===m.k?"selected":""}>${k}</option>`).join("")}</select></div>
+   </div>
+   <span class="label">Arbeitstage</span>
+   <div class="days">${WD.map((d,i)=>`<label for="pe-d${i}"><input type="checkbox" id="pe-d${i}" ${m.d[i]?"checked":""}> ${d}</label>`).join("")}</div>
+   <div class="two">
+     <div class="field"><label for="pe-ue">Überstunden-Regel</label><select id="pe-ue"><option>Auf Zeitkonto sammeln</option><option>Ab 20 Std. auszahlen</option><option>Mit Lohn abgegolten</option></select></div>
+     <div class="field"><label for="pe-p">Pausenregel</label><select id="pe-p"><option>Automatisch 30 Min. ab 6 Std.</option><option>Pause selbst stempeln</option></select></div>
+     <div class="field"><label for="pe-r">Arbeitszeitregel-Vorlage</label><select id="pe-r"><option>Bau gewerblich (BRTV)</option><option>Störungsdienst mit Bereitschaft</option><option>Lager Teilzeit</option><option>Büro Gehalt</option></select></div>
+     <div class="field"><label for="pe-s">Urlaubsberechnung</label><select id="pe-s"><option>Bau-Urlaub über SOKA-BAU</option><option>Vertraglich (Angestellte)</option></select></div>
+   </div>
+   ${adm?`<div class="two"><div class="field"><label for="pe-l">Stundenlohn (nur Admin)</label><input id="pe-l" value="${m.lohn?fmtd(m.lohn,2)+" €":"Gehalt"}"></div><div class="field"><label for="pe-z">Zuschläge</label><select id="pe-z"><option>Bereitschaft + Nacht/Wochenende</option><option>keine</option></select></div></div>`:'<div class="lockbar">🔒 Lohndaten sieht nur der Chef bzw. Admin.</div>'}
+   <div style="display:flex;gap:8px"><button class="btn primary" type="button" id="pe-save">Speichern</button><span class="muted" style="font-size:.8rem;align-self:center">Neue Werte gelten ab dem nächsten Monat, alte Monate bleiben unverändert.</span></div>`;
+}
+document.getElementById("ptabs").addEventListener("click",e=>{const b=e.target.closest("[data-pt]");if(!b)return;ptab=b.dataset.pt;document.querySelectorAll("#ptabs [data-pt]").forEach(x=>x.setAttribute("aria-selected",x===b));document.querySelectorAll("[data-pp]").forEach(x=>x.hidden=x.dataset.pp!==ptab);});
+document.getElementById("preqs").addEventListener("click",e=>{const b=e.target.closest("[data-rq]");if(!b)return;REQS[+b.dataset.rq].st=b.dataset.ok?"genehmigt":"abgelehnt";renderPersonal();});
+document.getElementById("u-pdf").addEventListener("click",e=>{e.target.textContent="PDF erstellt (Vorschau)";});
+document.getElementById("datev").addEventListener("click",e=>{e.target.textContent=isAdmin()?"Exportdatei erstellt (Vorschau)":"Nur Admin";});
+document.getElementById("pe-ma").addEventListener("change",e=>{peSel=+e.target.value;renderPersonal();});
+document.getElementById("pe-body").addEventListener("click",e=>{if(e.target.id==="pe-save"){e.target.textContent="Gespeichert";}});
+
+const STAMM=[["lv","Leistungsverzeichnisse","4 LVs"],["doc","Richtlinien & Dokumente","9"],["mat","Materialkatalog",""],["ma","Mitarbeiter & Rollen","14"],["kol","Trupps / Kolonnen","flexibel"],["fz","Fahrzeuge & Geräte","24"],["ag","Auftraggeber","4"],["lim","Grenzwerte","Admin"]];
+let stammSel="lv", lvAg="Telekom";
+const LVS={
+ "Telekom":{name:"LV Telekom FTTH 2026 (Beispiel)",v:"Version 3 · gültig ab 01.01.2026",pos:[["4.1.10","Mikrokabel einblasen","m",2.40,false,"Metrierung Anfang/Ende, Foto, Trommel-Scan"],["4.2.15","HA gespleißt inkl. Messung","Stk",185.00,true,"Spleiße, WE, OTDR-Haken"],["2.3.01","Grube unbefestigt","m³",118.00,false,"L × B × T, Foto, Zollstock-Foto"],["2.3.05","Oberfläche Pflaster wiederherstellen","m²",64.00,false,"Fläche, Foto vorher/nachher"],["1.1.20","Graben Gehweg inkl. Verfüllung","m",42.50,true,"Länge, Foto"]]},
+ "Westnetz":{name:"LV Westnetz Glasfaser (Beispiel)",v:"Version 2 · gültig ab 01.04.2026",pos:[["02.03.110","Kopfloch/Grube in Asphalt","m³",142.00,false,"L × B × T, Foto, Zollstock-Foto, Adresse"],["02.05.010","Oberfläche Asphalt wiederherstellen","m²",96.00,false,"Fläche, Foto"],["01.02.020","Graben Gehweg","m",38.50,true,"Länge, Foto"],["03.01.005","Mikrorohrverband 8x7 einlegen","m",4.20,false,"Länge, Trommel-Scan"]]},
+ "Greenfiber":{name:"LV Greenfiber (Beispiel)",v:"Version 1 · gültig ab 01.06.2026",pos:[["GF-10","Hausanschluss komplett","Stk",410.00,true,"Fotos HÜP, Spleiße, WE"],["GF-20","Einblasen Mikrokabel","m",2.10,false,"Metrierung, Trommel-Scan"]]},
+ "Telekom Störung":{name:"LV Telekom Störungsdienst Kupfer (Beispiel)",v:"Version 5 · gültig ab 01.01.2026",pos:[["ST 1.01","Fehlereingrenzung / Messung je Einsatz","psch",95.00,true,"Messart, Ergebnis, Foto Messgerät"],["ST 2.10","Baugrube bis 1,5 m³","psch",310.00,true,"L × B × T, Foto, Zollstock-Foto, Oberfläche"],["ST 2.11","Mehrvolumen je m³","m³",128.00,false,"L × B × T, Foto"],["ST 3.20","Kabelstrecke auswechseln","m",18.50,false,"Länge, Kabeltyp, Foto"],["ST 3.40","Verbindungsmuffe montieren","psch",240.00,true,"Muffentyp, DA, Foto vorher/nachher"]]},
+};
+const DOCS=[["Bauvorschrift FTTH","Telekom","3.2","01.01.2026"],["Materialkonzept Glasfaser","Westnetz","2025-11","01.11.2025"],["Dokumentationsrichtlinie","Greenfiber","1.4","01.06.2026"],["Richtlinie Störungsbeseitigung Kupfer","Telekom","5.0","01.01.2026"],["RSA-Regeln (eigene Regeldatei)","K&K","2026-1","01.01.2026"],["Gefährdungsbeurteilung Tiefbau","K&K","4","15.03.2026"],["Unterweisung BG BAU Baustellen","K&K","2026","01.02.2026"],["Betriebsanweisung Minibagger","K&K","2","01.05.2025"],["Spleißvorgaben","Telekom","1.1","01.01.2026"]];
+const STAFF=[["Dariusz K.","Kolonnenführer, Tiefbauer","Kolonne 1",true],["Sven M.","Tiefbauer","Kolonne 1",true],["Emre Y.","Kolonnenführer, Tiefbauer","Kolonne 2",true],["Tobias W.","Tiefbauer","Kolonne 2",true],["Nadine B.","Monteur GF, Kolonnenführer","GF-Team Nord",true],["Lukas F.","Monteur GF","GF-Team Nord",true],["Andrej P.","Monteur Kupfer","Störungsdienst CU",true],["Marco H.","Monteur Kupfer","Störungsdienst CU",true],["Jens L.","Lager","Lager",true],["Sabine R.","Büro, Disposition","Büro",true],["Kollegin VZP","Büro, Verkehrszeichenplanung","Büro",true],["Prokurist","Admin, Büro","Leitung",true],["Chef","Admin","Leitung",true],["Ehemaliger MA","Tiefbauer","–",false]];
+const LIMITS=[["Verschnitt-Grenze","%","vs","Ab hier rote Ampel bei Trommeln, Kolonnen und Monteuren"],["GPS-Genauigkeit für Fotos","m",15,"Schlechter als das: Meldung in der App"],["Abweichung zur Planlänge","%",10,"Einblaslänge vs. Plan, darüber Ampel"],["Erinnerung Prüftermine Fuhrpark","Tage",30,"Vorlauf für TÜV, UVV, Wartung"],["Trommel bald leer","m",300,"Warnung an Lager und Disposition"],["Kleinste Restlänge, die zurück ins Lager geht","m",50,"Darunter wird als Verschnitt ausgebucht"]];
+function renderStamm(){
+  document.getElementById("stamm-nav").innerHTML=STAMM.map(x=>`<button data-sn="${x[0]}" aria-current="${x[0]===stammSel}">${x[1]}<small>${x[2]}</small></button>`).join("");
+  const B=document.getElementById("stamm-body"); let h="";
+  if(stammSel==="lv"){const L=LVS[lvAg];
+    h=`<div class="panel-head"><h2>Leistungsverzeichnisse</h2><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" type="button">LV aus Excel/CSV importieren</button><button class="btn primary" type="button">+ Position</button></div></div>
+      <div class="subtabs seg" style="display:inline-flex;flex-wrap:wrap;max-width:100%">${Object.keys(LVS).map(a=>`<button data-lvag="${a}" aria-pressed="${a===lvAg}">${a}</button>`).join("")}</div>
+      <div style="margin-bottom:10px"><b>${L.name}</b> <span class="muted" style="font-size:.82rem">· ${L.v} · ältere Versionen bleiben für alte Aufträge erhalten</span></div>
+      <div class="tbl-wrap"><table><thead><tr><th>Pos.</th><th>Kurztext</th><th>Einheit</th><th class="r">EP</th><th>Pauschale inkl. Kleinmaterial</th><th>Pflicht in der App</th></tr></thead><tbody>
+      ${L.pos.map(p=>`<tr><td class="mono">${p[0]}</td><td><b>${p[1]}</b></td><td>${p[2]}</td><td class="r">${fmtd(p[3],2)} €</td><td>${p[4]?'<span class="amp ok">ja</span>':'<span class="muted">nein</span>'}</td><td><div class="req-tags">${p[5].split(", ").map(r=>`<span class="pill">${r}</span>`).join("")}</div></td></tr>`).join("")}
+      </tbody></table></div><p class="muted" style="font-size:.8rem;margin:10px 0 0">Preise sieht nur, wer die Rolle Chef, Prokurist oder Büro hat. Die Pflichtfelder steuern, was die App beim Erfassen abfragt.</p>`;}
+  if(stammSel==="doc") h=`<div class="panel-head"><h2>Richtlinien &amp; Dokumente</h2><button class="btn primary" type="button">PDF hochladen</button></div>
+      <div class="tbl-wrap"><table><thead><tr><th>Dokument</th><th>Von</th><th>Version</th><th>Gültig ab</th><th>In der App</th><th></th></tr></thead><tbody>
+      ${DOCS.map(d=>`<tr><td><b>${d[0]}</b> <span class="muted" style="font-size:.78rem">(Beispiel)</span></td><td>${d[1]}</td><td class="mono">${d[2]}</td><td class="num">${d[3]}</td><td>${d[0].startsWith("RSA")?'<span class="muted">nur Büro</span>':/Unterweisung|Gefährdung|Betriebsanweisung/.test(d[0])?'<span class="amp warn">Unterweisung · online, zugewiesen</span>':'<span class="amp ok">Bauakte, offline</span>'}</td><td><span class="pill">PDF</span></td></tr>`).join("")}
+      </tbody></table></div><p class="muted" style="font-size:.8rem;margin:10px 0 0">Neue Version hochladen, die alte wird archiviert. Monteure sehen in der Bauakte immer die gültige Fassung.</p>`;
+  if(stammSel==="mat") h=`<div class="panel-head"><h2>Materialkatalog</h2><button class="btn primary" type="button">+ Material</button></div>${catChips(stammCat,"data-scat",katalog)}<div class="tbl-wrap"><table><thead><tr><th>Für</th><th>Art</th><th>Bezeichnung</th><th>Farbe</th><th>Art.-Nr.</th><th class="r">Einheit</th><th>Material</th></tr></thead><tbody>${katalog.filter(k=>stammCat==="Alle"||matCat(k)===stammCat).map(k=>`<tr><td>${k.ag}</td><td>${k.art}</td><td><b>${k.bez}</b></td><td>${k.farbe}</td><td class="mono">${k.nr}</td><td class="r">${k.le}</td><td>${herk(k)}</td></tr>`).join("")}</tbody></table></div>`;
+  if(stammSel==="ma") h=`<div class="panel-head"><h2>Mitarbeiter &amp; Rollen</h2><button class="btn primary" type="button">+ Mitarbeiter</button></div><div class="tbl-wrap"><table><thead><tr><th>Name</th><th>Rollen</th><th>Kolonne / Bereich</th><th>Zugang</th></tr></thead><tbody>${STAFF.map(m=>`<tr><td><b>${m[0]}</b></td><td><div class="req-tags">${m[1].split(", ").map(r=>`<span class="pill" style="${r==="Admin"?"background:var(--accent);color:var(--accent-fg)":""}">${r}</span>`).join("")}</div></td><td>${m[2]}</td><td>${m[3]?'<span class="amp ok">aktiv</span>':'<span class="amp bad">gesperrt</span>'}</td></tr>`).join("")}</tbody></table></div><p class="muted" style="font-size:.8rem;margin:10px 0 0">Rollen sind kombinierbar. Ein Klick auf „gesperrt“ sperrt auch die App auf dem Handy.</p>`;
+  if(stammSel==="kol") h=`<div class="panel-head"><h2>Trupps / Kolonnen</h2><button class="btn primary" type="button">+ Vorlage</button></div><div class="hint" style="margin-bottom:10px">Das sind nur Vorschläge, wer oft zusammenarbeitet. Wer an welchem Tag wo arbeitet, legt das Büro in der Plantafel fest.</div><div class="tbl-wrap"><table><thead><tr><th>Kolonne</th><th>Sparte</th><th>Mitglieder</th><th>Fahrzeug / Gerät</th></tr></thead><tbody>${crews.map(c=>`<tr><td><b>${c.n}</b></td><td>${spTag(c.s)}</td><td>${STAFF.filter(m=>m[2]===c.n).map(m=>m[0]).join(", ")}</td><td>${fleet.filter(f=>f.z===c.n).map(f=>f.k).join(", ")||"–"}</td></tr>`).join("")}</tbody></table></div>`;
+  if(stammSel==="fz") h=`<div class="panel-head"><h2>Fahrzeuge &amp; Geräte</h2><button class="btn primary" type="button">+ Fahrzeug</button></div><div class="tbl-wrap"><table><thead><tr><th>Fahrzeug / Gerät</th><th>Kennz. / Nr.</th><th>Zugeordnet</th><th>Prüfungen</th></tr></thead><tbody>${fleet.map(f=>`<tr><td><b>${f.n}</b></td><td class="mono">${f.k}</td><td>${f.z}</td><td><div class="req-tags">${["HU","Wartung","UVV"].map(x=>`<span class="pill">${x}</span>`).join("")}</div></td></tr>`).join("")}</tbody></table></div><p class="muted" style="font-size:.8rem;margin:10px 0 0">Die Termine selbst stehen im Büro unter Fuhrpark.</p>`;
+  if(stammSel==="ag") h=`<div class="panel-head"><h2>Auftraggeber</h2><button class="btn primary" type="button">+ Auftraggeber</button></div><div class="tbl-wrap"><table><thead><tr><th>Auftraggeber</th><th>Aufträge kommen als</th><th>Gültiges LV</th><th>Richtlinien</th></tr></thead><tbody>
+    <tr><td><b>Telekom</b></td><td>GBGS-Export (Gigabit-Geschäftssystem)</td><td>FTTH 2026 v3</td><td>Bauvorschrift, Spleißvorgaben</td></tr>
+    <tr><td><b>Telekom Störungsdienst</b></td><td>Störungsauftrag (Format offen)</td><td>Kupfer v5</td><td>Störungsbeseitigung Kupfer</td></tr>
+    <tr><td><b>Westnetz</b></td><td>CSV-Liste</td><td>Glasfaser v2</td><td>Materialkonzept</td></tr>
+    <tr><td><b>Greenfiber</b></td><td>CSV / Excel</td><td>v1</td><td>Dokumentationsrichtlinie</td></tr></tbody></table></div><p class="muted" style="font-size:.8rem;margin:10px 0 0">Für jeden Import legen wir einmal fest, welche Spalte was bedeutet. Dafür brauchen wir je eine Beispieldatei.</p>`;
+  if(stammSel==="lim") h=`<div class="panel-head"><h2>Grenzwerte</h2><span class="pill" style="background:var(--accent);color:var(--accent-fg)">nur Admin</span></div>
+    ${isAdmin()?"":`<div class="lockbar">🔒 Nur Chef und Prokurist dürfen Grenzwerte ändern. Du bist angemeldet als ${ROLE_LBL[userRole]}.</div>`}
+    ${LIMITS.map((l,i)=>`<div class="lim"><div><b>${l[0]}</b><div class="muted" style="font-size:.8rem">${l[3]}</div></div><label style="display:flex;gap:6px;align-items:center" for="lim${i}"><input id="lim${i}" type="number" value="${l[2]==="vs"?vsLimit:l[2]}" ${isAdmin()?"":"disabled"} data-lim="${l[2]==="vs"?"vs":""}">${l[1]}</label></div>`).join("")}
+    <p class="muted" style="font-size:.8rem;margin:10px 0 0">Jede Änderung wird mit Name und Datum protokolliert.</p>`;
+  B.innerHTML=h;
+}
+document.getElementById("stamm-nav").addEventListener("click",e=>{const b=e.target.closest("[data-sn]");if(!b)return;stammSel=b.dataset.sn;renderStamm();});
+document.getElementById("stamm-body").addEventListener("click",e=>{const b=e.target.closest("[data-lvag]");if(!b)return;lvAg=b.dataset.lvag;renderStamm();});
+document.getElementById("stamm-body").addEventListener("input",e=>{if(e.target.dataset.lim==="vs"&&isAdmin()){vsLimit=+e.target.value||10;document.getElementById("vs-lbl").textContent=vsLimit;renderLager();renderChefExtra();}});
+function renderAll(){renderPersonal();renderChef();renderQueue();renderPlan();renderAuf();renderFleet();renderLager();}
+function route(){
+  const v=(location.hash||"#chef").slice(1); const view=["login","chef","buero","app","personal","stamm"].includes(v)?v:"chef";
+  document.querySelectorAll("[data-v]").forEach(s=>s.hidden=s.dataset.v!==view);
+  document.querySelectorAll(".views a").forEach(a=>a.toggleAttribute("aria-current",a.dataset.view===view)||a.dataset.view===view&&a.setAttribute("aria-current","page"));
+  document.querySelectorAll(".views a").forEach(a=>{if(a.dataset.view===view)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current");});
+}
+window.addEventListener("hashchange",route);
+let lgRole="chef";
+document.getElementById("lg-roles").addEventListener("click",e=>{const b=e.target.closest("[data-lr]");if(!b)return;lgRole=b.dataset.lr;document.querySelectorAll("#lg-roles [data-lr]").forEach(x=>x.setAttribute("aria-pressed",x===b));});
+document.getElementById("lg-go").addEventListener("click",()=>{
+  userRole=lgRole; document.getElementById("whoami").textContent=ROLE_LBL[userRole]; renderAll(); renderStamm();
+  if(lgRole==="chef"||lgRole==="prok") location.hash="chef";
+  else if(lgRole==="buero") location.hash="buero";
+  else { app.role=lgRole==="lager"?"lager":"mont"; app.scr=lgRole==="gf"?"gfjob":"list"; renderApp(); location.hash="app"; }
+});
+renderAll(); renderApp(); renderStamm(); route();
+})();
+</script>

@@ -1,0 +1,12 @@
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch();const ctx=await b.newContext({viewport:{width:1280,height:1400}});
+await ctx.route(/fonts\.googleapis|cdnjs/,r=>r.fulfill({status:200,body:'',contentType:'text/css'}));
+const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(m.type()==='error')errs.push(m.text())});
+await p.goto('file://'+__dirname+'/../vorschau/kk-betriebsplattform.html#buero');await p.waitForTimeout(300);
+await p.click('#btabs [data-t="plan"]');
+await p.click('[data-dragc="Emre Y.|3"]',{button:'right'});
+console.log('menu',await p.locator('.ctxm').innerText());
+await p.click('.ctxm [data-cm="one"]');console.log('msg',await p.locator('#plan-msg').innerText());
+console.log('dispo',await p.locator('[data-psel="T-TB-1256"]').count());
+await p.click('[data-dragc="Dariusz K.|2"]',{button:'right'});await p.click('.ctxm [data-cm="all"]');console.log('msg2',await p.locator('#plan-msg').innerText(),'dispo',await p.locator('[data-psel="T-TB-1224"]').innerText());
+console.log(errs);await b.close();})();

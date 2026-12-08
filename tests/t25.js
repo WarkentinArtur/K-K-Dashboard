@@ -1,0 +1,14 @@
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch();const ctx=await b.newContext({viewport:{width:1280,height:1400}});
+await ctx.route(/fonts\.googleapis|cdnjs/,r=>r.fulfill({status:200,body:'',contentType:'text/css'}));
+const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(m.type()==='error')errs.push(m.text())});
+await p.goto('file://'+__dirname+'/../vorschau/kk-betriebsplattform.html#buero');await p.waitForTimeout(300);
+await p.click('#btabs [data-t="plan"]');await p.click('[data-psel="T-GF-71204"]');
+console.log('free',await p.locator('[data-pcell]').count());
+await p.click('[data-pcell="Lukas F.|4"]');await p.click('[data-pkt="07:00|12:00"]');await p.click('[data-pkm="Nadine B."]').catch(()=>console.log('nadine not free'));
+await p.locator('[data-tp="plan"]').screenshot({path:'h1.png'});
+await p.click('[data-pkok]');console.log('msg',await p.locator('#plan-msg').innerText());
+console.log('cell',await p.locator('[data-cell="Lukas F.|4"]').innerText());
+console.log('left',await p.locator('[data-psel="T-GF-71204"]').count());
+await p.locator('[data-tp="plan"]').screenshot({path:'h2.png'});
+console.log(errs);await b.close();})();

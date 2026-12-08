@@ -1,0 +1,16 @@
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch();const ctx=await b.newContext({viewport:{width:1280,height:1000}});
+await ctx.route(/fonts\.googleapis|cdnjs/,r=>r.fulfill({status:200,body:'',contentType:'text/css'}));
+const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(m.type()==='error')errs.push(m.text())});
+await p.goto('file://'+__dirname+'/../vorschau/kk-betriebsplattform.html#app');await p.waitForTimeout(300);
+await p.locator('#screen').screenshot({path:'g1.png'});
+await p.click('#screen [data-wstart="T-TB-1256"]');console.log('toast',await p.locator('#screen .toast').textContent());
+await p.locator('#screen').screenshot({path:'g2.png'});
+await p.click('#screen [data-wopen="T-TB-1224"]');console.log('head',await p.locator('#screen .ahead h2').textContent());
+await p.click('#screen [data-wstart="T-TB-1224"]');console.log('bar',await p.locator('#screen .abody .card').first().innerText());
+await p.click('[data-matopen]').catch(()=>console.log('no mat'));
+await p.locator('#screen').screenshot({path:'g3.png'});
+await p.click('#screen .back');await p.click('#screen [data-wopen="W-TB-1203"]');await p.click('[data-matopen]');console.log('mat',await p.locator('[data-ret]').count());
+await p.click('#screen .back');await p.click('#screen [data-wopen="T-GF-1187"]');console.log('gf',await p.locator('#screen .ahead h2').textContent(),await p.locator('[data-wstart="T-GF-1187"]').count());
+await p.goto('file://'+__dirname+'/../vorschau/kk-betriebsplattform.html#buero');await p.click('#btabs [data-t="auf"]');console.log('1256 status',await p.locator('[data-auf="T-TB-1256"]').innerText());
+console.log(errs);await b.close();})();
