@@ -339,6 +339,9 @@ export const MITARBEITER: Mitarbeiter[] = [
   "id": "dariusz-k",
   "name": "Dariusz K.",
   "sparte": "tb",
+  "qualifikationen": [
+   "tb"
+  ],
   "rollen": [
    "tiefbauer"
   ],
@@ -348,6 +351,9 @@ export const MITARBEITER: Mitarbeiter[] = [
   "id": "sven-m",
   "name": "Sven M.",
   "sparte": "tb",
+  "qualifikationen": [
+   "tb"
+  ],
   "rollen": [
    "tiefbauer"
   ],
@@ -357,6 +363,9 @@ export const MITARBEITER: Mitarbeiter[] = [
   "id": "emre-y",
   "name": "Emre Y.",
   "sparte": "tb",
+  "qualifikationen": [
+   "tb"
+  ],
   "rollen": [
    "tiefbauer"
   ],
@@ -366,6 +375,9 @@ export const MITARBEITER: Mitarbeiter[] = [
   "id": "tobias-w",
   "name": "Tobias W.",
   "sparte": "tb",
+  "qualifikationen": [
+   "tb"
+  ],
   "rollen": [
    "tiefbauer"
   ],
@@ -375,6 +387,9 @@ export const MITARBEITER: Mitarbeiter[] = [
   "id": "hakan-s",
   "name": "Hakan S. (Aushilfe)",
   "sparte": "tb",
+  "qualifikationen": [
+   "tb"
+  ],
   "rollen": [
    "tiefbauer"
   ],
@@ -384,8 +399,11 @@ export const MITARBEITER: Mitarbeiter[] = [
   "id": "nadine-b",
   "name": "Nadine B.",
   "sparte": "gf",
+  "qualifikationen": [
+   "gf"
+  ],
   "rollen": [
-   "monteur"
+   "monteur_gf"
   ],
   "aktiv": true
  },
@@ -393,8 +411,11 @@ export const MITARBEITER: Mitarbeiter[] = [
   "id": "lukas-f",
   "name": "Lukas F.",
   "sparte": "gf",
+  "qualifikationen": [
+   "gf"
+  ],
   "rollen": [
-   "monteur"
+   "monteur_gf"
   ],
   "aktiv": true
  },
@@ -402,8 +423,11 @@ export const MITARBEITER: Mitarbeiter[] = [
   "id": "andrej-p",
   "name": "Andrej P.",
   "sparte": "cu",
+  "qualifikationen": [
+   "mt"
+  ],
   "rollen": [
-   "monteur"
+   "messtechniker_cu"
   ],
   "aktiv": true
  },
@@ -411,8 +435,13 @@ export const MITARBEITER: Mitarbeiter[] = [
   "id": "marco-h",
   "name": "Marco H.",
   "sparte": "cu",
+  "qualifikationen": [
+   "cu",
+   "gf"
+  ],
   "rollen": [
-   "monteur"
+   "monteur_cu",
+   "monteur_gf"
   ],
   "aktiv": true
  }
@@ -425,7 +454,8 @@ export const AUFTRAEGE: Auftrag[] = [
   "kundenAuftragsNr": "SM 4471-2051",
   "art": "FTTH Neubau · Montage",
   "sparten": [
-   "gf"
+   "gf",
+   "tb"
   ],
   "ort": "Gummersbach, Kaiserstraße 100–124",
   "frist": "2026-12-20",

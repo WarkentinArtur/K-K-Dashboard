@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ROLLEN, darfPreiseSehen } from "@kk/core";
+import { QUALIFIKATIONEN, ROLLEN, darfPreiseSehen } from "@kk/core";
 import { KUNDEN, LVS, MITARBEITER } from "@kk/demo-data";
 import { Reiter, SparteBadge, Tabelle, euro, useRolle, type ModulDef } from "@kk/ui";
 
@@ -43,6 +43,7 @@ function Mitarbeiterliste() {
       spalten={[
         { titel: "Name", wert: (m) => m.name },
         { titel: "Sparte", wert: (m) => <SparteBadge s={m.sparte} /> },
+        { titel: "Qualifikationen", wert: (m) => m.qualifikationen.map((q) => QUALIFIKATIONEN[q]).join(", ") },
         { titel: "Rollen", wert: (m) => m.rollen.map((r) => ROLLEN[r]).join(", ") },
         { titel: "Status", wert: (m) => (m.aktiv ? "aktiv" : "inaktiv") },
       ]}

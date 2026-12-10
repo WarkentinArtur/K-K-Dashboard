@@ -56,6 +56,7 @@ header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background
 .views a{color:#cfd6d2;text-decoration:none;padding:6px 12px;border-radius:7px;font-weight:500}
 .views a[aria-current="page"]{background:var(--accent);color:#fff}
 .sparten{display:flex;flex-wrap:wrap;gap:6px}
+.qual{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:.8rem;white-space:nowrap}.qual label{display:inline-flex;gap:4px;align-items:center;cursor:pointer}.qual input:disabled+*{opacity:.6}
 .chip{border:1px solid #ffffff30;background:transparent;color:#dfe5e1;border-radius:999px;padding:4px 11px;font-size:.82rem;display:inline-flex;align-items:center;gap:6px}
 .chip .dot{width:8px;height:8px;border-radius:50%}
 .chip[aria-pressed="true"]{background:#eef1ee;color:#1d2321;border-color:#eef1ee}
@@ -409,7 +410,7 @@ tr.blocked td{background:var(--bad-bg)}
       <div class="field"><label for="lg-p">Passwort</label><input id="lg-p" type="password" value="beispiel123" autocomplete="off"></div>
       <span class="label">Demo: als welche Rolle anmelden?</span>
       <div class="rolesw" style="flex-wrap:wrap" id="lg-roles">
-        <button aria-pressed="true" data-lr="chef">Chef</button><button aria-pressed="false" data-lr="prok">Prokurist</button><button aria-pressed="false" data-lr="buero">Büro</button><button aria-pressed="false" data-lr="lager">Lager</button><button aria-pressed="false" data-lr="tb">Tiefbauer</button><button aria-pressed="false" data-lr="gf">Monteur GF</button>
+        <button aria-pressed="true" data-lr="chef">Chef</button><button aria-pressed="false" data-lr="prok">Prokurist</button><button aria-pressed="false" data-lr="buero">Büro</button><button aria-pressed="false" data-lr="lager">Lager</button><button aria-pressed="false" data-lr="tb">Tiefbauer</button><button aria-pressed="false" data-lr="gf">Monteur GF</button><button aria-pressed="false" data-lr="cu">Monteur CU</button><button aria-pressed="false" data-lr="mt">Messtechniker CU</button>
       </div>
       <button class="btn primary" id="lg-go" type="button" style="padding:11px">Anmelden</button>
       <span class="muted" style="font-size:.78rem">Läuft auf dem eigenen K&amp;K-Server. Auf dem Handy reicht nach der ersten Anmeldung PIN oder Fingerabdruck.</span>
@@ -417,7 +418,7 @@ tr.blocked td{background:var(--bad-bg)}
     <div class="panel">
       <div class="panel-head"><h2>Wer sieht was?</h2><span class="muted" style="font-size:.8rem">Rollen sind kombinierbar, z. B. Kolonnenführer = Tiefbauer + Freigabe eigene Kolonne</span></div>
       <div class="tbl-wrap"><table>
-        <thead><tr><th>Bereich</th><th>Chef</th><th>Büro</th><th>Lager</th><th>Tiefbauer</th><th>Monteur GF/CU</th></tr></thead>
+        <thead><tr><th>Bereich</th><th>Chef</th><th>Büro</th><th>Lager</th><th>Tiefbauer</th><th>Monteur GF / CU, Messtechnik</th></tr></thead>
         <tbody>
           <tr><td>Zahlen, Marge, Nachkalkulation</td><td>✓</td><td>teilweise</td><td>–</td><td>–</td><td>–</td></tr>
           <tr><td>Preise aus dem LV</td><td>✓</td><td>✓</td><td>–</td><td>–</td><td>–</td></tr>
@@ -730,7 +731,7 @@ tr.blocked td{background:var(--bad-bg)}
         <li>Ist das GPS ungenau, kommt beim Foto eine Meldung: trotzdem verwenden, kurz warten oder später aus der Galerie nachreichen. Korrekturen sieht das Büro markiert.</li>
         <li>Abschließen geht erst, wenn Foto, Zollstock-Foto und alle Maße da sind. Dann landet alles im Büro unter „Prüfung“.</li>
         <li>Der Knopf „Grube scannen“ ist für später gedacht (Handy mit LiDAR misst automatisch).</li>
-        <li>GF-Montage (zweite Karte in der Liste): erst Trommel scannen, dann sind die Felder frei. Anfangsmetrierung kommt von der Trommel, Einblaslänge rechnet die App, Abweichung zur Planlänge zeigt eine Ampel.</li>
+        <li>GF-Montage (oben als Nadine B. oder Marco H. anmelden): erst Trommel scannen, dann sind die Felder frei. Anfangsmetrierung kommt von der Trommel, Einblaslänge rechnet die App, Abweichung zur Planlänge zeigt eine Ampel.</li>
         <li>Oben in der Liste auf „Lager“ umschalten: Anlieferung erfassen mit Lieferschein-Foto, Ware per QR oder aus der Liste, Foto der Ware und „Sperren – defekt“. Nach „Buchen“ steht sie im Büro unter Lager &amp; Material.</li>
         <li>Störungsdienst Kupfer (Karten in der Liste): Jede Störung ist ein Verlauf aus Schritten. Messung, Grube, Kabeltausch, Muffe, Material, Entsorgung, in beliebiger Reihenfolge. Die LV-Position bestimmt die Pflichtfelder. Bei Pauschalen entfällt das Kleinmaterial.</li>
         <li>Wareneingang einfach getrennt nach Kundenmaterial (Telekom, Westnetz …) und Eigenmaterial (z. B. Würth, online).</li>
@@ -775,7 +776,7 @@ tr.blocked td{background:var(--bad-bg)}
 <script>
 (function(){
 const SP={tb:"Tiefbau",cu:"Montage Kupfer",gf:"Montage GF"};
-let userRole="chef"; const ROLE_LBL={chef:"Chef · Admin",prok:"Prokurist · Admin",buero:"Büro",lager:"Lager",tb:"Tiefbauer",gf:"Monteur GF"};
+let userRole="chef"; const ROLE_LBL={chef:"Chef · Admin",prok:"Prokurist · Admin",buero:"Büro",lager:"Lager",tb:"Tiefbauer",gf:"Monteur GF",cu:"Monteur CU",mt:"Messtechniker CU"};
 const isAdmin=()=>userRole==="chef"||userRole==="prok";
 let filter="alle", group="ma";
 const fmt=n=>n.toLocaleString("de-DE");
@@ -794,7 +795,7 @@ const people=[
  {n:"Marco H.",k:"Störungsdienst CU",s:"cu",m:"29 Störungen",h:144,v:14980},
 ];
 const jobs=[
- {nr:"T-GF-1187",c:"Telekom",art:"FTTH Neubau · Montage",s:"gf",sp:["gf"],o:"Gummersbach, Kaiserstraße 100–124",soll:118000,ist:71200,p:58,er:89400,a:"ok",x:205,y:175,e:"14.10.",f:"20.12.",st:"in Arbeit",pos:[["Telekom","4.1.10",3120],["Telekom","4.2.15",64]]},
+ {nr:"T-GF-1187",c:"Telekom",art:"FTTH Neubau · Montage",s:"gf",sp:["gf","tb"],o:"Gummersbach, Kaiserstraße 100–124",soll:118000,ist:71200,p:58,er:89400,a:"ok",x:205,y:175,e:"14.10.",f:"20.12.",st:"in Arbeit",pos:[["Telekom","4.1.10",3120],["Telekom","4.2.15",64]]},
  {nr:"T-GF-1252",c:"Telekom",art:"HA-Montage",s:"gf",sp:["gf"],o:"Gummersbach, Kaiserstraße 116",soll:950,ist:310,p:20,er:0,a:"warn",x:222,y:160,e:"26.11.",f:"11.12.",st:"in Arbeit",pos:[["Telekom","4.1.10",96],["Telekom","4.2.15",1]]},
  {nr:"T-GF-1245",c:"Telekom",art:"HA-Montage",s:"gf",sp:["gf","tb"],o:"Steinenbrück, Am Hang 3",soll:1300,ist:1180,p:100,er:1225,a:"ok",x:262,y:228,e:"17.11.",f:"04.12.",st:"fertig",note:"Kabelstopp am 24.11. Grube durch Kolonne 2, GF-Team gleich dabei. Tiefbau vom Büro nachträglich angehängt.",pos:[["Telekom","4.1.10",72],["Telekom","4.2.15",1],["Telekom","2.3.01",0.96,"Sabine R. (Büro) · 27.11."],["Telekom","2.3.05",1.2,"Sabine R. (Büro) · 27.11."]]},
  {nr:"W-TB-1203",c:"Westnetz",art:"Tiefbau Trasse",s:"tb",sp:["tb"],o:"Dieringhausen, Vollmerhauser Str.",soll:64000,ist:52900,p:61,er:41800,a:"bad",x:70,y:220,e:"02.11.",f:"18.12.",st:"in Arbeit",pos:[["Westnetz","02.03.110",31.4],["Westnetz","02.05.010",48.6],["Westnetz","01.02.020",212],["Westnetz","03.01.005",186]]},
@@ -1026,6 +1027,14 @@ function updCount(){document.querySelector('#btabs .count').textContent=queue.fi
 document.getElementById("queue").addEventListener("click",e=>{const b=e.target.closest("[data-q]"); if(b){qsel=+b.dataset.q; askOpen=false; renderQueue();}});
 
 const DISPO={"W-TB-1203":{lead:"Emre Y.",m:["Emre Y.","Sven M."]},"T-TB-1224":{lead:"Dariusz K.",m:["Dariusz K."]},"T-GF-1187":{lead:"Nadine B.",m:["Nadine B."]},"T-CU-88430":{lead:"Andrej P.",m:["Andrej P.","Marco H."]}};
+/* Qualifikationen je Mitarbeiter (Stammdaten): Messtechnik CU schließt Montage CU ein */
+const QL={tb:"Tiefbau",gf:"Montage GF",cu:"Montage CU",mt:"Messtechnik CU"};
+const qOf=n=>{const r=WEEK.find(x=>x.n===n);return r?(r.q||[r.s]):[];};
+const canDo=(n,sp)=>{const q=qOf(n);return q.includes(sp)||(sp==="cu"&&q.includes("mt"));};
+const isMT=n=>qOf(n).includes("mt");
+const qLbl=n=>qOf(n).map(k=>QL[k]).join(" + ");
+const fitsJob=(n,j)=>!!j&&j.sp.some(sp=>canDo(n,sp));
+const passP=r=>filter==="alle"||canDo(r.n,filter);
 const POOL=["Dariusz K.","Sven M.","Emre Y.","Tobias W.","Hakan S. (Aushilfe)","Nadine B.","Lukas F.","Andrej P.","Marco H."];
 const WEEK=[
  {n:"Dariusz K.",s:"tb",d:["★W-TB-1203","","★T-TB-1224","★T-TB-1224","T-GF-1187"]},
@@ -1035,8 +1044,8 @@ const WEEK=[
  {n:"Hakan S. (Aushilfe)",s:"tb",d:["","","T-TB-1224","","T-GF-1187"]},
  {n:"Nadine B.",s:"gf",d:["★T-GF-1187","","★G-GF-1210","★G-GF-1210","★G-GF-1210"]},
  {n:"Lukas F.",s:"gf",d:["Urlaub","","G-GF-1210","G-GF-1210",""]},
- {n:"Andrej P.",s:"cu",d:["★T-CU-88412","","Bereitschaft","★T-CU-88455","Bereitschaft"]},
- {n:"Marco H.",s:"cu",d:["T-CU-88430","","Bereitschaft","T-CU-88455","Bereitschaft"]},
+ {n:"Andrej P.",s:"cu",q:["mt"],d:["★T-CU-88412","","Bereitschaft","★T-CU-88455","Bereitschaft"]},
+ {n:"Marco H.",s:"cu",q:["cu","gf"],d:["T-CU-88430","","Bereitschaft","T-CU-88455","Bereitschaft"]},
 ];
 const crews=[
  {n:"Kolonne 1",d:"Tiefbau · 3 Personen",s:"tb",w:[["W-TB-1203","Dieringhausen"],["W-TB-1203","Dieringhausen"],["W-TB-1203","Dieringhausen"],["T-TB-1224","Bernberg"],["T-TB-1224","Bernberg"]]},
@@ -1060,7 +1069,7 @@ let MINBLOW=2;
 const PTASK={"Nadine B.|1":"spl"};
 const isBlowJob=j=>!!j&&j.sp.includes("gf")&&!/Störung/.test(j.art);
 const taskOf=(n,i,j)=>PTASK[n+"|"+i]||(isBlowJob(j)?"blow":"spl");
-const gfOn=(nr,i)=>WEEK.filter(r=>r.s==="gf"&&getCell(r.n,i).replace(/[★🔗⚠]/g,"")===nr).map(r=>r.n);
+const gfOn=(nr,i)=>WEEK.filter(r=>canDo(r.n,"gf")&&getCell(r.n,i).replace(/[★🔗⚠]/g,"")===nr).map(r=>r.n);
 function blowShort(nr,i){const j=jobs.find(x=>x.nr===nr),g=gfOn(nr,i);if(!isBlowJob(j)||!g.length)return false;if(g.every(n=>taskOf(n,i,j)==="spl"))return false;return g.length<MINBLOW;}
 /* Einsatz = alle Mitarbeiter, die an einem Tag auf demselben Auftrag stehen (Team beliebiger Größe, ★ = Truppführer) */
 const stripV=v=>(v||"").replace(/[★🔗⚠]/g,"");
@@ -1073,14 +1082,18 @@ function conflicts(){const out=[];
   for(const i of planDays().filter(x=>x>=1)){const seen=new Set();WEEK.forEach(r=>{const nr=stripV(getCell(r.n,i)),j=jobs.find(x=>x.nr===nr);if(!j||seen.has(nr)||!j.sp.some(pass))return;seen.add(nr);
     const t=teamOf(nr,i);
     if(blowShort(nr,i))out.push({k:"min",nr,i,rule:`Mindestbesetzung Einblasen: ${gfOn(nr,i).length} von ${MINBLOW} GF-Monteuren`});
-    if(t.length>1&&!leadOf(nr,i)&&!t.some(n=>/🔗/.test(getCell(n,i))))out.push({k:"lead",nr,i,rule:"Kein Truppführer festgelegt"});});}
+    if(t.length>1&&!leadOf(nr,i)&&!t.some(n=>/🔗/.test(getCell(n,i))))out.push({k:"lead",nr,i,rule:"Kein Truppführer festgelegt"});
+    t.filter(n=>!fitsJob(n,j)&&!/🔗/.test(getCell(n,i))).forEach(n=>out.push({k:"qual",nr,i,p:n,rule:`Qualifikation fehlt: ${n} (${qLbl(n)}), benötigt ${j.sp.map(x=>SP[x]).join(" / ")}`}));});}
   return out;}
-function fixFor(c){if(c.k==="min"){const p=WEEK.find(r=>{const v=getCell(r.n,c.i);return r.s==="gf"&&!isAway(v)&&!isJobV(v);});return p?{t:`${p.n} zusätzlich einplanen`,p:p.n}:{t:"Tätigkeit auf Spleißen ändern",spl:1};}
-  const t=teamOf(c.nr,c.i);return {t:`${t[0]} als Truppführer`,lead:t[0]};}
+function fixFor(c){if(c.k==="min"){const p=WEEK.find(r=>{const v=getCell(r.n,c.i);return canDo(r.n,"gf")&&!isAway(v)&&!isJobV(v);});return p?{t:`${p.n} zusätzlich einplanen`,p:p.n}:{t:"Tätigkeit auf Spleißen ändern",spl:1};}
+  if(c.k==="qual"){const j=jobs.find(x=>x.nr===c.nr),r=WEEK.find(r=>{const v=getCell(r.n,c.i);return fitsJob(r.n,j)&&!isAway(v)&&!isJobV(v)&&v!=="Bereitschaft";});return r?{t:`${r.n} statt ${c.p}`,swap:r.n,p:c.p}:{t:`${c.p} entfernen`,rm:c.p};}
+  const t=teamOf(c.nr,c.i),l=t.find(isMT)||t[0];return {t:`${l} als Truppführer`,lead:l};}
 function applyFix(c,f){const ref=leadOf(c.nr,c.i)||teamOf(c.nr,c.i)[0],tm=PTIME[ref+"|"+c.i];
   if(f.p){setCell(f.p,c.i,c.nr);if(tm)PTIME[f.p+"|"+c.i]=tm;PTASK[f.p+"|"+c.i]="blow";}
   if(f.spl)gfOn(c.nr,c.i).forEach(n=>{PTASK[n+"|"+c.i]="spl";});
   if(f.lead)setCell(f.lead,c.i,"★"+c.nr);
+  if(f.swap){const v=getCell(f.p,c.i);setCell(f.p,c.i,"");setCell(f.swap,c.i,v);const t2=PTIME[f.p+"|"+c.i];if(t2)PTIME[f.swap+"|"+c.i]=t2;}
+  if(f.rm){setCell(f.rm,c.i,"");}
   pmsg(`${c.nr} · ${WD5[c.i]}: ${f.t}`);}
 function renderKonf(){const el=document.getElementById("konf");if(!el)return;const cs=conflicts();renderKonf.cs=cs;
   el.innerHTML=`<div class="konf ${cs.length?"has":""}"><button class="konf-h" data-kft="1" aria-expanded="${konfOpen}"><b>Konflikte</b><span class="count" style="${cs.length?"background:var(--bad);color:#fff":""}">${cs.length}</span>${cs.length?`<span class="muted" style="margin-left:auto;font-size:.78rem">${konfOpen?"einklappen":"anzeigen"}</span>`:'<span class="muted" style="font-size:.8rem">Keine Regelverletzungen</span>'}</button>
@@ -1109,15 +1122,15 @@ function renderPlan(){
     if(!rowsJ.length)w+=`<div class="muted" style="grid-column:1/-1;padding:10px">Keine eingeplanten Aufträge in dieser Woche.</div>`;
   } else {
     w=`<div class="hd">Mitarbeiter</div>`+days.map(d=>`<div class="hd">${d}</div>`).join("");
-    WEEK.filter(r=>pass(r.s)).forEach(r=>{
-      w+=`<div class="crew ${PSEL.has(r.n)?"psel":""}" data-pname="${r.n}" title="Strg + Klick: Mehrfachauswahl">${r.n}<small>${SP[r.s]}</small></div>`;
+    WEEK.filter(passP).forEach(r=>{
+      w+=`<div class="crew ${PSEL.has(r.n)?"psel":""}" data-pname="${r.n}" title="Strg + Klick: Mehrfachauswahl">${r.n}<small>${qLbl(r.n)}</small></div>`;
       DI.forEach(i=>{const x=getCell(r.n,i);
         const j=jobs.find(q=>x&&stripV(x)===q.nr), lk=x&&x.includes("🔗"), bad=x&&x.includes("⚠");
         let tile;
-        if(j){const t=teamOf(j.nr,i),ld=leadOf(j.nr,i),sh=!lk&&i>=1&&r.s==="gf"&&blowShort(j.nr,i),spl=!lk&&r.s==="gf"&&isBlowJob(j)&&taskOf(r.n,i,j)==="spl";
+        if(j){const t=teamOf(j.nr,i),ld=leadOf(j.nr,i),sh=!lk&&i>=1&&canDo(r.n,"gf")&&blowShort(j.nr,i),spl=!lk&&canDo(r.n,"gf")&&isBlowJob(j)&&taskOf(r.n,i,j)==="spl";
           tile=`<div draggable="true" data-dragc="${r.n}|${i}" class="job ${lk?(r.s==="tb"?"tb":"gf"):j.s}${sh?" short":""}" style="${lk?"border-style:dashed;border-width:1px 1px 1px 4px":""}${bad?";background:var(--bad-bg)":""}"><b>${x}</b>${lk?(bad?"Tiefbau-Termin verschoben":"Tiefbau + GF gekoppelt"):j.o.split(",")[0]}${PTIME[r.n+"|"+i]?`<br><span style="font-weight:600">${PTIME[r.n+"|"+i]}</span>`:""}${t.length>1||spl||sh?`<span class="tmeta">${t.length>1?`<span class="tsz" title="Team ${WD5[i]}: ${t.map(n=>n===ld?"★ "+n:n).join(", ")}">${t.length} MA</span>`:""}${spl?'<span class="tsz" title="Tätigkeit: Spleißen">Spleißen</span>':""}${sh?occTag(j.nr,i):""}</span>`:""}</div>`;}
         else if(x&&!(planSel&&x==="Bereitschaft"))tile=`<span class="muted" style="font-size:.78rem">${x}</span>`;
-        else if(planSel)tile=`<button class="freebtn ${(jobs.find(q=>q.nr===planSel)||{sp:[]}).sp.includes(r.s)?"":"dim"}" data-pcell="${r.n}|${i}">+ ${x?x+" · ":""}einplanen</button>`;
+        else if(planSel)tile=`<button class="freebtn ${fitsJob(r.n,jobs.find(q=>q.nr===planSel))?"":"dim"}" data-pcell="${r.n}|${i}">+ ${x?x+" · ":""}einplanen</button>`;
         else tile='<span class="muted" style="font-size:.75rem">frei</span>';
         w+=`<div data-cell="${r.n}|${i}">${tile}</div>`;});
     });
@@ -1142,7 +1155,7 @@ const wkOfDate=v=>{const d=new Date(v);if(isNaN(d))return null;return Math.floor
 const wkNav=(k,w)=>`<button data-${k}="-1" aria-label="Vorherige Woche">◀</button><b>${wkLbl(w)}</b><button data-${k}="1" aria-label="Nächste Woche">▶</button><button data-${k}="0">Heute</button><input type="date" data-${k}date="1" aria-label="Woche wählen" value="${dDate(w*5).toISOString().slice(0,10)}">`;
 const WD5=new Proxy([],{get:(t,k)=>typeof k==="string"&&/^\d+$/.test(k)?dLbl(+k):k==="length"?5:t[k]});
 let nbUI={};
-function nbSlots(){const out=[];for(let i=2;i<5;i++){const tb=WEEK.filter(r=>r.s==="tb"&&r.d[i]===""&&!r.n.includes("Aushilfe")).map(r=>r.n),gf=WEEK.filter(r=>r.s==="gf"&&r.d[i]==="").map(r=>r.n);if(tb.length&&gf.length)out.push({i,day:WD5[i],tb:tb[0],gf:gf[0]});}
+function nbSlots(){const out=[];for(let i=2;i<5;i++){const tb=WEEK.filter(r=>canDo(r.n,"tb")&&r.d[i]===""&&!r.n.includes("Aushilfe")).map(r=>r.n),gf=WEEK.filter(r=>canDo(r.n,"gf")&&r.d[i]==="").map(r=>r.n);if(tb.length&&gf.length)out.push({i,day:WD5[i],tb:tb[0],gf:gf[0]});}
   out.push({i:null,day:"Mo 07.12.",tb:"Emre Y. + Tobias W.",gf:"Nadine B.",note:"KW 50, Plan noch offen"});return out;}
 function renderNeuDispo(){const el=document.getElementById("neu-dispo"),all=jobs.filter(j=>(j.st==="neu"||j.zuDispo)&&j.sp.some(pass)),ls=all.filter(j=>dispoWho==="alle"||j.zust===dispoWho);
   const c=document.getElementById("dispo-count");c.hidden=!all.length;c.textContent=all.length;
@@ -1178,13 +1191,13 @@ CM.addEventListener("click",e=>{const b=e.target.closest("[data-cm]");if(!b)retu
   pmsg(`Zuordnung aufgehoben: <b>${nr}</b> · ${a==="all"?"alle Tage":a==="team"?WD5[i]+", "+cells.length+" MA":n+", "+WD5[i]}${back?" · zurück in „Neu zur Disposition“":""}`);
   renderAuf();renderPlan();renderApp();});
 function renderPick(){const el=document.getElementById("plan-pick");if(!planPick){el.innerHTML="";return;}
-  const {n,i}=planPick,j=jobs.find(x=>x.nr===planSel),blow=isBlowJob(j)&&planPick.task!=="spl",gfSel=[n].concat(planPick.m).filter(p=>(WEEK.find(r=>r.n===p)||{}).s==="gf").length+gfOn(j.nr,i).filter(p=>p!==n&&!planPick.m.includes(p)).length,short=blow&&gfSel<MINBLOW,free=WEEK.filter(r=>r.n!==n&&pass(r.s)&&!getCell(r.n,i).replace("Bereitschaft","")).map(r=>r);
+  const {n,i}=planPick,j=jobs.find(x=>x.nr===planSel),blow=isBlowJob(j)&&planPick.task!=="spl",gfSel=[n].concat(planPick.m).filter(p=>canDo(p,"gf")).length+gfOn(j.nr,i).filter(p=>p!==n&&!planPick.m.includes(p)).length,short=blow&&gfSel<MINBLOW,free=WEEK.filter(r=>r.n!==n&&passP(r)&&!getCell(r.n,i).replace("Bereitschaft","")).map(r=>r);
   el.innerHTML=`<div class="card" style="border-color:var(--accent);gap:10px;margin-bottom:10px;max-width:640px"><b><span class="mono">${j.nr}</span> einplanen · ${WD5[i]}</b><span class="muted" style="font-size:.8rem">${j.c} · ${j.art} · ${j.o}</span>
     <div class="two"><div class="field"><label for="pk-b">Beginn</label><input id="pk-b" type="time" value="${planPick.b}"></div><div class="field"><label for="pk-e">Ende</label><input id="pk-e" type="time" value="${planPick.e}"></div></div>
     <div class="pchips">${[["07:00","16:00","ganzer Tag"],["07:00","12:00","Vormittag"],["12:30","16:00","Nachmittag"]].map(x=>`<button class="pchip" data-pkt="${x[0]}|${x[1]}" style="padding-right:10px">${x[2]}</button>`).join("")}</div>
     ${isBlowJob(j)?`<span class="label">Tätigkeit</span><div class="seg" style="display:inline-flex;flex-wrap:wrap"><button data-pktask="blow" aria-pressed="${planPick.task!=="spl"}">Einblasen</button><button data-pktask="spl" aria-pressed="${planPick.task==="spl"}">Spleißen</button></div>`:""}
     <span class="label">Team</span>
-    <div class="pchips"><span class="pchip lead" style="padding-right:10px">★ ${n}</span>${free.sort((a,b)=>(b.s==="gf")-(a.s==="gf")).map(r=>`<button class="pchip" data-pkm="${r.n}" style="padding-right:10px;${planPick.m.includes(r.n)?"background:var(--ink);color:#fff":short&&r.s==="gf"?"border-color:var(--accent);border-width:2px":""}">${planPick.m.includes(r.n)?"✓ ":"+ "}${r.n} <span style="opacity:.7;font-size:.72rem">${SP[r.s]}</span></button>`).join("")}</div>
+    <div class="pchips"><span class="pchip lead" style="padding-right:10px">★ ${n}</span>${free.sort((a,b)=>fitsJob(b.n,j)-fitsJob(a.n,j)).map(r=>`<button class="pchip" data-pkm="${r.n}" style="padding-right:10px;${planPick.m.includes(r.n)?"background:var(--ink);color:#fff":short&&r.s==="gf"?"border-color:var(--accent);border-width:2px":""}">${planPick.m.includes(r.n)?"✓ ":"+ "}${r.n} <span style="opacity:.7;font-size:.72rem">${SP[r.s]}</span></button>`).join("")}</div>
     <span class="muted" style="font-size:.76rem">★ Truppführer · weitere verfügbare Mitarbeiter hinzufügen</span>
     ${blow?`<span class="muted" style="font-size:.78rem${short?";color:var(--bad)":""}">Mindestbesetzung: ${MINBLOW} GF-Monteure</span>`:""}
     <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary" data-pkok="1" ${short?"disabled":""}>Einplanen</button><button class="btn" data-pkx="1">Abbrechen</button><button class="btn" data-zw="${j.nr}" data-zwd="${i}" style="margin-left:auto">Mehrere Tage / Team …</button></div></div>`;}
@@ -1221,16 +1234,16 @@ const zwDays=()=>[...new Set([...ZW.sel].map(k=>+k.split("|")[1]))].sort((a,b)=>
 const zwOn=i=>[...ZW.sel].filter(k=>+k.split("|")[1]===i).map(k=>k.split("|")[0]);
 function zwCheck(){const j=jobs.find(x=>x.nr===ZW.nr),blow=isBlowJob(j)&&ZW.task==="blow";
   const tch=new Set([...ZW.sel].filter(k=>!ZW.orig.has(k)).concat([...ZW.orig].filter(k=>!ZW.sel.has(k))).map(k=>+k.split("|")[1]));
-  const shortD=blow?zwDays().filter(i=>(ZW.task!==ZW.task0||tch.has(i))&&(()=>{const g=zwOn(i).filter(n=>zwSp(n)==="gf").length;return g>0&&g<MINBLOW;})()):[];
+  const shortD=blow?zwDays().filter(i=>(ZW.task!==ZW.task0||tch.has(i))&&(()=>{const g=zwOn(i).filter(n=>canDo(n,"gf")).length;return g>0&&g<MINBLOW;})()):[];
   const times=ZW.b&&ZW.e&&ZW.e>ZW.b,chg=ZW.sel.size||ZW.orig.size;return {j,blow,shortD,times,ok:chg&&!shortD.length&&times};}
 function renderZW(){if(!ZW){ZWD.hidden=true;return;}const c=zwCheck(),j=c.j,DI=[0,1,2,3,4].map(k=>ZW.w*5+k);
-  const F=[["pass","Passende Sparte"],["alle","Alle"],["tb",SP.tb],["gf",SP.gf],["cu",SP.cu]];
-  const ppl=WEEK.filter(r=>ZW.flt==="alle"||(ZW.flt==="pass"?j.sp.includes(r.s)||[...ZW.sel].some(k=>k.startsWith(r.n+"|")):r.s===ZW.flt));
+  const F=[["pass","Passende Qualifikation"],["alle","Alle"],["tb",SP.tb],["gf",SP.gf],["cu",SP.cu]];
+  const ppl=WEEK.filter(r=>ZW.flt==="alle"||(ZW.flt==="pass"?fitsJob(r.n,j)||[...ZW.sel].some(k=>k.startsWith(r.n+"|")):canDo(r.n,ZW.flt)));
   const re=[...ZW.sel].filter(k=>!ZW.orig.has(k)).map(k=>{const [n,i]=k.split("|"),st=zwSt(n,+i);return st[0]==="busy"?`${n} (${dLbl(+i)}, ${st[2]})`:null;}).filter(Boolean);
   const rm=[...ZW.orig].filter(k=>!ZW.sel.has(k)).length,add=[...ZW.sel].filter(k=>!ZW.orig.has(k)).length,ds=zwDays();
-  let g=`<div class="zh">Mitarbeiter</div>`+DI.map(i=>{const on=zwOn(i),sh=c.shortD.includes(i);return `<div class="zh">${dLbl(i)}${on.length?`<span class="tsz">${on.length} MA</span>`:""}${sh?`<span class="occ" title="Mindestbesetzung Einblasen: ${MINBLOW} GF-Monteure">${on.filter(n=>zwSp(n)==="gf").length}/${MINBLOW}</span>`:""}</div>`;}).join("");
+  let g=`<div class="zh">Mitarbeiter</div>`+DI.map(i=>{const on=zwOn(i),sh=c.shortD.includes(i);return `<div class="zh">${dLbl(i)}${on.length?`<span class="tsz">${on.length} MA</span>`:""}${sh?`<span class="occ" title="Mindestbesetzung Einblasen: ${MINBLOW} GF-Monteure">${on.filter(n=>canDo(n,"gf")).length}/${MINBLOW}</span>`:""}</div>`;}).join("");
   ppl.forEach(r=>{const has=[...ZW.sel].some(k=>k.startsWith(r.n+"|"));
-    g+=`<div class="zwn"><button class="nm" data-zwn="${r.n}" title="Alle freien Tage dieser Woche"><b>${r.n}</b><small>${SP[r.s]}</small></button>${has?`<button class="zw-lead ${ZW.lead===r.n?"on":""}" data-zwl="${r.n}" aria-pressed="${ZW.lead===r.n}" title="Truppführer">★</button>`:""}</div>`;
+    g+=`<div class="zwn"><button class="nm" data-zwn="${r.n}" title="Alle freien Tage dieser Woche"><b>${r.n}</b><small>${qLbl(r.n)}</small></button>${has?`<button class="zw-lead ${ZW.lead===r.n?"on":""}" data-zwl="${r.n}" aria-pressed="${ZW.lead===r.n}" title="Truppführer">★</button>`:""}</div>`;
     DI.forEach(i=>{const k=r.n+"|"+i,on=ZW.sel.has(k),st=zwSt(r.n,i),past=i<1;
       g+=`<div>${past?`<button class="zc away" disabled>${st[1]||""}</button>`:on?`<button class="zc sel" data-zwc="${k}" aria-pressed="true" title="Zuweisung entfernen">✓ ${r.n===ZW.lead?"★ ":""}${st[0]==="busy"?"statt "+st[2]:"zugewiesen"}</button>`:st[0]==="away"?`<button class="zc away" disabled>${st[1]}</button>`:st[0]==="busy"?`<button class="zc busy" data-zwc="${k}" title="Belegt: ${st[2]}">${st[2]}</button>`:`<button class="zc" data-zwc="${k}">${st[1]||"frei"}</button>`}</div>`;});});
   ZWD.innerHTML=`<div class="zw" role="dialog" aria-modal="true" aria-labelledby="zw-h" style="width:min(980px,100%)">
@@ -1248,7 +1261,7 @@ function renderZW(){if(!ZW){ZWD.hidden=true;return;}const c=zwCheck(),j=c.j,DI=[
    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:12px"><span class="muted" style="font-size:.8rem;flex:1 1 260px">${ZW.sel.size} Einträge · ${ds.length} ${ds.length===1?"Tag":"Tage"}${ds.length?" ("+dLbl(ds[0])+(ds.length>1?" – "+dLbl(ds[ds.length-1]):"")+")":""}${ZW.lead&&[...ZW.sel].some(k=>k.startsWith(ZW.lead+"|"))?" · ★ "+ZW.lead:""}${add||rm?` · neu ${add}, entfernt ${rm}`:""}</span><button class="btn" data-zwx="1">Abbrechen</button><button class="btn primary" data-zwok="1" ${c.ok?"":"disabled"}>Übernehmen</button></div></div>`;}
 function zwSave(){const c=zwCheck();if(!c.ok)return;const j=c.j,nr=ZW.nr,re=[];
   [...ZW.orig].filter(k=>!ZW.sel.has(k)).forEach(k=>{const [n,i0]=k.split("|"),i=+i0;setCell(n,i,"");delete PTIME[k];delete PTASK[k];});
-  zwDays().forEach(i=>{const on=zwOn(i),old=leadOf(nr,i),lead=on.includes(ZW.lead)?ZW.lead:on.includes(old)?old:on[0];
+  zwDays().forEach(i=>{const on=zwOn(i),old=leadOf(nr,i),lead=on.includes(ZW.lead)?ZW.lead:on.includes(old)?old:(on.find(isMT)||on[0]);
     [lead].concat(on.filter(n=>n!==lead)).forEach(n=>{const st=zwSt(n,i);if(st[0]==="away")return;if(st[0]==="busy")re.push([n,i,st[2]]);
       setCell(n,i,(n===lead?"★":"")+nr);PTIME[n+"|"+i]=ZW.b+"–"+ZW.e;if(isBlowJob(j))PTASK[n+"|"+i]=ZW.task;});});
   [...new Set(re.map(x=>x[2]))].forEach(backToDispo);backToDispo(nr);
@@ -1309,7 +1322,7 @@ function planDrop(d,z){
   if(d.dragp!=null){const n=d.dragp,to=z.dataset.dropjob;if(d.from===to)return;toDispo(n,to,false);pmsg(to?`${n} eingeteilt · <b>${to}</b>${DISPO[to].lead===n?" (Truppführer)":""}`:`${n} ausgetragen`);return;}
   const [tn,ti0]=z.dataset.cell.split("|"),ti=+ti0,tv=getCell(tn,ti),day=WD5[ti];
   if(isAway(tv)&&!(d.dragj&&PSEL.size>1&&PSEL.has(tn))){pmsg(`${tn} ist am ${day} abwesend (${tv}).`,true);return;}
-  const warnSp=(nr)=>{const j=jobs.find(x=>x.nr===stripV(nr)),r=WEEK.find(x=>x.n===tn);return j&&r&&!j.sp.includes(r.s)?` · abweichende Sparte (${SP[r.s]})`:"";};
+  const warnSp=(nr)=>{const j=jobs.find(x=>x.nr===stripV(nr)),r=WEEK.find(x=>x.n===tn);return j&&r&&!fitsJob(r.n,j)?` · ohne passende Qualifikation (${qLbl(r.n)})`:"";};
   if(d.dragj){const nr=d.dragj,jj=jobs.find(x=>x.nr===nr);
     if(PSEL.size>1&&PSEL.has(tn)){const ok=[],skip=[];[tn].concat([...PSEL].filter(x=>x!==tn)).forEach(p=>{const v=getCell(p,ti);if(isAway(v)||(isJobV(v)&&stripV(v)!==nr)){skip.push(p);return;}setCell(p,ti,(ok.length?"":"★")+nr);ok.push(p);});
       if(jj&&ok.length){if(jj.st==="neu")jj.st="geplant";jj.zuDispo=false;}PSEL.clear();renderAuf();
@@ -1428,6 +1441,7 @@ document.getElementById("btabs").addEventListener("click",e=>{
 
 /* ---- App ---- */
 const S=document.getElementById("screen");
+S.addEventListener("change",e=>{if(!e.target.dataset.mesel)return;setME(e.target.value);renderApp();});
 let ptrDown=false,pendRender=false;
 S.addEventListener("pointerdown",()=>{ptrDown=true;},true);
 document.addEventListener("pointerup",()=>{setTimeout(()=>{ptrDown=false;if(pendRender){pendRender=false;renderApp();}},0);},true);
@@ -1489,7 +1503,11 @@ let untSel=null, untRead=false, untSig=false, untCrew={}, untPdf=false;
 let clk={st:"in",start:null,pauseMin:0,auf:"W-TB-1203",lv:"",crew:false,mem:{},sw:false};
 function roleSw(r){const open=UNT.filter(u=>myUnt[u.id]&&myUnt[u.id].st!=="ok").length;return `<div class="rolesw">${[["mont","Monteur"],["lager","Lager"],["zeit","Zeit"+(clk.st==="in"?" ●":"")],["unt","Unterweisungen"+(open?` (${open})`:"")]].map(x=>`<button data-role="${x[0]}" aria-pressed="${x[0]===r}">${x[1]}</button>`).join("")}</div>`;}
 /* Aufträge in Arbeit: Zeit läuft immer auf genau einen Auftrag */
-const ME="Emre Y.";
+let ME="Emre Y.";
+/* Vorschau: Monteur-App als verschiedene Mitarbeiter. Jeder sieht nur Aufträge seiner Qualifikationen. */
+const APPMA=["Emre Y.","Nadine B.","Marco H.","Andrej P."];
+const WORKS={"Emre Y.":["W-TB-1203","T-TB-1224"],"Nadine B.":["T-GF-1187"],"Marco H.":["T-CU-88430","T-GF-1252"],"Andrej P.":["T-CU-88430"]};
+function setME(n){if(n===ME)return;WORKS[ME]=WORK.open.slice();ME=n;WORK.open=(WORKS[n]||[]).slice();clk.auf=null;}
 const WORK={open:["W-TB-1203","T-TB-1224"],min:{"W-TB-1203":0,"T-TB-1224":75},since:Date.now()-44*60000,done:[]};
 function wMin(nr){return (WORK.min[nr]||0)+(clk.auf===nr&&clk.st==="in"?Math.floor((Date.now()-WORK.since)/60000):0);}
 const hm=m=>Math.floor(m/60)+":"+String(m%60).padStart(2,"0");
@@ -1538,10 +1556,10 @@ function _renderApp(){
       return;
     }
     if(app.role==="zeit"){
-      const me=PERS.find(m=>m.n==="Emre Y.");
+      const me=PERS.find(m=>m.n===ME)||PERS[0];
       S.innerHTML=sbar+head("Zeit")+`<div class="abody">
         ${roleSw("zeit")}
-        <span class="label">Dienstag, 01.12. · Emre Y.</span>
+        <span class="label">Dienstag, 01.12. · ${ME}</span>
         ${clockCard()}
         <button class="card" data-clk="me"><span class="row"><span><b>Meine Zeiten &amp; Urlaub</b><div class="muted" style="font-size:.8rem">Woche 33,5 / 40 Std. · Überstunden +${fmtd(me.ue,1)} · Resturlaub ${me.rest} Tage</div></span><span style="font-size:1.2rem">›</span></span></button>
       </div>`;
@@ -1560,18 +1578,19 @@ function _renderApp(){
     }
     S.innerHTML=sbar+head("Meine Aufträge heute")+`<div class="abody">
       ${roleSw("mont")}
-      <span class="label">Dienstag, 01.12. · Emre Y.</span>
-      ${queue.filter(q=>q.st==="rueck").map(q=>`<button class="card" data-rq2="${q.id}" style="border-color:var(--bad);background:var(--bad-bg)"><span class="row"><b>● Rückfrage vom Büro</b><span class="mono">${q.nr}</span></span><span style="font-size:.85rem">${q.msgs[q.msgs.length-1].txt}</span><span class="muted" style="font-size:.76rem">${q.what}${q.who!=="Emre Y."?" · in echt bei "+q.who:""}</span></button>`).join("")}
+      <label class="field" style="gap:4px"><span class="muted" style="font-size:.74rem">Vorschau: angemeldet als</span><select data-mesel="1">${APPMA.map(n=>`<option value="${n}" ${n===ME?"selected":""}>${n} · ${qOf(n).map(k=>({tb:"Tiefbau",gf:"Monteur GF",cu:"Monteur CU",mt:"Messtechniker CU"})[k]).join(" / ").replace("Monteur CU / Monteur GF","Monteur CU + GF")}</option>`).join("")}</select></label>
+      <span class="label">Dienstag, 01.12. · ${ME}</span>
+      ${queue.filter(q=>q.st==="rueck").map(q=>`<button class="card" data-rq2="${q.id}" style="border-color:var(--bad);background:var(--bad-bg)"><span class="row"><b>● Rückfrage vom Büro</b><span class="mono">${q.nr}</span></span><span style="font-size:.85rem">${q.msgs[q.msgs.length-1].txt}</span><span class="muted" style="font-size:.76rem">${q.what}${q.who!==ME?" · in echt bei "+q.who:""}</span></button>`).join("")}
       <span class="label">In Arbeit · ${WORK.open.length}</span>
       ${WORK.open.map(nr=>{const j=jobs.find(x=>x.nr===nr)||{o:"",c:"",s:"tb"},act=clk.auf===nr&&clk.st==="in";return `<div class="card" data-wopen="${nr}" role="button" tabindex="0" style="cursor:pointer;${act?"border-color:var(--ok);":""}"><span class="row"><span class="mono">${nr}</span>${spTag(j.s)}</span><span class="t">${j.c} · ${j.o.split(",")[0]}</span><span class="muted">${j.o.split(",").slice(1).join(",").trim()||j.art}</span><span class="row">${act?`<span class="amp ok">Zeit läuft · ${hm(wMin(nr))} Std.</span><span class="muted" style="font-size:.76rem">öffnen ›</span>`:`<span class="muted" style="font-size:.78rem">heute ${hm(wMin(nr))} Std.</span><button class="sbtn" data-wstart="${nr}" style="flex:none;padding:5px 10px;font-size:.78rem">▶ Zeit hierher</button>`}</span></div>`;}).join("")||'<span class="muted" style="font-size:.82rem">Nichts in Arbeit.</span>'}
       ${clk.st==="in"&&!WORK.open.includes(clk.auf)?`<span class="muted" style="font-size:.76rem">Zeit läuft gerade auf: ${clk.auf||"ohne Auftrag"}</span>`:""}
       <span class="label" style="margin-top:6px">Für dich disponiert</span>
       ${myPlan().map(x=>{const j=jobs.find(y=>y.nr===x.nr),tm=teamOf(x.nr,x.i),ld=leadOf(x.nr,x.i);return `<div class="card" data-wopen="${x.nr}" role="button" tabindex="0" style="cursor:pointer"><span class="row"><span><span class="pill" style="font-size:.7rem">${x.day}</span> <span class="mono">${x.nr}</span></span>${spTag(j.s)}</span><span class="t">${j.c} · ${j.o.split(",")[0]}</span>${tm.length>1?`<span class="muted" style="font-size:.76rem">Team: ${tm.map(n=>n===ld?"★ "+n:n).join(", ")}${PTIME[ME+"|"+x.i]?" · "+PTIME[ME+"|"+x.i]:""}</span>`:PTIME[ME+"|"+x.i]?`<span class="muted" style="font-size:.76rem">${PTIME[ME+"|"+x.i]}</span>`:""}<span class="row"><span class="muted" style="font-size:.78rem">${j.o.split(",").slice(1).join(",").trim()||j.art}</span><button class="sbtn" data-wstart="${x.nr}" style="flex:none;padding:5px 10px;font-size:.78rem">▶ In Arbeit nehmen</button></span></div>`;}).join("")||'<span class="muted" style="font-size:.82rem">Nichts weiter disponiert.</span>'}
-      <span class="label" style="margin-top:6px">Zum Vergleich: Störungsdienst Kupfer</span>
-      ${stoer.map((x,i)=>`<button class="card" data-st="${i}"><span class="row"><span class="mono">${x.nr}</span>${spTag("cu")}</span><span class="t">${x.t}</span><span class="muted">${x.o}</span><span class="row"><span class="muted" style="font-size:.78rem">${x.info.split(" · ")[1]||x.info}</span><span class="pill">${x.steps.length} Schritte</span></span></button>`).join("")}
-      <span class="label" style="margin-top:6px">Zum Vergleich: so sieht es bei GF-Montage aus</span>
-      <button class="card" data-wopen="T-GF-1187"><span class="row"><span class="mono">T-GF-1187</span>${spTag("gf")}</span><span class="t">Telekom · Gummersbach</span><span class="muted">Kaiserstraße 100 bis 124 · 5 Gebäude · 31 WE (aus GBGS-Import)</span><span class="row"><span class="amp ok">Bauakte geladen</span><span class="muted">GF-Team Nord</span></span></button>
-      <div class="card"><span class="label">Heute erfasst</span><span class="row"><span>3 Gruben · 4,9 m³</span><span class="amp warn">1 Rückfrage</span></span></div>
+      ${canDo(ME,"cu")?`<span class="label" style="margin-top:6px">Störungsdienst Kupfer</span>
+      ${stoer.map((x,i)=>`<button class="card" data-st="${i}"><span class="row"><span class="mono">${x.nr}</span>${spTag("cu")}</span><span class="t">${x.t}</span><span class="muted">${x.o}</span><span class="row"><span class="muted" style="font-size:.78rem">${x.info.split(" · ")[1]||x.info}</span><span class="pill">${x.steps.length} Schritte</span></span></button>`).join("")}`:""}
+      ${canDo(ME,"gf")?`<span class="label" style="margin-top:6px">Montage GF</span>
+      <button class="card" data-wopen="T-GF-1187"><span class="row"><span class="mono">T-GF-1187</span>${spTag("gf")}</span><span class="t">Telekom · Gummersbach</span><span class="muted">Kaiserstraße 100 bis 124 · 5 Gebäude · 31 WE (aus GBGS-Import)</span><span class="row"><span class="amp ok">Bauakte geladen</span><span class="muted">GF-Team Nord</span></span></button>`:""}
+      ${canDo(ME,"tb")?`<div class="card"><span class="label">Heute erfasst</span><span class="row"><span>3 Gruben · 4,9 m³</span><span class="amp warn">1 Rückfrage</span></span></div>`:""}
     </div>${app.wmsg?`<div class="toast">${app.wmsg}</div>`:""}`;
   } else if(app.scr==="job"){
     const cj=app.curJob||"W-TB-1203", J=jobs.find(x=>x.nr===cj)||jobs[0];
@@ -2598,8 +2617,10 @@ const ltOf=(ag,code)=>LT[ag+"|"+code]||"";
 const ltAny=code=>{const k=Object.keys(LT).find(k=>k.split("|")[1]===code);return k?LT[k]:"";};
 let LTPDF=false, lvOpen=null;
 const DOCS=[["Bauvorschrift FTTH","Telekom","3.2","01.01.2026"],["Materialkonzept Glasfaser","Westnetz","2025-11","01.11.2025"],["Dokumentationsrichtlinie","Greenfiber","1.4","01.06.2026"],["Richtlinie Störungsbeseitigung Kupfer","Telekom","5.0","01.01.2026"],["RSA-Regeln (eigene Regeldatei)","K&K","2026-1","01.01.2026"],["Gefährdungsbeurteilung Tiefbau","K&K","4","15.03.2026"],["Unterweisung BG BAU Baustellen","K&K","2026","01.02.2026"],["Betriebsanweisung Minibagger","K&K","2","01.05.2025"],["Spleißvorgaben","Telekom","1.1","01.01.2026"]];
-const STAFF=[["Dariusz K.","Kolonnenführer, Tiefbauer","Kolonne 1",true],["Sven M.","Tiefbauer","Kolonne 1",true],["Emre Y.","Kolonnenführer, Tiefbauer","Kolonne 2",true],["Tobias W.","Tiefbauer","Kolonne 2",true],["Nadine B.","Monteur GF, Kolonnenführer","GF-Team Nord",true],["Lukas F.","Monteur GF","GF-Team Nord",true],["Andrej P.","Monteur Kupfer","Störungsdienst CU",true],["Marco H.","Monteur Kupfer","Störungsdienst CU",true],["Jens L.","Lager","Lager",true],["Sabine R.","Büro, Disposition","Büro",true],["Kollegin VZP","Büro, Verkehrszeichenplanung","Büro",true],["Prokurist","Admin, Büro","Leitung",true],["Chef","Admin","Leitung",true],["Ehemaliger MA","Tiefbauer","–",false]];
+const STAFF=[["Dariusz K.","Kolonnenführer, Tiefbauer","Kolonne 1",true],["Sven M.","Tiefbauer","Kolonne 1",true],["Emre Y.","Kolonnenführer, Tiefbauer","Kolonne 2",true],["Tobias W.","Tiefbauer","Kolonne 2",true],["Nadine B.","Monteur GF, Kolonnenführer","GF-Team Nord",true],["Lukas F.","Monteur GF","GF-Team Nord",true],["Andrej P.","Messtechniker CU, Kolonnenführer","Störungsdienst CU",true],["Marco H.","Monteur CU, Monteur GF","Störungsdienst CU",true],["Jens L.","Lager","Lager",true],["Sabine R.","Büro, Disposition","Büro",true],["Kollegin VZP","Büro, Verkehrszeichenplanung","Büro",true],["Prokurist","Admin, Büro","Leitung",true],["Chef","Admin","Leitung",true],["Ehemaliger MA","Tiefbauer","–",false]];
 const LIMITS=[["Mindestbesetzung Einblasen","GF-Monteure",2,"Einblasen nur zu zweit einplanbar. Spleißen allein ist erlaubt."],["Verschnitt-Grenze","%","vs","Ab hier rote Ampel bei Trommeln, Kolonnen und Monteuren"],["GPS-Genauigkeit für Fotos","m",15,"Schlechter als das: Meldung in der App"],["Abweichung zur Planlänge","%",10,"Einblaslänge vs. Plan, darüber Ampel"],["Erinnerung Prüftermine Fuhrpark","Tage",30,"Vorlauf für TÜV, UVV, Wartung"],["Trommel bald leer","m",300,"Warnung an Lager und Disposition"],["Kleinste Restlänge, die zurück ins Lager geht","m",50,"Darunter wird als Verschnitt ausgebucht"]];
+function qualCell(n){const r=WEEK.find(x=>x.n===n);if(!r)return '<span class="muted">–</span>';const q=qOf(n);
+  return `<div class="qual">${Object.keys(QL).map(k=>{const inc=k==="cu"&&q.includes("mt");return `<label title="${inc?"In Messtechnik CU enthalten":""}"><input type="checkbox" data-qn="${n}" data-qk="${k}" ${q.includes(k)||inc?"checked":""} ${inc?"disabled":""}> ${QL[k]}</label>`;}).join("")}</div>`;}
 function renderStamm(){
   document.getElementById("stamm-nav").innerHTML=STAMM.map(x=>`<button data-sn="${x[0]}" aria-current="${x[0]===stammSel}">${x[1]}<small>${x[2]}</small></button>`).join("");
   const B=document.getElementById("stamm-body"); let h="";
@@ -2616,7 +2637,7 @@ function renderStamm(){
       ${DOCS.map(d=>`<tr><td><b>${d[0]}</b> <span class="muted" style="font-size:.78rem">(Beispiel)</span></td><td>${d[1]}</td><td class="mono">${d[2]}</td><td class="num">${d[3]}</td><td>${d[0].startsWith("RSA")?'<span class="muted">nur Büro</span>':/Unterweisung|Gefährdung|Betriebsanweisung/.test(d[0])?'<span class="amp warn">Unterweisung · online, zugewiesen</span>':'<span class="amp ok">Bauakte, offline</span>'}</td><td><span class="pill">PDF</span></td></tr>`).join("")}
       </tbody></table></div><p class="muted" style="font-size:.8rem;margin:10px 0 0">Neue Version hochladen, die alte wird archiviert. Monteure sehen in der Bauakte immer die gültige Fassung.</p>`;
   if(stammSel==="mat") h=`<div class="panel-head"><h2>Materialkatalog</h2><button class="btn primary" type="button">+ Material</button></div>${catChips(stammCat,"data-scat",katalog)}<div class="tbl-wrap"><table><thead><tr><th>Für</th><th>Art</th><th>Bezeichnung</th><th>Farbe</th><th>Art.-Nr.</th><th class="r">Einheit</th><th>Material</th></tr></thead><tbody>${katalog.filter(k=>stammCat==="Alle"||matCat(k)===stammCat).map(k=>`<tr><td>${k.ag}</td><td>${k.art}</td><td><b>${k.bez}</b></td><td>${k.farbe}</td><td class="mono">${k.nr}</td><td class="r">${k.le}</td><td>${herk(k)}</td></tr>`).join("")}</tbody></table></div>`;
-  if(stammSel==="ma") h=`<div class="panel-head"><h2>Mitarbeiter &amp; Rollen</h2><button class="btn primary" type="button">+ Mitarbeiter</button></div><div class="tbl-wrap"><table><thead><tr><th>Name</th><th>Rollen</th><th>Kolonne / Bereich</th><th>Zugang</th></tr></thead><tbody>${STAFF.map(m=>`<tr><td><b>${m[0]}</b></td><td><div class="req-tags">${m[1].split(", ").map(r=>`<span class="pill" style="${r==="Admin"?"background:var(--accent);color:var(--accent-fg)":""}">${r}</span>`).join("")}</div></td><td>${m[2]}</td><td>${m[3]?'<span class="amp ok">aktiv</span>':'<span class="amp bad">gesperrt</span>'}</td></tr>`).join("")}</tbody></table></div><p class="muted" style="font-size:.8rem;margin:10px 0 0">Rollen sind kombinierbar. Ein Klick auf „gesperrt“ sperrt auch die App auf dem Handy.</p>`;
+  if(stammSel==="ma") h=`<div class="panel-head"><h2>Mitarbeiter &amp; Rollen</h2><button class="btn primary" type="button">+ Mitarbeiter</button></div><div class="tbl-wrap"><table><thead><tr><th>Name</th><th>Rollen</th><th>Qualifikationen</th><th>Kolonne / Bereich</th><th>Zugang</th></tr></thead><tbody>${STAFF.map(m=>`<tr><td><b>${m[0]}</b></td><td><div class="req-tags">${m[1].split(", ").map(r=>`<span class="pill" style="${r==="Admin"?"background:var(--accent);color:var(--accent-fg)":""}">${r}</span>`).join("")}</div></td><td>${qualCell(m[0])}</td><td>${m[2]}</td><td>${m[3]?'<span class="amp ok">aktiv</span>':'<span class="amp bad">gesperrt</span>'}</td></tr>`).join("")}</tbody></table></div><p class="muted" style="font-size:.8rem;margin:10px 0 0">Rollen sind kombinierbar. Ein Klick auf „gesperrt“ sperrt auch die App auf dem Handy. Qualifikationen steuern, welche Aufträge in der App erscheinen und wer in der Disposition passend angeboten wird. Messtechnik CU schließt Montage CU ein.</p>`;
   if(stammSel==="kol") h=`<div class="panel-head"><h2>Trupps / Kolonnen</h2><button class="btn primary" type="button">+ Vorlage</button></div><div class="hint" style="margin-bottom:10px">Das sind nur Vorschläge, wer oft zusammenarbeitet. Wer an welchem Tag wo arbeitet, legt das Büro in der Plantafel fest.</div><div class="tbl-wrap"><table><thead><tr><th>Kolonne</th><th>Sparte</th><th>Mitglieder</th><th>Fahrzeug / Gerät</th></tr></thead><tbody>${crews.map(c=>`<tr><td><b>${c.n}</b></td><td>${spTag(c.s)}</td><td>${STAFF.filter(m=>m[2]===c.n).map(m=>m[0]).join(", ")}</td><td>${fleet.filter(f=>f.z===c.n).map(f=>f.k).join(", ")||"–"}</td></tr>`).join("")}</tbody></table></div>`;
   if(stammSel==="fz") h=`<div class="panel-head"><h2>Fahrzeuge &amp; Geräte</h2><button class="btn primary" type="button">+ Fahrzeug</button></div><div class="tbl-wrap"><table><thead><tr><th>Fahrzeug / Gerät</th><th>Kennz. / Nr.</th><th>Zugeordnet</th><th>Prüfungen</th></tr></thead><tbody>${fleet.map(f=>`<tr><td><b>${f.n}</b></td><td class="mono">${f.k}</td><td>${f.z}</td><td><div class="req-tags">${["HU","Wartung","UVV"].map(x=>`<span class="pill">${x}</span>`).join("")}</div></td></tr>`).join("")}</tbody></table></div><p class="muted" style="font-size:.8rem;margin:10px 0 0">Die Termine selbst stehen im Büro unter Fuhrpark.</p>`;
   if(stammSel==="ag") h=`<div class="panel-head"><h2>Auftraggeber</h2><button class="btn primary" type="button">+ Auftraggeber</button></div><div class="tbl-wrap"><table><thead><tr><th>Auftraggeber</th><th>Aufträge kommen als</th><th>Gültiges LV</th><th>Richtlinien</th></tr></thead><tbody>
@@ -2633,7 +2654,9 @@ function renderStamm(){
 document.getElementById("stamm-nav").addEventListener("click",e=>{const b=e.target.closest("[data-sn]");if(!b)return;stammSel=b.dataset.sn;renderStamm();});
 document.getElementById("stamm-body").addEventListener("click",e=>{const x=e.target.closest("[data-lvx]");if(x){lvOpen=lvOpen===x.dataset.lvx?null:x.dataset.lvx;renderStamm();const t=document.getElementById("lt-ed");if(t)t.focus();return;}
   const b=e.target.closest("[data-lvag]");if(!b)return;lvAg=b.dataset.lvag;lvOpen=null;renderStamm();});
-document.getElementById("stamm-body").addEventListener("change",e=>{if(e.target.id==="lt-pdf")LTPDF=e.target.checked;});
+document.getElementById("stamm-body").addEventListener("change",e=>{if(e.target.id==="lt-pdf")LTPDF=e.target.checked;
+  const d=e.target.dataset;if(d.qn){const r=WEEK.find(x=>x.n===d.qn);let q=qOf(d.qn).filter(k=>k!==d.qk);if(e.target.checked)q.push(d.qk);if(d.qk==="mt"&&e.target.checked)q=q.filter(k=>k!=="cu");
+    if(!q.length){e.target.checked=true;return;}q=Object.keys(QL).filter(k=>q.includes(k));r.q=q;r.s=q.includes("mt")?"cu":q[0];renderStamm();renderPlan();renderApp();}});
 document.getElementById("stamm-body").addEventListener("input",e=>{if(e.target.dataset.lt){LT[e.target.dataset.lt]=e.target.value;const st=document.getElementById("lt-st");if(st)st.textContent="Gespeichert · "+new Date().toTimeString().slice(0,5);return;}if(e.target.dataset.lim==="vs"&&isAdmin()){vsLimit=+e.target.value||10;document.getElementById("vs-lbl").textContent=vsLimit;renderLager();renderChefExtra();}});
 function renderAll(){renderPersonal();renderChef();renderQueue();renderPlan();renderAuf();renderFleet();renderLager();}
 function route(){
@@ -2651,7 +2674,7 @@ document.getElementById("lg-go").addEventListener("click",()=>{
   userRole=lgRole; document.getElementById("whoami").textContent=ROLE_LBL[userRole]; renderAll(); renderStamm();
   if(lgRole==="chef"||lgRole==="prok") location.hash="chef";
   else if(lgRole==="buero") location.hash="buero";
-  else { app.role=lgRole==="lager"?"lager":"mont"; lagerUser=lgRole==="lager"?"lager":"mont"; app.scr=lgRole==="gf"?"gfjob":"list"; renderApp(); location.hash="app"; }
+  else { setME({tb:"Emre Y.",gf:"Nadine B.",cu:"Marco H.",mt:"Andrej P."}[lgRole]||ME); app.role=lgRole==="lager"?"lager":"mont"; lagerUser=lgRole==="lager"?"lager":"mont"; app.scr=lgRole==="gf"?"gfjob":"list"; renderApp(); location.hash="app"; }
 });
 renderAll(); renderApp(); renderStamm(); route();
 })();

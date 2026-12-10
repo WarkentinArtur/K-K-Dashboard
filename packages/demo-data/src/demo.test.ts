@@ -16,6 +16,6 @@ describe("Beispieldaten", () => {
     }
   });
   it("Konfliktprüfung läuft auf den Beispieldaten", () => {
-    expect(Array.isArray(konflikte(EINSAETZE, MITARBEITER, ABWESENHEITEN))).toBe(true);
+    expect(Array.isArray(konflikte(EINSAETZE, MITARBEITER, ABWESENHEITEN, undefined, AUFTRAEGE))).toBe(true);
   });
 });

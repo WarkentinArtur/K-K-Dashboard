@@ -1,12 +1,12 @@
 import { useMemo, useState } from "react";
-import { arbeitstage, isoKW, konflikte, plusTage, tagLabel, wochenbeginn, type Einsatz } from "@kk/core";
-import { ABWESENHEITEN, EINSAETZE, MITARBEITER, START_MONTAG } from "@kk/demo-data";
-import { Button, SparteBadge, Platzhalter, type ModulDef } from "@kk/ui";
+import { QUALIFIKATIONEN, arbeitstage, isoKW, konflikte, plusTage, tagLabel, wochenbeginn, type Einsatz } from "@kk/core";
+import { ABWESENHEITEN, AUFTRAEGE, EINSAETZE, MITARBEITER, START_MONTAG } from "@kk/demo-data";
+import { Button, Platzhalter, type ModulDef } from "@kk/ui";
 
 const name = (id?: string) => MITARBEITER.find((m) => m.id === id)?.name ?? id ?? "";
 
 function Konfliktliste({ einsaetze }: { einsaetze: Einsatz[] }) {
-  const liste = useMemo(() => konflikte(einsaetze, MITARBEITER, ABWESENHEITEN), [einsaetze]);
+  const liste = useMemo(() => konflikte(einsaetze, MITARBEITER, ABWESENHEITEN, undefined, AUFTRAEGE), [einsaetze]);
   if (!liste.length) return null;
   return (
     <div className="kk-karte" style={{ marginBottom: 16, borderColor: "var(--warn)" }}>
@@ -40,7 +40,7 @@ function Wochenplan() {
         <tbody>
           {MITARBEITER.map((m) => (
             <tr key={m.id}>
-              <td>{m.name} <SparteBadge s={m.sparte} /></td>
+              <td>{m.name} <span className="kk-badge">{m.qualifikationen.map((q) => QUALIFIKATIONEN[q]).join(" + ")}</span></td>
               {tage.map((t) => {
                 const ab = ABWESENHEITEN.find((a) => a.mitarbeiterId === m.id && a.tag === t);
                 const e = EINSAETZE.filter((x) => x.mitarbeiterId === m.id && x.tag === t);

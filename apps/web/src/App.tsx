@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { ROLLEN, type Rolle } from "@kk/core";
+import { APP_ROLLEN, ROLLEN, type Rolle } from "@kk/core";
 import { MeldungenProvider, PAKETE, RolleKontext, useMeldung, type Paket } from "@kk/ui";
 import { MODULE } from "./module";
 import "./app.css";
@@ -97,7 +97,7 @@ export function App() {
               <bereich.Ansicht />
             ) : (
               <div className="kk-leer">
-                {rolle === "monteur" || rolle === "tiefbauer"
+                {APP_ROLLEN.includes(rolle)
                   ? "Monteure und Tiefbauer arbeiten in der Monteur-App (Android und iPhone)."
                   : "Bitte links einen Bereich wählen."}
               </div>
