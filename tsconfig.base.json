@@ -1,0 +1,23 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "jsx": "react-jsx",
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "verbatimModuleSyntax": true,
+    "baseUrl": ".",
+    "paths": {
+      "@kk/core": ["packages/core/src/index.ts"],
+      "@kk/ui": ["packages/ui/src/index.ts"],
+      "@kk/demo-data": ["packages/demo-data/src/index.ts"],
+      "@kk/modul-*": ["modules/*/src/index.tsx"]
+    }
+  }
+}

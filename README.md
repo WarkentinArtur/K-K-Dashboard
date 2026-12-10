@@ -1,17 +1,40 @@
 # K&K Betriebsplattform
 
-Arbeitsstand der klickbaren Vorschau und der Zusatzmodule. Die Vorschau ist eine einzelne HTML-Datei ohne Server; alle Daten sind Beispieldaten und werden nicht gespeichert.
+Modulare Software für Tiefbau, Kupfer- und Glasfasermontage. Das Repository enthält zwei Teile:
+
+1. **Grundgerüst der echten Software** (`packages/`, `modules/`, `apps/`): sauber getrennte Module in TypeScript und React. Daraus wird eine eigene Vorschau gebaut. Aufbau siehe [docs/ARCHITEKTUR.md](docs/ARCHITEKTUR.md).
+2. **Klickbare Vorschau v30** (`vorschau/`): der bisherige Entwurf als einzelne HTML-Datei. Sie bleibt die Vorlage für Details, bis die Module übernommen sind.
+
+Alle Daten sind Beispieldaten und werden nicht gespeichert.
 
 ## Inhalt
 
 | Ordner | Inhalt |
 |---|---|
-| `vorschau/kk-betriebsplattform.html` | Aktueller Stand der Vorschau (v29): Chef, Büro (Prüfung & Freigabe, Plantafel, Aufträge, Auftrag anlegen, Lager), Personal, Stammdaten, Monteur-App |
-| `vorschau/versionen/` | Frühere Stände v15 bis v29 |
+| `packages/core` | Fachlogik ohne Oberfläche: Typen, Kalender, Nummernschema, Regeln (Konfliktprüfung), LV-Hilfen |
+| `packages/ui` | Gemeinsame Oberflächen-Bausteine und Gestaltung (Farben, Tabellen, Reiter, Meldungen) |
+| `packages/demo-data` | Beispieldaten aus der Vorschau v30 |
+| `modules/*` | Je Modul ein Ordner (Aufträge, Disposition, Prüfung & Abrechnung, Personal, Stammdaten, Lager, Fuhrpark, Controlling, Arbeitsschutz, Verkehrszeichenplanung) |
+| `apps/web` | Web-Oberfläche für Chef und Büro; Navigation nach freigeschalteten Paketen und Rolle |
+| `apps/mobile` | Monteur-App (React Native, in Vorbereitung) |
+| `vorschau/kk-betriebsplattform.html` | Aktueller Stand der Vorschau (v30): Chef, Büro (Prüfung & Freigabe, Plantafel, Aufträge, Auftrag anlegen, Lager), Personal, Stammdaten, Monteur-App |
+| `vorschau/versionen/` | Frühere Stände v15 bis v30 |
 | `verkehrszeichenplanung/` | Modul Verkehrszeichenplanung (NRW, RSA 21): Demo (`vzp-demo-v5.html`, Quelle `src.html`), Live-Karte (`KK-Verkehrszeichenplanung-Live.html`, Quelle `live-src.html`), Verkehrszeichenliste, Beispielplan |
 | `tests/` | Automatische Oberflächentests (Playwright) für die Vorschau |
 
-## Vorschau öffnen
+## Grundgerüst starten
+
+Benötigt Node.js 20 oder neuer.
+
+```
+npm install
+npm test          # Tests der Fachlogik und Beispieldaten
+npm run typecheck # Typprüfung
+npm run dev       # Web-Oberfläche lokal starten
+npm run build     # Vorschau als einzelne Datei: apps/web/dist/index.html
+```
+
+## Vorschau v30 öffnen
 
 `vorschau/kk-betriebsplattform.html` im Browser öffnen. Einstieg über die Reiter oben (Chef, Büro, Monteur-App, Personal, Stammdaten).
 

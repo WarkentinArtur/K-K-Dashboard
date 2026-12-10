@@ -1,0 +1,12 @@
+.kopf { display: flex; align-items: center; gap: 12px; padding: 10px 20px; background: var(--ink); color: #fff; }
+.kopf strong { font-family: var(--f-display); font-size: 18px; }
+.kopf .kk-badge { background: rgba(255,255,255,.12); color: #e7ece9; }
+.kopf select { margin-left: 6px; padding: 3px 6px; border-radius: 6px; }
+.rahmen { display: grid; grid-template-columns: 220px 1fr; min-height: calc(100vh - 48px); }
+.navi { background: var(--surface); border-right: 1px solid var(--line); padding: 12px 0; }
+.navi-gruppe { font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); padding: 12px 16px 4px; }
+.navi a { display: block; padding: 6px 16px; color: var(--fg); text-decoration: none; border-left: 3px solid transparent; }
+.navi a:hover { background: var(--surface-2); }
+.navi a.aktiv { border-left-color: var(--accent); background: var(--surface-2); font-weight: 600; }
+.inhalt { padding: 20px 24px; overflow: auto; }
+.inhalt a { color: var(--accent); }

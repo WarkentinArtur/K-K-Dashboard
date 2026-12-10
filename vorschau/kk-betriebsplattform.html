@@ -758,6 +758,7 @@ tr.blocked td{background:var(--bad-bg)}
         <li>Zuweisen (Team-Einsatz): Im Reiter Aufträge beim gewählten Auftrag „Zuweisen …“. Tage, Beginn/Ende und Tätigkeit wählen, beliebig viele Mitarbeiter ankreuzen (Status je Tag: frei, belegt, abwesend; Filter nach Sparte), ★ TF legt den Truppführer fest. Belegte Mitarbeiter lassen sich nach Bestätigung umplanen (z. B. Großstörung). Die Mindestbesetzung wird laufend geprüft.</li>
         <li>Wochenplan „Nach Mitarbeitern“ / „Nach Aufträgen“: Ein Team-Einsatz erscheint bei jedem Mitglied mit Teamgröße (z. B. „6 MA“). Wird eine Team-Kachel auf einen anderen Tag gezogen, fragt die Software „Ganzes Team“ oder „Nur diese Person“. Strg + Klick auf Namen wählt mehrere Mitarbeiter; ein Auftrag, auf eine markierte Zeile gezogen, wird allen zugewiesen.</li>
         <li>Konflikte: Liste oben in der Plantafel mit Datum, Auftrag und verletzter Regel (derzeit Mindestbesetzung Einblasen und fehlender Truppführer; erweiterbar um Urlaub, Doppelbelegung, Fahrzeug). „Lösen“ übernimmt den Vorschlag, z. B. einen freien GF-Monteur.</li>
+        <li>Langtext: Jede LV-Position hat neben dem Kurztext einen Langtext (Stammdaten → Leistungsverzeichnisse, Position anklicken, bearbeiten). Der LV-Import liest ihn mit aus. In Prüfung &amp; Freigabe lässt er sich bei jedem Vorschlag aufklappen. Im Auftragsdokument und in der Abrechnungsmappe erscheint er, wenn die Einstellung aktiviert ist. Monteure sehen kein LV.</li>
         <li>Meldungen: Bestätigungen (grün) lassen sich mit × schließen und blenden sich nach 5 Sekunden aus (pausiert, solange der Mauszeiger darauf liegt). Fehler und Warnungen (rot) bleiben bis zum Schließen.</li>
         <li>Einplanen per Klick: In der Plantafel unter „Neu zur Disposition“ einen Auftrag anklicken. Im Wochenplan erscheinen alle freien Tage als „+ einplanen“ (passende Sparte hervorgehoben). Tag anklicken, Beginn und Ende wählen, bei Bedarf weitere freie Leute für den Trupp dazunehmen, „Einplanen“. Fertig.</li>
         <li>Rechtsklick auf einen Auftrag im Wochenplan: „Einsatz bearbeiten“, „Zuordnung aufheben“ (diese Person, dieser Tag), „Team ausplanen“ oder „Auftrag vollständig ausplanen“. Ist er danach nirgends mehr eingeplant, steht er wieder unter „Neu zur Disposition“.</li>
@@ -957,7 +958,7 @@ function sugBox(q){
   if(!q.sug) q.sug=suggest(q);
   const L=LVS[q.ag], act=q.sug.filter(x=>x.on), sum=act.reduce((a,x)=>a+x.qty*x.ep,0);
   return `<div style="display:grid;gap:8px"><div class="row" style="gap:10px;flex-wrap:wrap"><span class="label">Vorschläge aus ${L?L.name:"LV"}</span><span class="muted" style="font-size:.75rem">lokal berechnet, keine Online-KI</span></div>
-   ${q.sug.map((x,i)=>`<div class="matrow" style="${x.on===false?"opacity:.45":""};align-items:flex-start;flex-wrap:wrap"><div style="min-width:0;flex:1 1 180px"><b class="mono">${x.code}</b> ${x.t}<div class="muted" style="font-size:.74rem">${x.why.join(" · ")}</div></div><div style="display:flex;gap:6px;align-items:center;flex:none"><input data-sgq="${i}" value="${fmtd(x.qty,x.qty%1?2:0)}" aria-label="Menge ${x.code}"><span class="muted" style="font-size:.75rem;width:26px">${x.unit}</span><button class="btn ${x.on?"ok":""}" data-sg="${i}" style="padding:4px 9px" aria-label="übernehmen">${x.on?"✓":"＋"}</button><button class="btn" data-sgx="${i}" style="padding:4px 9px" aria-label="verwerfen">✕</button></div></div>`).join("")||'<p class="muted">Kein Vorschlag gefunden. Bitte Position von Hand wählen.</p>'}
+   ${q.sug.map((x,i)=>{const lt=ltOf(q.ag,x.code),op=(q.ltOpen||{})[i];return `<div class="matrow" style="${x.on===false?"opacity:.45":""};align-items:flex-start;flex-wrap:wrap"><div style="min-width:0;flex:1 1 180px"><b class="mono">${x.code}</b> ${x.t}<div class="muted" style="font-size:.74rem">${x.why.join(" · ")}</div>${lt?`<button class="lnk" data-sglt="${i}" aria-expanded="${!!op}">${op?"▾ Langtext ausblenden":"▸ Langtext"}</button>${op?`<div style="font-size:.78rem;margin-top:4px;padding:6px 8px;border-left:2px solid var(--line);background:var(--surface-2);border-radius:4px">${lt}</div>`:""}`:""}</div><div style="display:flex;gap:6px;align-items:center;flex:none"><input data-sgq="${i}" value="${fmtd(x.qty,x.qty%1?2:0)}" aria-label="Menge ${x.code}"><span class="muted" style="font-size:.75rem;width:26px">${x.unit}</span><button class="btn ${x.on?"ok":""}" data-sg="${i}" style="padding:4px 9px" aria-label="übernehmen">${x.on?"✓":"＋"}</button><button class="btn" data-sgx="${i}" style="padding:4px 9px" aria-label="verwerfen">✕</button></div></div>`;}).join("")||'<p class="muted">Kein Vorschlag gefunden. Position von Hand wählen.</p>'}
    <div style="display:flex;gap:8px;flex-wrap:wrap"><select id="sg-add" style="flex:1;min-width:0;width:100%;font:inherit;padding:7px;border-radius:7px;border:1px solid var(--line);background:var(--surface);color:var(--fg)"><option value="">+ weitere Position aus dem LV …</option>${L?L.pos.map(p=>`<option value="${p[0]}">${p[0]} · ${p[1]} (${p[2]})</option>`).join(""):""}</select></div>
    <div class="result"><span>${act.length} Position${act.length===1?"":"en"} übernommen</span><span class="v">${eur(sum)}</span></div></div>`;
 }
@@ -1010,7 +1011,8 @@ document.getElementById("qdetail").addEventListener("click",e=>{
 });
 document.getElementById("qdetail").addEventListener("click",e=>{const t=e.target.closest("[data-tpl]");if(!t)return;const ta=document.getElementById("ask-txt");ta.value=(ta.value?ta.value+" ":"")+t.dataset.tpl+".";askTxt=ta.value;});
 document.getElementById("qdetail").addEventListener("click",e=>{
-  const b=e.target.closest("[data-sg],[data-sgx]"); if(!b) return; const q=queue.find(x=>x.id===qsel);
+  const b=e.target.closest("[data-sg],[data-sgx],[data-sglt]"); if(!b) return; const q=queue.find(x=>x.id===qsel);
+  if(b.dataset.sglt!=null){q.ltOpen=q.ltOpen||{};q.ltOpen[+b.dataset.sglt]=!q.ltOpen[+b.dataset.sglt];renderQueue();return;}
   if(b.dataset.sg!=null){const x=q.sug[+b.dataset.sg]; x.on=x.on?null:true;}
   if(b.dataset.sgx!=null){const x=q.sug[+b.dataset.sgx]; x.on=false;}
   renderQueue();
@@ -2218,7 +2220,7 @@ const UST={}; PERS.forEach((m,i)=>{UST[m.n]={};UNT.forEach((u,j)=>{if(!u.f.inclu
 Object.assign(UST["Emre Y."],{vs:"neu",bag:"bald",la:"ok",eh:"ok",bs:"over"});
 /* ---- Drag & Drop für alle Importe (am PC). Klick öffnet den Dateidialog. In der Vorschau wird nichts hochgeladen. ---- */
 function dropZone(kind,title,types){return `<label class="drop" data-drop="${kind}"><span class="ic">⇣</span><span><b>${title}</b><br>Datei hierher ziehen oder klicken · ${types}</span><input type="file" hidden></label>`;}
-const DROPMSG={lv:f=>`<b>${f}</b> erkannt: 42 Positionen gefunden. Vor dem Übernehmen zeigt die Software eine Vorschau mit allen Änderungen (Vorschau).`,
+const DROPMSG={lv:f=>`<b>${f}</b> erkannt: 42 Positionen mit Kurztext, Langtext, Einheit und Preis. Vor dem Übernehmen zeigt die Software alle Änderungen zur Prüfung (Vorschau).`,
  doc:f=>`<b>${f}</b> hochgeladen. Wird als neue Version gespeichert, die alte kommt ins Archiv (Vorschau).`,
  ls:f=>`<b>${f}</b> wird ausgelesen … Felder unten sind vorbefüllt.`,
  auf:f=>`<b>${f}</b> erkannt: GBGS-Export mit 5 Gebäuden und 31 WE. Auftrag wird als Entwurf angelegt (Vorschau).`};
@@ -2285,7 +2287,7 @@ async function abrPdf(r,msg){msg.textContent="PDF wird erstellt …";
   doc.setFontSize(16);doc.setTextColor(194,65,12);doc.text("K&K",14,16);doc.setTextColor(20);doc.text("Abrechnungsmappe "+r.nr,30,16);
   doc.setFontSize(8);doc.setTextColor(110);doc.text("Zur Abrechnung freigegeben am "+r.at+" von "+r.by,14,22);
   doc.autoTable({startY:26,body:[["Auftraggeber",j.c],[C.ref||"Kunden-Auftragsnr.",j.sm||"–"],["Auftragsart",j.art],["Ort / Adresse",j.o],["Nachweise",r.items.length+" Erfassungen, "+relPh(r)+" Fotos mit GPS und Zeit"]],theme:"plain",styles:{fontSize:9,cellPadding:1.2},columnStyles:{0:{fontStyle:"bold",cellWidth:48}}});
-  const body=[];r.items.forEach((it,ii)=>it.pos.forEach(x=>body.push([x[0],x[1],fmtd(x[2],x[2]%1?2:0)+" "+x[3],fmtd(x[4],2)+" €",fmtd(x[2]*x[4],2)+" €","N"+(ii+1)])));
+  const body=[];r.items.forEach((it,ii)=>it.pos.forEach(x=>body.push([x[0],x[1]+(LTPDF&&ltAny(x[0])?"\n"+ltAny(x[0]):""),fmtd(x[2],x[2]%1?2:0)+" "+x[3],fmtd(x[4],2)+" €",fmtd(x[2]*x[4],2)+" €","N"+(ii+1)])));
   doc.autoTable({startY:doc.lastAutoTable.finalY+5,head:[["Pos.","Leistung","Menge","EP","Betrag","Nachweis"]],body,foot:[["","Summe netto","","",fmtd(relSum(r),2)+" €",""]],theme:"grid",styles:{fontSize:8},headStyles:{fillColor:[36,48,44]},footStyles:{fillColor:[240,240,240],textColor:20}});
   for(let ii=0;ii<r.items.length;ii++){const it=r.items[ii];doc.addPage();doc.setFontSize(12);doc.setTextColor(20);doc.text("Nachweis N"+(ii+1)+": "+it.what,14,16);
     doc.setFontSize(8.5);doc.setTextColor(70);const lines=doc.splitTextToSize([it.who+" · "+it.time,"Adresse: "+it.addr+" · GPS "+it.gps,it.meas.replace(/→/g,"bis"),it.note?"Notiz: "+it.note:""].filter(Boolean).join("\n"),182);doc.text(lines,14,22);
@@ -2405,7 +2407,7 @@ async function jobPdf(j,msg){msg.textContent="PDF wird erstellt …";
   const kv=[["Kunde",j.c],[C.ref||"Kunden-Auftragsnr.",j.sm||"–"],["Auftragsart",j.art],["Sparten",j.sp.map(x=>SP[x]).join(", ")],["Ort / Adresse",j.o],["Zeitraum",j.e+" bis "+j.f],["Status","fertig"]];
   if(j.note)kv.push(["Bemerkung",j.note]);
   doc.autoTable({startY:30,body:kv,theme:"plain",styles:{fontSize:9,cellPadding:1.2},columnStyles:{0:{fontStyle:"bold",cellWidth:48}}});
-  const rows=j.pos.map(x=>{const p=posInfo(x);return [p.c,p.t,fmtd(x[2],x[2]%1?2:0)+" "+p.u,fmtd(p.ep,2)+" €",fmtd(p.ep*x[2],2)+" €",x[3]?"nachträglich: "+x[3]:"aus Auftrag"];});
+  const rows=j.pos.map(x=>{const p=posInfo(x),lt=LTPDF?ltOf(x[0],x[1]):"";return [p.c,p.t+(lt?"\n"+lt:""),fmtd(x[2],x[2]%1?2:0)+" "+p.u,fmtd(p.ep,2)+" €",fmtd(p.ep*x[2],2)+" €",x[3]?"nachträglich: "+x[3]:"aus Auftrag"];});
   doc.autoTable({startY:doc.lastAutoTable.finalY+6,head:[["Pos.","Leistung","Menge","EP","Betrag","Herkunft"]],body:rows,foot:[["","Summe","","",fmtd(jobSum(j),2)+" €",""]],theme:"grid",styles:{fontSize:8},headStyles:{fillColor:[36,48,44]},footStyles:{fillColor:[240,240,240],textColor:20}});
   const nb=NB.filter(n=>n.nr===j.nr);if(nb.length)doc.autoTable({startY:doc.lastAutoTable.finalY+6,head:[["Nicht baubar","Gemeldet","Termin"]],body:nb.map(n=>[n.grund+" · "+n.addr,n.who+", "+n.time,n.plan?n.plan.day+": "+n.plan.tb+" + "+n.plan.gf:"–"]),theme:"grid",styles:{fontSize:8},headStyles:{fillColor:[36,48,44]}});
   doc.setFontSize(7);doc.setTextColor(150);doc.text("KK-ARCHIV:"+j.nr+" · Zum Reaktivieren diese Datei in der K&K-Plattform unter Büro > Auftrag anlegen hineinziehen.",14,289);
@@ -2569,6 +2571,32 @@ const LVS={
  "Eigenausbau":{name:"K&K Eigenausbau · interne Leistungen (Beispiel)",v:"intern · für die Nachkalkulation",pos:[["E-1.01","Graben Gehweg inkl. Verfüllung","m",36.00,false,"Länge, Foto"],["E-1.05","Grube unbefestigt","m³",95.00,false,"L × B × T, Foto"],["E-2.01","Mikrorohrverband verlegen","m",3.10,false,"Länge, Trommel-Scan"],["E-3.01","Hausanschluss GF komplett","Stk",320.00,true,"HÜP, Spleiße, WE"]]},
  "Telekom Störung":{name:"LV Telekom Störungsdienst Kupfer (Beispiel)",v:"Version 5 · gültig ab 01.01.2026",pos:[["ST 1.01","Fehlereingrenzung / Messung je Einsatz","psch",95.00,true,"Messart, Ergebnis, Foto Messgerät"],["ST 2.10","Baugrube bis 1,5 m³","psch",310.00,true,"L × B × T, Foto, Zollstock-Foto, Oberfläche"],["ST 2.11","Mehrvolumen je m³","m³",128.00,false,"L × B × T, Foto"],["ST 3.20","Kabelstrecke auswechseln","m",18.50,false,"Länge, Kabeltyp, Foto"],["ST 3.40","Verbindungsmuffe montieren","psch",240.00,true,"Muffentyp, DA, Foto vorher/nachher"]]},
 };
+/* Langtext je LV-Position (Schlüssel "LV|Pos."), Beispieltexte */
+const LT={
+ "Telekom|4.1.10":"Einblasen von Mikrokabel in vorhandenes Mikrorohr mittels Einblasgerät, einschließlich Vorhalten von Gerät und Kompressor, Prüfen des Rohrs auf Durchgängigkeit und Dichtheit, Dokumentation der Anfangs- und Endmetrierung. Abrechnung nach eingeblasener Länge.",
+ "Telekom|4.2.15":"Herstellen eines Hausanschlusses: Spleißen der Fasern im HÜP einschließlich Spleißschutz und Ablage, OTDR-Messung je Faser und Übergabe des Messprotokolls. Einschließlich Kleinmaterial.",
+ "Telekom|2.3.01":"Herstellen einer Baugrube in unbefestigter Oberfläche, Bodenklasse 3–5, einschließlich Aushub, seitlicher Lagerung, Wiederverfüllen und Verdichten. Abrechnung nach Aufmaß L × B × T.",
+ "Telekom|2.3.05":"Wiederherstellen von Pflasterflächen im ursprünglichen Verband, einschließlich Bettung, Verfugen und Abrütteln. Abrechnung nach Fläche.",
+ "Telekom|1.1.20":"Herstellen eines Leitungsgrabens im Gehweg, Grabentiefe bis 0,60 m, einschließlich Aushub, Verfüllen und Verdichten in Lagen sowie Abtransport überschüssigen Bodens.",
+ "Westnetz|02.03.110":"Herstellen eines Kopflochs bzw. einer Baugrube in Asphaltoberfläche, einschließlich Schneiden der Asphaltdecke, Aushub, Verfüllen und Verdichten. Abrechnung nach Aufmaß.",
+ "Westnetz|02.05.010":"Wiederherstellen der Asphaltoberfläche in vorhandener Schichtstärke, einschließlich Anspritzen und Fugenverguss. Abrechnung nach Fläche.",
+ "Westnetz|01.02.020":"Herstellen eines Leitungsgrabens im Gehweg nach Vorgabe Westnetz, einschließlich Aushub, Sandbettung, Verfüllen und Verdichten.",
+ "Westnetz|03.01.005":"Einlegen eines Mikrorohrverbands 8x7 in den vorbereiteten Graben, einschließlich Abschluss der Rohrenden und Dokumentation der Trommelnummer.",
+ "Greenfiber|GF-10":"Kompletter Hausanschluss: Montage HÜP, Einführung, Spleißen aller Fasern, Messung und Dokumentation je Wohneinheit.",
+ "Greenfiber|GF-20":"Einblasen von Mikrokabel in vorhandenes Mikrorohr einschließlich Gerätevorhaltung. Abrechnung nach eingeblasener Länge.",
+ "Eigenausbau|E-1.01":"Interne Leistung für die Nachkalkulation: Graben im Gehweg einschließlich Verfüllung.",
+ "Eigenausbau|E-1.05":"Interne Leistung für die Nachkalkulation: Grube in unbefestigter Oberfläche.",
+ "Eigenausbau|E-2.01":"Interne Leistung für die Nachkalkulation: Verlegen eines Mikrorohrverbands.",
+ "Eigenausbau|E-3.01":"Interne Leistung für die Nachkalkulation: Hausanschluss GF komplett.",
+ "Telekom Störung|ST 1.01":"Eingrenzen des Fehlers mit geeignetem Messverfahren je Einsatz, einschließlich Anfahrt und Dokumentation des Messergebnisses mit Foto des Messgeräts.",
+ "Telekom Störung|ST 2.10":"Herstellen einer Baugrube bis 1,5 m³ zur Fehlerbeseitigung, einschließlich Aushub, Wiederverfüllen, Verdichten und vorläufiger Oberflächenherstellung. Pauschal je Grube.",
+ "Telekom Störung|ST 2.11":"Mehrvolumen über 1,5 m³ je Baugrube. Abrechnung nach Aufmaß je angefangenem m³.",
+ "Telekom Störung|ST 3.20":"Auswechseln einer schadhaften Kabelstrecke, einschließlich Einziehen des neuen Kabels und Rückbau des Altkabels. Abrechnung nach Länge.",
+ "Telekom Störung|ST 3.40":"Montage einer Verbindungsmuffe einschließlich Spleißen bzw. Verbinden aller Adern, Prüfung und Dokumentation (Muffentyp, Doppeladern, Fotos vorher/nachher).",
+};
+const ltOf=(ag,code)=>LT[ag+"|"+code]||"";
+const ltAny=code=>{const k=Object.keys(LT).find(k=>k.split("|")[1]===code);return k?LT[k]:"";};
+let LTPDF=false, lvOpen=null;
 const DOCS=[["Bauvorschrift FTTH","Telekom","3.2","01.01.2026"],["Materialkonzept Glasfaser","Westnetz","2025-11","01.11.2025"],["Dokumentationsrichtlinie","Greenfiber","1.4","01.06.2026"],["Richtlinie Störungsbeseitigung Kupfer","Telekom","5.0","01.01.2026"],["RSA-Regeln (eigene Regeldatei)","K&K","2026-1","01.01.2026"],["Gefährdungsbeurteilung Tiefbau","K&K","4","15.03.2026"],["Unterweisung BG BAU Baustellen","K&K","2026","01.02.2026"],["Betriebsanweisung Minibagger","K&K","2","01.05.2025"],["Spleißvorgaben","Telekom","1.1","01.01.2026"]];
 const STAFF=[["Dariusz K.","Kolonnenführer, Tiefbauer","Kolonne 1",true],["Sven M.","Tiefbauer","Kolonne 1",true],["Emre Y.","Kolonnenführer, Tiefbauer","Kolonne 2",true],["Tobias W.","Tiefbauer","Kolonne 2",true],["Nadine B.","Monteur GF, Kolonnenführer","GF-Team Nord",true],["Lukas F.","Monteur GF","GF-Team Nord",true],["Andrej P.","Monteur Kupfer","Störungsdienst CU",true],["Marco H.","Monteur Kupfer","Störungsdienst CU",true],["Jens L.","Lager","Lager",true],["Sabine R.","Büro, Disposition","Büro",true],["Kollegin VZP","Büro, Verkehrszeichenplanung","Büro",true],["Prokurist","Admin, Büro","Leitung",true],["Chef","Admin","Leitung",true],["Ehemaliger MA","Tiefbauer","–",false]];
 const LIMITS=[["Mindestbesetzung Einblasen","GF-Monteure",2,"Einblasen nur zu zweit einplanbar. Spleißen allein ist erlaubt."],["Verschnitt-Grenze","%","vs","Ab hier rote Ampel bei Trommeln, Kolonnen und Monteuren"],["GPS-Genauigkeit für Fotos","m",15,"Schlechter als das: Meldung in der App"],["Abweichung zur Planlänge","%",10,"Einblaslänge vs. Plan, darüber Ampel"],["Erinnerung Prüftermine Fuhrpark","Tage",30,"Vorlauf für TÜV, UVV, Wartung"],["Trommel bald leer","m",300,"Warnung an Lager und Disposition"],["Kleinste Restlänge, die zurück ins Lager geht","m",50,"Darunter wird als Verschnitt ausgebucht"]];
@@ -2579,8 +2607,9 @@ function renderStamm(){
     h=`<div class="panel-head"><h2>Leistungsverzeichnisse</h2><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary" type="button">+ Position</button></div></div>${dropZone("lv","LV importieren","Excel, CSV oder GAEB")}
       <div class="subtabs seg" style="display:inline-flex;flex-wrap:wrap;max-width:100%">${Object.keys(LVS).map(a=>`<button data-lvag="${a}" aria-pressed="${a===lvAg}">${a}</button>`).join("")}</div>
       <div style="margin-bottom:10px"><b>${L.name}</b> <span class="muted" style="font-size:.82rem">· ${L.v} · ältere Versionen bleiben für alte Aufträge erhalten</span></div>
-      <div class="tbl-wrap"><table><thead><tr><th>Pos.</th><th>Kurztext</th><th>Einheit</th><th class="r">EP</th><th>Pauschale inkl. Kleinmaterial</th><th>Pflicht in der App</th></tr></thead><tbody>
-      ${L.pos.map(p=>`<tr><td class="mono">${p[0]}</td><td><b>${p[1]}</b></td><td>${p[2]}</td><td class="r">${fmtd(p[3],2)} €</td><td>${p[4]?'<span class="amp ok">ja</span>':'<span class="muted">nein</span>'}</td><td><div class="req-tags">${p[5].split(", ").map(r=>`<span class="pill">${r}</span>`).join("")}</div></td></tr>`).join("")}
+      <label style="display:flex;gap:8px;align-items:center;font-size:.84rem;margin-bottom:10px" for="lt-pdf"><input type="checkbox" id="lt-pdf" ${LTPDF?"checked":""} style="width:17px;height:17px;accent-color:var(--accent)"> Langtext im Auftragsdokument und in der Abrechnungsmappe ausgeben</label>
+      <div class="tbl-wrap"><table><thead><tr><th style="width:28px"></th><th>Pos.</th><th>Kurztext</th><th>Einheit</th><th class="r">EP</th><th>Pauschale inkl. Kleinmaterial</th><th>Pflicht in der App</th></tr></thead><tbody>
+      ${L.pos.map(p=>{const k=lvAg+"|"+p[0],op=lvOpen===k,lt=LT[k]||"";return `<tr data-lvx="${k}" style="cursor:pointer${op?";background:var(--surface-2)":""}" aria-expanded="${op}" title="Langtext ${op?"schließen":"anzeigen"}"><td style="color:var(--muted)">${op?"▾":"▸"}</td><td class="mono">${p[0]}</td><td><b>${p[1]}</b>${lt?"":' <span class="muted" style="font-size:.74rem">· ohne Langtext</span>'}</td><td>${p[2]}</td><td class="r">${fmtd(p[3],2)} €</td><td>${p[4]?'<span class="amp ok">ja</span>':'<span class="muted">nein</span>'}</td><td><div class="req-tags">${p[5].split(", ").map(r=>`<span class="pill">${r}</span>`).join("")}</div></td></tr>${op?`<tr style="background:var(--surface-2)"><td></td><td colspan="6"><div class="field" style="max-width:760px"><label for="lt-ed">Langtext · ${p[0]}</label><textarea id="lt-ed" data-lt="${k}" rows="4" style="font:inherit;font-size:.86rem;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--fg);resize:vertical">${lt}</textarea></div><span class="muted" style="font-size:.76rem" id="lt-st">Änderungen werden automatisch gespeichert.</span></td></tr>`:""}`;}).join("")}
       </tbody></table></div><p class="muted" style="font-size:.8rem;margin:10px 0 0">Preise sieht nur, wer die Rolle Chef, Prokurist oder Büro hat. Die Pflichtfelder steuern, was die App beim Erfassen abfragt.</p>`;}
   if(stammSel==="doc") h=`<div class="panel-head"><h2>Richtlinien &amp; Dokumente</h2></div>${dropZone("doc","Dokument hochladen","PDF")}
       <div class="tbl-wrap"><table><thead><tr><th>Dokument</th><th>Von</th><th>Version</th><th>Gültig ab</th><th>In der App</th><th></th></tr></thead><tbody>
@@ -2602,8 +2631,10 @@ function renderStamm(){
   B.innerHTML=h;
 }
 document.getElementById("stamm-nav").addEventListener("click",e=>{const b=e.target.closest("[data-sn]");if(!b)return;stammSel=b.dataset.sn;renderStamm();});
-document.getElementById("stamm-body").addEventListener("click",e=>{const b=e.target.closest("[data-lvag]");if(!b)return;lvAg=b.dataset.lvag;renderStamm();});
-document.getElementById("stamm-body").addEventListener("input",e=>{if(e.target.dataset.lim==="vs"&&isAdmin()){vsLimit=+e.target.value||10;document.getElementById("vs-lbl").textContent=vsLimit;renderLager();renderChefExtra();}});
+document.getElementById("stamm-body").addEventListener("click",e=>{const x=e.target.closest("[data-lvx]");if(x){lvOpen=lvOpen===x.dataset.lvx?null:x.dataset.lvx;renderStamm();const t=document.getElementById("lt-ed");if(t)t.focus();return;}
+  const b=e.target.closest("[data-lvag]");if(!b)return;lvAg=b.dataset.lvag;lvOpen=null;renderStamm();});
+document.getElementById("stamm-body").addEventListener("change",e=>{if(e.target.id==="lt-pdf")LTPDF=e.target.checked;});
+document.getElementById("stamm-body").addEventListener("input",e=>{if(e.target.dataset.lt){LT[e.target.dataset.lt]=e.target.value;const st=document.getElementById("lt-st");if(st)st.textContent="Gespeichert · "+new Date().toTimeString().slice(0,5);return;}if(e.target.dataset.lim==="vs"&&isAdmin()){vsLimit=+e.target.value||10;document.getElementById("vs-lbl").textContent=vsLimit;renderLager();renderChefExtra();}});
 function renderAll(){renderPersonal();renderChef();renderQueue();renderPlan();renderAuf();renderFleet();renderLager();}
 function route(){
   const v=(location.hash||"#chef").slice(1); const view=["login","chef","buero","app","personal","stamm"].includes(v)?v:"chef";

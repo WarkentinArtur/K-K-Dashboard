@@ -1,0 +1,38 @@
+/* Gestaltungsgrundlagen, übernommen aus der Vorschau v30. Je Firma über Einstellungen überschreibbar (Farben, Logo). */
+:root {
+  --bg: #f3f4f2; --surface: #ffffff; --surface-2: #eceeea; --line: #d8dcd5;
+  --fg: #1d2321; --muted: #5d6762; --accent: #e2571c; --accent-fg: #ffffff; --ink: #24302c;
+  --ok: #2f8a4c; --warn: #c98a0b; --bad: #c23a2b;
+  --ok-bg: #e3f1e6; --warn-bg: #f8eed6; --bad-bg: #f7e1dd;
+  --tb: #9a6b2f; --cu: #b8653a; --gf: #1f8a9a;
+  --f-display: "Barlow Semi Condensed", "Arial Narrow", Arial, sans-serif;
+  --f-body: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+  --r: 8px;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 14px/1.45 var(--f-body); }
+h1, h2, h3 { font-family: var(--f-display); font-weight: 600; margin: 0 0 .5em; }
+.kk-btn { border: 1px solid var(--line); background: var(--surface); color: var(--fg); border-radius: var(--r); padding: 6px 12px; font: inherit; cursor: pointer; }
+.kk-btn:hover { border-color: var(--muted); }
+.kk-btn.primaer { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); }
+.kk-btn:disabled { opacity: .5; cursor: default; }
+.kk-karte { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 16px; }
+.kk-tab { width: 100%; border-collapse: collapse; background: var(--surface); }
+.kk-tab th, .kk-tab td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.kk-tab th { font-size: 12px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .03em; }
+.kk-tab td.zahl, .kk-tab th.zahl { text-align: right; font-variant-numeric: tabular-nums; }
+.kk-reiter { display: flex; gap: 2px; border-bottom: 1px solid var(--line); margin-bottom: 16px; }
+.kk-reiter button { border: 0; background: none; padding: 8px 14px; font: inherit; color: var(--muted); cursor: pointer; border-bottom: 2px solid transparent; }
+.kk-reiter button[aria-selected="true"] { color: var(--fg); border-bottom-color: var(--accent); font-weight: 600; }
+.kk-meldungen { position: fixed; right: 16px; bottom: 16px; display: flex; flex-direction: column; gap: 8px; z-index: 50; }
+.kk-msg { display: flex; gap: 12px; align-items: flex-start; min-width: 260px; max-width: 420px; padding: 10px 12px; border-radius: var(--r); border: 1px solid; box-shadow: 0 4px 14px rgba(0,0,0,.08); }
+.kk-msg.ok { background: var(--ok-bg); border-color: var(--ok); }
+.kk-msg.fehler { background: var(--bad-bg); border-color: var(--bad); }
+.kk-msg button { margin-left: auto; border: 0; background: none; cursor: pointer; font-size: 16px; line-height: 1; color: var(--muted); }
+.kk-badge { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 12px; background: var(--surface-2); color: var(--muted); }
+.kk-badge.tb { background: var(--tb); color: #fff; } .kk-badge.cu { background: var(--cu); color: #fff; } .kk-badge.gf { background: var(--gf); color: #fff; }
+.kk-badge.warn { background: var(--warn-bg); color: var(--warn); } .kk-badge.bad { background: var(--bad-bg); color: var(--bad); } .kk-badge.ok { background: var(--ok-bg); color: var(--ok); }
+.kk-leer { color: var(--muted); padding: 24px; text-align: center; }
+.kk-badge, .kk-tab td.zahl, .kk-tab td:first-child { white-space: nowrap; }
+.kk-badge + .kk-badge { margin-left: 4px; }
